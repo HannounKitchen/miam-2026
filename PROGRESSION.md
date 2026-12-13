@@ -1,11 +1,12 @@
 # Hannoun's Kitchen 2026 — Progression du projet
 
-**Avancement global : 16 %**
-`████░░░░░░░░░░░░░░░░░░░░` 16 %
+**Avancement global : 18 %**
+`████░░░░░░░░░░░░░░░░░░░░` 18 %
 
 > Dernière mise à jour : 13 décembre 2026
 > Étape en cours : **Phase 1 — Fondations**
-> Prochaine action : mettre le site en ligne (connexion GitHub, envoi du code, déploiement Vercel)
+> Site en ligne : https://miam-2026.vercel.app (page provisoire)
+> Prochaine action : concevoir le modèle de données Supabase (recettes, ingrédients, étapes, catégories, traductions)
 
 ---
 
@@ -14,7 +15,7 @@
 | # | Phase | Poids | Avancement |
 |---|---|---|---|
 | 0 | Cadrage | 2 h | `██████████` 100 % |
-| 1 | Fondations (comptes, projet, base de données) | 3 h | `██████░░░░` 65 % |
+| 1 | Fondations (comptes, projet, base de données) | 3 h | `████████░░` 85 % |
 | 2 | Design (maquettes mobile + ordinateur) | 5 h | `░░░░░░░░░░` 0 % |
 | 3 | Site public (accueil, recette, catégories, recherche) | 6 h | `░░░░░░░░░░` 0 % |
 | 4 | Migration des 127 recettes et des photos | 4 h | `░░░░░░░░░░` 0 % |
@@ -41,12 +42,12 @@ Le pourcentage global est pondéré par le temps estimé de chaque phase (34 h a
 - [x] Cahier des charges validé par Noam (13 déc. 2026)
 
 ### Phase 1 — Fondations
-- [x] GitHub : organisation **HannounKitchen** + dépôt **miam-2026** (privé)
+- [x] GitHub : organisation **HannounKitchen** + dépôt **miam-2026** (public, pour le déploiement gratuit)
 - [x] Compte Vercel (Hobby, connecté à GitHub)
 - [x] Compte Supabase (projet miam-2026, région Frankfurt)
 - [x] Squelette du projet Next.js (Next 16, Tailwind, client Supabase) + page provisoire — compile ✅
+- [x] Premier déploiement sur Vercel — **en ligne : https://miam-2026.vercel.app** (publication automatique à chaque modif)
 - [ ] Modèle de données (recettes, ingrédients, étapes, catégories, traductions)
-- [ ] Premier déploiement sur Vercel (page provisoire en ligne)
 
 ### Phase 2 — Design
 - [ ] Système de design (couleurs, typographie, espacements)
