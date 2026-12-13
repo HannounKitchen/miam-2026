@@ -1,12 +1,12 @@
 # Hannoun's Kitchen 2026 — Progression du projet
 
-**Avancement global : 18 %**
-`████░░░░░░░░░░░░░░░░░░░░` 18 %
+**Avancement global : 20 %**
+`█████░░░░░░░░░░░░░░░░░░░` 20 %
 
 > Dernière mise à jour : 13 décembre 2026
-> Étape en cours : **Phase 1 — Fondations**
+> Étape en cours : **Phase 2 — Design**
 > Site en ligne : https://miam-2026.vercel.app (page provisoire)
-> Prochaine action : concevoir le modèle de données Supabase (recettes, ingrédients, étapes, catégories, traductions)
+> Prochaine action : système de design (couleurs, typographie) puis maquettes accueil + recette
 
 ---
 
@@ -15,7 +15,7 @@
 | # | Phase | Poids | Avancement |
 |---|---|---|---|
 | 0 | Cadrage | 2 h | `██████████` 100 % |
-| 1 | Fondations (comptes, projet, base de données) | 3 h | `████████░░` 85 % |
+| 1 | Fondations (comptes, projet, base de données) | 3 h | `██████████` 100 % |
 | 2 | Design (maquettes mobile + ordinateur) | 5 h | `░░░░░░░░░░` 0 % |
 | 3 | Site public (accueil, recette, catégories, recherche) | 6 h | `░░░░░░░░░░` 0 % |
 | 4 | Migration des 127 recettes et des photos | 4 h | `░░░░░░░░░░` 0 % |
@@ -47,7 +47,7 @@ Le pourcentage global est pondéré par le temps estimé de chaque phase (34 h a
 - [x] Compte Supabase (projet miam-2026, région Frankfurt)
 - [x] Squelette du projet Next.js (Next 16, Tailwind, client Supabase) + page provisoire — compile ✅
 - [x] Premier déploiement sur Vercel — **en ligne : https://miam-2026.vercel.app** (publication automatique à chaque modif)
-- [ ] Modèle de données (recettes, ingrédients, étapes, catégories, traductions)
+- [x] Modèle de données créé dans Supabase (tables `recettes`, `categories`, `recette_categories` + sécurité RLS)
 
 ### Phase 2 — Design
 - [ ] Système de design (couleurs, typographie, espacements)
