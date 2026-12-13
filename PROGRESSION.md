@@ -7,7 +7,7 @@
 > Étape en cours : **Phase 2 — Design**
 > Site en ligne : https://miam-2026.vercel.app (page provisoire)
 > Identité validée : crème #FCF9F4, encre #241C17, accent terre cuite #DD6B1F, sauge #6F7D57, taupe #7A6E63 ; titres Fraunces + texte Geist
-> Maquettes accueil + recette (mobile + ordinateur) proposées — en attente de validation de Noam
+> Maquettes accueil + recette (mobile + ordinateur) proposées — accueil révisé : slider compact « À la une » (plusieurs recettes), option admin à la une / dernières recettes — en attente de validation
 > Prochaine action : valider les maquettes, puis coder le vrai site (Phase 3)
 
 ---
