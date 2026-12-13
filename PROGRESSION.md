@@ -1,12 +1,13 @@
 # Hannoun's Kitchen 2026 — Progression du projet
 
-**Avancement global : 20 %**
-`█████░░░░░░░░░░░░░░░░░░░` 20 %
+**Avancement global : 22 %**
+`█████░░░░░░░░░░░░░░░░░░░` 22 %
 
 > Dernière mise à jour : 13 décembre 2026
 > Étape en cours : **Phase 2 — Design**
 > Site en ligne : https://miam-2026.vercel.app (page provisoire)
-> Prochaine action : système de design (couleurs, typographie) puis maquettes accueil + recette
+> Identité validée : crème #FCF9F4, encre #241C17, accent terre cuite #DD6B1F, sauge #6F7D57, taupe #7A6E63 ; titres Fraunces + texte Geist
+> Prochaine action : maquettes complètes accueil (avec slider) + page recette (mobile + ordinateur)
 
 ---
 
@@ -16,7 +17,7 @@
 |---|---|---|---|
 | 0 | Cadrage | 2 h | `██████████` 100 % |
 | 1 | Fondations (comptes, projet, base de données) | 3 h | `██████████` 100 % |
-| 2 | Design (maquettes mobile + ordinateur) | 5 h | `░░░░░░░░░░` 0 % |
+| 2 | Design (maquettes mobile + ordinateur) | 5 h | `███░░░░░░░` 30 % |
 | 3 | Site public (accueil, recette, catégories, recherche) | 6 h | `░░░░░░░░░░` 0 % |
 | 4 | Migration des 127 recettes et des photos | 4 h | `░░░░░░░░░░` 0 % |
 | 5 | Espace admin (éditeur de recettes mobile) | 6 h | `░░░░░░░░░░` 0 % |
@@ -50,7 +51,7 @@ Le pourcentage global est pondéré par le temps estimé de chaque phase (34 h a
 - [x] Modèle de données créé dans Supabase (tables `recettes`, `categories`, `recette_categories` + sécurité RLS)
 
 ### Phase 2 — Design
-- [ ] Système de design (couleurs, typographie, espacements)
+- [x] Système de design (couleurs, typographie) — validé par Noam (13 déc.) : palette d'origine + Fraunces/Geist
 - [ ] Maquette page d'accueil (mobile + ordinateur)
 - [ ] Maquette page recette (mobile + ordinateur)
 - [ ] Validation par Noam
