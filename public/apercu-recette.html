@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hannoun's Kitchen — Recette (maquette)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --cream:#fcf9f4;--panel:#fff;--ink:#241c17;--muted:#7a6e63;--line:#ece3d6;
+    --accent:#dd6b1f;--accent-deep:#b4531a;--accent-soft:#fbeede;--sage:#6f7d57;--sage-soft:#edf0e5;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--cream);color:var(--ink);font-family:"Geist",system-ui,sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased}
+  a{color:inherit;text-decoration:none}
+  .serif{font-family:"Fraunces",Georgia,serif}
+
+  header{position:sticky;top:0;z-index:20;background:rgba(252,249,244,.9);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+  .bar{max-width:1120px;margin:0 auto;padding:14px 24px;display:flex;align-items:center;gap:20px}
+  .logo{display:inline-flex;align-items:center;gap:11px;font-family:"Fraunces",serif;font-weight:600;font-size:25px}
+  .logomark{height:40px;width:auto;display:block}
+  .fab{position:fixed;right:28px;bottom:28px;width:62px;height:62px;border-radius:50%;background:linear-gradient(145deg,#e8803a,#c2561a);color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 10px 28px rgba(180,83,26,.45),0 2px 6px rgba(0,0,0,.12);cursor:pointer;z-index:60;transition:transform .22s cubic-bezier(.34,1.56,.64,1),box-shadow .22s}
+  .fab::after{content:"";position:absolute;inset:4px;border-radius:50%;border:1.5px solid rgba(255,255,255,.35);pointer-events:none}
+  .fab svg{width:26px;height:26px;transition:transform .25s}
+  .fab:hover{transform:translateY(-3px) scale(1.04);box-shadow:0 16px 38px rgba(180,83,26,.55)}
+  .fab:hover svg{transform:rotate(90deg)}
+  .fab .tip{position:absolute;right:74px;top:50%;transform:translateY(-50%) translateX(6px);background:var(--ink);color:#fff;font-size:13px;font-weight:500;padding:7px 12px;border-radius:9px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
+  .fab:hover .tip{opacity:1;transform:translateY(-50%) translateX(0)}
+  .logo b{color:var(--accent)}
+  nav.links{display:flex;gap:26px;margin-left:14px;font-size:15px;color:var(--muted)}
+  .right{margin-left:auto;display:flex;align-items:center;gap:14px}
+  .langtog{display:inline-flex;align-items:center;gap:2px;border:1px solid var(--line);border-radius:999px;padding:4px}
+  .langtog a{display:inline-flex;align-items:center;padding:4px 8px;border-radius:999px;cursor:pointer;line-height:0;opacity:.4;transition:opacity .15s}
+  .langtog a.on{opacity:1;background:#0000000a}
+  .langtog a:hover{opacity:.85}
+  .langtog svg{display:block;border-radius:2px;outline:1px solid #0000001a;outline-offset:-1px}
+  .searchbtn{display:inline-flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:9px 16px;color:var(--muted);font-size:14px;cursor:pointer;font-family:inherit}
+  .searchbtn:hover{border-color:var(--accent);color:var(--accent-deep)}
+  .searchbtn svg{width:16px;height:16px;flex:none}
+  .burger{display:none;font-size:22px}
+
+  .wrap{max-width:1060px;margin:0 auto;padding:0 24px}
+  .crumbs{color:var(--muted);font-size:14px;margin-top:22px}
+  .crumbs b{color:var(--ink)}
+
+  .badges{display:flex;gap:8px;margin-top:22px}
+  .pill{font-size:12px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;padding:5px 12px;border-radius:999px;background:var(--accent-soft);color:var(--accent-deep)}
+  .pill.sage{background:var(--sage-soft);color:#4d5938}
+  h1.title{font-family:"Fraunces",serif;font-weight:600;font-size:clamp(34px,5vw,56px);line-height:1.03;letter-spacing:-.02em;margin:14px 0 12px}
+  .intro{color:var(--muted);font-size:18px;max-width:60ch}
+
+  .stats{display:flex;gap:0;margin:26px 0 24px;background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+  .stats div{flex:1;padding:16px 18px;border-right:1px solid var(--line)}
+  .stats div:last-child{border-right:none}
+  .stats .k{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+  .stats .v{font-family:"Fraunces",serif;font-size:22px;font-weight:600;margin-top:3px}
+
+  .photo{height:360px;border-radius:22px;background:linear-gradient(135deg,#e7b58a,#b9671f);margin-bottom:12px}
+
+  .layout{display:grid;grid-template-columns:340px 1fr;gap:40px;margin-top:40px;align-items:start}
+
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px 22px}
+  .ingr h2,.steps h2{font-family:"Fraunces",serif;font-weight:600;font-size:24px;margin-bottom:4px}
+  .portions{display:flex;align-items:center;gap:14px;margin:14px 0 20px;color:var(--muted);font-size:14px}
+  .stepper{display:flex;align-items:center;gap:0;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+  .stepper button{width:34px;height:34px;border:none;background:var(--panel);font-size:18px;color:var(--accent-deep);cursor:pointer}
+  .stepper span{width:40px;text-align:center;font-weight:600;font-family:"Geist"}
+  .subh{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);font-weight:600;margin:18px 0 10px}
+  .ingr ul{list-style:none}
+  .ingr li{display:flex;gap:11px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--line);font-size:15px}
+  .ingr li:last-child{border-bottom:none}
+  .box{width:19px;height:19px;border:1.5px solid var(--line);border-radius:6px;flex:none;margin-top:2px}
+  .box.on{background:var(--accent);border-color:var(--accent);position:relative}
+  .box.on::after{content:"✓";color:#fff;font-size:12px;position:absolute;top:-1px;left:3px}
+  .qty{font-weight:600}
+  .add{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:18px;background:var(--accent);color:#fff;font-weight:600;font-size:15px;padding:13px;border-radius:12px;border:none;cursor:pointer}
+  .add:hover{background:var(--accent-deep)}
+
+  .steps ol{list-style:none;counter-reset:s}
+  .steps li{counter-increment:s;display:flex;gap:18px;padding:18px 0;border-bottom:1px solid var(--line)}
+  .steps li:last-child{border-bottom:none}
+  .steps li::before{content:counter(s);flex:none;width:36px;height:36px;border-radius:50%;background:var(--accent-soft);color:var(--accent-deep);font-family:"Fraunces",serif;font-weight:600;display:flex;align-items:center;justify-content:center;font-size:17px}
+  .steps p{font-size:16px;padding-top:4px}
+
+  .note{margin-top:24px;background:var(--accent-soft);border-radius:14px;padding:18px 20px}
+  .note .t{font-family:"Fraunces",serif;font-weight:600;color:var(--accent-deep);margin-bottom:4px}
+  .note p{font-size:15px;color:#7a4a1e}
+
+  footer{margin-top:72px;border-top:1px solid var(--line);background:var(--panel)}
+  .foot{max-width:1120px;margin:0 auto;padding:48px 24px 26px}
+  .foot-brand{text-align:center;padding-bottom:32px;border-bottom:1px solid var(--line)}
+  .foot-top{display:flex;justify-content:center;gap:96px;padding:30px 0;border-bottom:1px solid var(--line)}
+  .foot-brand .logo{justify-content:center;font-size:24px}
+  .foot-logo{height:150px;width:auto;display:block;margin:0 auto 16px}
+  .foot-brand p{color:var(--muted);font-size:14px;max-width:50ch;margin:12px auto 0;line-height:1.7}
+  .foot-col{text-align:center}
+  .foot-col h4{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:12px;font-weight:600}
+  .foot-col a{display:block;font-size:14px;padding:5px 0;color:var(--ink)}
+  .foot-col a:hover{color:var(--accent-deep)}
+  .foot-bottom{display:flex;justify-content:space-between;align-items:center;padding-top:22px;color:var(--muted);font-size:13px;flex-wrap:wrap;gap:10px}
+
+  @media(max-width:820px){
+    nav.links{display:none}.burger{display:block}
+    .logo{font-size:19px}
+    .logomark{height:32px}
+    .fab{right:18px;bottom:18px;width:56px;height:56px}
+    .foot-logo{height:112px}
+    .langtog a{padding:6px 10px;font-size:12px}
+    .logo{font-size:19px}
+    .searchbtn{padding:9px}
+    .searchbtn span{display:none}
+    .layout{grid-template-columns:1fr;gap:26px}
+    .photo{height:230px}
+    .stats .v{font-size:19px}
+    .foot-top{gap:52px;padding:24px 0}
+    .foot-brand{padding-bottom:24px}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <div class="logo">Hannoun's <b>Kitchen</b></div>
+    <nav class="links"><a>Recettes</a><a>Catégories</a><a>À propos</a></nav>
+    <div class="right"><button class="searchbtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.5" y2="16.5"/></svg><span>Rechercher…</span></button><div class="langtog"><a class="on" title="Français"><svg viewBox="0 0 3 2" width="24" height="16"><rect width="3" height="2" fill="#fff"/><rect width="1" height="2" fill="#0055A4"/><rect x="2" width="1" height="2" fill="#EF4135"/></svg></a><a title="עברית"><svg viewBox="0 0 220 160" width="24" height="16"><rect width="220" height="160" fill="#fff"/><rect y="24" width="220" height="20" fill="#0038b8"/><rect y="116" width="220" height="20" fill="#0038b8"/><g fill="none" stroke="#0038b8" stroke-width="7"><path d="M110 54 L133 94 L87 94 Z"/><path d="M110 106 L133 66 L87 66 Z"/></g></svg></a></div><div class="burger">☰</div></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="crumbs">Accueil · Plats · <b>Feuilleté à la viande</b></div>
+  <div class="badges"><span class="pill">Coup de cœur</span><span class="pill sage">Pourim</span></div>
+  <h1 class="title serif">Feuilleté à la viande</h1>
+  <p class="intro">La recette de famille, croustillante et dorée. Une pâte fine qui enveloppe une farce parfumée à la viande et aux oignons confits.</p>
+
+  <div class="stats">
+    <div><div class="k">Préparation</div><div class="v">25 min</div></div>
+    <div><div class="k">Cuisson</div><div class="v">30 min</div></div>
+    <div><div class="k">Repos</div><div class="v">30 min</div></div>
+    <div><div class="k">Difficulté</div><div class="v">Moyen</div></div>
+  </div>
+
+  <div class="photo"></div>
+
+  <div class="layout">
+    <aside class="panel ingr">
+      <h2 class="serif">Ingrédients</h2>
+      <div class="portions">
+        <span>Portions</span>
+        <div class="stepper"><button>−</button><span>6</span><button>+</button></div>
+      </div>
+      <div class="subh">Pour la pâte</div>
+      <ul>
+        <li><span class="box on"></span><span><span class="qty">300 g</span> de farine</span></li>
+        <li><span class="box"></span><span><span class="qty">12 cl</span> d'eau tiède</span></li>
+        <li><span class="box"></span><span><span class="qty">3 c. à s.</span> d'huile d'olive</span></li>
+        <li><span class="box"></span><span>1 pincée de sel</span></li>
+      </ul>
+      <div class="subh">Pour la farce</div>
+      <ul>
+        <li><span class="box"></span><span><span class="qty">500 g</span> de viande hachée</span></li>
+        <li><span class="box"></span><span><span class="qty">2</span> oignons émincés</span></li>
+        <li><span class="box"></span><span><span class="qty">1 c. à c.</span> de cumin</span></li>
+        <li><span class="box"></span><span>Sel, poivre, persil</span></li>
+      </ul>
+      <button class="add">＋ Ajouter aux courses</button>
+    </aside>
+
+    <section class="steps">
+      <h2 class="serif">Préparation</h2>
+      <div class="subh">La pâte</div>
+      <ol>
+        <li><p>Mélanger la farine, l'eau tiède, l'huile et le sel. Pétrir jusqu'à obtenir une pâte souple.</p></li>
+        <li><p>Couvrir d'un linge et laisser reposer 30 minutes à température ambiante.</p></li>
+      </ol>
+      <div class="subh">La farce & le montage</div>
+      <ol start="3">
+        <li><p>Faire revenir les oignons, ajouter la viande, le cumin, le sel et le poivre. Cuire 10 minutes.</p></li>
+        <li><p>Étaler la pâte finement, garnir de farce, replier et souder les bords.</p></li>
+        <li><p>Dorer au jaune d'œuf et enfourner 30 minutes à 180 °C jusqu'à ce que ce soit bien doré.</p></li>
+      </ol>
+      <div class="note">
+        <div class="t serif">Astuce du chef</div>
+        <p>Pour une pâte encore plus croustillante, badigeonnez-la d'un peu d'huile entre chaque pliage.</p>
+      </div>
+    </section>
+  </div>
+</div>
+
+<footer>
+  <div class="foot">
+    <div class="foot-brand">
+      <img class="foot-logo" src="/logo.png" alt="Hannoun's Kitchen">
+      <div class="logo">Hannoun's <b>Kitchen</b></div>
+      <p>Cuisine familiale transmise avec amour — française, séfarade, ashkénaze et du Moyen-Orient. 127 recettes à partager.</p>
+    </div>
+    <div class="foot-top">
+      <div class="foot-col">
+        <h4>Explorer</h4>
+        <a>Toutes les recettes</a><a>Catégories</a><a>À la une</a><a>Fêtes juives</a>
+      </div>
+      <div class="foot-col">
+        <h4>Le site</h4>
+        <a>À propos</a><a>Rechercher une recette</a><a>Français / עברית</a><a>Mentions légales</a>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <div>© 2026 Hannoun's Kitchen — Tous droits réservés</div>
+      <div>Créé par Noam Hannoun</div>
+    </div>
+  </div>
+</footer>
+
+<a class="fab" title="Ajouter une recette"><span class="tip">Ajouter une recette</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></a>
+</body>
+</html>

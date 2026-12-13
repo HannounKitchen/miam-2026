@@ -3,11 +3,11 @@
 **Avancement global : 25 %**
 `██████░░░░░░░░░░░░░░░░░░` 25 %
 
-> Dernière mise à jour : 13 décembre 2026
+> Dernière mise à jour : 14 décembre 2026
 > Étape en cours : **Phase 2 — Design**
 > Site en ligne : https://miam-2026.vercel.app (page provisoire)
 > Identité validée : crème #FCF9F4, encre #241C17, accent terre cuite #DD6B1F, sauge #6F7D57, taupe #7A6E63 ; titres Fraunces + texte Geist
-> Maquettes accueil + recette proposées — accueil : slider compact « À la une » + bouton « Recettes » en 1 clic (visible mobile), option admin à la une / dernières recettes — en attente de validation
+> Maquettes accueil + recette itérées — accueil : bouton recherche (loupe), bascule langue par drapeaux 🇫🇷/🇮🇱 (visible mobile inclus), intro soignée en serif italic (sans nombre de recettes), logo agrandi, slider « À la une » (8+ recettes), ordre dernières recettes → catégories, bande « À propos / Une cuisine de famille », logo emblème (logo.png) en grand et centré dans le pied de page (retiré de l'en-tête, qui garde le nom), pied de page entièrement centré, phrase d'intro affinée sur ordinateur (serif droit, taille maîtrisée), bouton « + » flottant redessiné (rond dégradé + étiquette), pied de page pro signé Noam Hannoun — en attente de validation
 > Prochaine action : valider les maquettes, puis coder le vrai site (Phase 3)
 
 ---

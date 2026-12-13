@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hannoun's Kitchen — Direction visuelle</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --cream:#fcf9f4;
+    --panel:#ffffff;
+    --ink:#241c17;
+    --brown:#241c17;
+    --muted:#7a6e63;
+    --line:#ece3d6;
+    --accent:#dd6b1f;
+    --accent-deep:#b4531a;
+    --accent-soft:#fbeede;
+    --sage:#6f7d57;
+    --sage-soft:#edf0e5;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--cream);color:var(--ink);font-family:"Geist",system-ui,sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1040px;margin:0 auto;padding:48px 28px 80px}
+  .display{font-family:"Fraunces",Georgia,serif}
+  .eyebrow{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--accent);font-weight:600}
+  h1.title{font-family:"Fraunces",serif;font-weight:600;font-size:clamp(40px,6vw,68px);line-height:1.02;letter-spacing:-.02em;margin:14px 0 10px;color:var(--brown)}
+  .lede{font-size:18px;color:var(--muted);max-width:52ch}
+  section{margin-top:56px}
+  .label{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);font-weight:600;margin-bottom:18px;display:flex;align-items:center;gap:12px}
+  .label::after{content:"";flex:1;height:1px;background:var(--line)}
+
+  .swatches{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px}
+  .sw{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--panel)}
+  .sw .chip{height:84px}
+  .sw .meta{padding:10px 14px}
+  .sw .nm{font-size:14px;font-weight:600}
+  .sw .hex{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+
+  .type{display:grid;gap:26px}
+  .type .row{border-bottom:1px solid var(--line);padding-bottom:22px}
+  .type .tag{font-size:12px;color:var(--muted);margin-bottom:8px}
+  .t-h1{font-family:"Fraunces",serif;font-weight:600;font-size:46px;line-height:1.05;letter-spacing:-.02em;color:var(--brown)}
+  .t-h2{font-family:"Fraunces",serif;font-weight:500;font-size:28px;color:var(--brown)}
+  .t-body{font-size:17px;max-width:60ch}
+  .t-meta{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:600}
+
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:22px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:18px;overflow:hidden;transition:transform .18s ease,box-shadow .18s ease}
+  .card:hover{transform:translateY(-4px);box-shadow:0 14px 30px -18px rgba(70,45,20,.4)}
+  .card .ph{height:168px;position:relative;display:flex;align-items:flex-end;padding:12px}
+  .card .ph.a{background:linear-gradient(135deg,#e8a35c,#d05f1c)}
+  .card .ph.b{background:linear-gradient(135deg,#cbd39f,#7c8a52)}
+  .card .ph.c{background:linear-gradient(135deg,#e7b58a,#b9671f)}
+  .badge{background:var(--accent-soft);color:var(--accent-deep);font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;padding:5px 11px;border-radius:999px}
+  .badge.sage{background:var(--sage-soft);color:#4d5938}
+  .card .body{padding:16px 18px 20px}
+  .card h3{font-family:"Fraunces",serif;font-weight:600;font-size:21px;line-height:1.15;margin-bottom:8px;color:var(--brown)}
+  .card .meta{display:flex;gap:16px;color:var(--muted);font-size:13px;align-items:center}
+  .card .meta span{display:inline-flex;align-items:center;gap:5px}
+  .dot{width:4px;height:4px;border-radius:50%;background:var(--line)}
+
+  .btns{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+  .btn{font-family:"Geist",sans-serif;font-size:15px;font-weight:600;padding:12px 22px;border-radius:999px;border:1px solid transparent;cursor:pointer}
+  .btn.primary{background:var(--accent);color:#fff}
+  .btn.primary:hover{background:var(--accent-deep)}
+  .btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+  .btn.ghost:hover{border-color:var(--accent);color:var(--accent-deep)}
+  .pill{font-size:13px;color:var(--muted);border:1px solid var(--line);padding:8px 16px;border-radius:999px;cursor:pointer}
+  .pill.on{background:var(--ink);color:var(--cream);border-color:var(--ink)}
+
+  .note{margin-top:60px;padding:18px 22px;background:var(--accent-soft);border-radius:14px;color:var(--accent-deep);font-size:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="eyebrow">Hannoun's Kitchen · direction visuelle</div>
+  <h1 class="title">Une cuisine<br>qui a du caractère</h1>
+  <p class="lede">Chaleureux, familial, lisible. Le crème et la terre cuite de ton site actuel, mais une structure nette et de l'air — pensé d'abord pour le téléphone, superbe sur ordinateur.</p>
+
+  <section>
+    <div class="label">Palette</div>
+    <div class="swatches">
+      <div class="sw"><div class="chip" style="background:#fcf9f4;border-bottom:1px solid var(--line)"></div><div class="meta"><div class="nm">Crème</div><div class="hex">#FCF9F4 · fond</div></div></div>
+      <div class="sw"><div class="chip" style="background:#241c17"></div><div class="meta"><div class="nm">Encre</div><div class="hex">#241C17 · texte</div></div></div>
+      <div class="sw"><div class="chip" style="background:#dd6b1f"></div><div class="meta"><div class="nm">Terre cuite</div><div class="hex">#DD6B1F · accent</div></div></div>
+      <div class="sw"><div class="chip" style="background:#6f7d57"></div><div class="meta"><div class="nm">Sauge</div><div class="hex">#6F7D57 · secondaire</div></div></div>
+      <div class="sw"><div class="chip" style="background:#7a6e63"></div><div class="meta"><div class="nm">Taupe</div><div class="hex">#7A6E63 · discret</div></div></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="label">Typographie</div>
+    <div class="type">
+      <div class="row">
+        <div class="tag">Titres — Fraunces (serif chaleureux, avec du caractère)</div>
+        <div class="t-h1">Feuilleté à la viande</div>
+      </div>
+      <div class="row">
+        <div class="tag">Sous-titres — Fraunces medium</div>
+        <div class="t-h2">Pour la pâte</div>
+      </div>
+      <div class="row">
+        <div class="tag">Texte courant — Geist (sans-serif, net et très lisible)</div>
+        <div class="t-body">Mélanger la farine, l'eau tiède et une pincée de sel. Pétrir jusqu'à obtenir une pâte souple, puis laisser reposer 30 minutes sous un linge.</div>
+      </div>
+      <div class="row" style="border-bottom:none">
+        <div class="tag">Étiquettes & métadonnées — Geist</div>
+        <div class="t-meta">Entrée · Cuisine séfarade · 45 min</div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="label">Cartes de recettes</div>
+    <div class="cards">
+      <div class="card">
+        <div class="ph a"><span class="badge">Coup de cœur</span></div>
+        <div class="body">
+          <h3>Poulet au citron</h3>
+          <div class="meta"><span>45 min</span><span class="dot"></span><span>Facile</span><span class="dot"></span><span>4 pers.</span></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="ph b"><span class="badge sage">Pourim</span></div>
+        <div class="body">
+          <h3>Tarte aux citrons</h3>
+          <div class="meta"><span>1 h 10</span><span class="dot"></span><span>Moyen</span><span class="dot"></span><span>8 parts</span></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="ph c"></div>
+        <div class="body">
+          <h3>Feuilleté à la viande</h3>
+          <div class="meta"><span>55 min</span><span class="dot"></span><span>Moyen</span><span class="dot"></span><span>6 pers.</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="label">Boutons & filtres</div>
+    <div class="btns">
+      <button class="btn primary">Voir la recette</button>
+      <button class="btn ghost">Ajouter aux courses</button>
+      <span class="pill on">Toutes</span>
+      <span class="pill">Entrées</span>
+      <span class="pill">Plats</span>
+      <span class="pill">Desserts</span>
+    </div>
+  </section>
+
+  <div class="note">Aperçu de direction — les blocs colorés remplacent les vraies photos, qui viendront à la migration. Rien ici n'est encore le site final : c'est l'ambiance à valider.</div>
+
+</div>
+</body>
+</html>
