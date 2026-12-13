@@ -1,11 +1,11 @@
 # Hannoun's Kitchen 2026 — Progression du projet
 
-**Avancement global : 12 %**
-`███░░░░░░░░░░░░░░░░░░░░░` 12 %
+**Avancement global : 16 %**
+`████░░░░░░░░░░░░░░░░░░░░` 16 %
 
 > Dernière mise à jour : 13 décembre 2026
 > Étape en cours : **Phase 1 — Fondations**
-> Prochaine action : créer le compte Supabase, puis monter le squelette Next.js
+> Prochaine action : mettre le site en ligne (connexion GitHub, envoi du code, déploiement Vercel)
 
 ---
 
@@ -14,7 +14,7 @@
 | # | Phase | Poids | Avancement |
 |---|---|---|---|
 | 0 | Cadrage | 2 h | `██████████` 100 % |
-| 1 | Fondations (comptes, projet, base de données) | 3 h | `███░░░░░░░` 30 % |
+| 1 | Fondations (comptes, projet, base de données) | 3 h | `██████░░░░` 65 % |
 | 2 | Design (maquettes mobile + ordinateur) | 5 h | `░░░░░░░░░░` 0 % |
 | 3 | Site public (accueil, recette, catégories, recherche) | 6 h | `░░░░░░░░░░` 0 % |
 | 4 | Migration des 127 recettes et des photos | 4 h | `░░░░░░░░░░` 0 % |
@@ -43,10 +43,10 @@ Le pourcentage global est pondéré par le temps estimé de chaque phase (34 h a
 ### Phase 1 — Fondations
 - [x] GitHub : organisation **HannounKitchen** + dépôt **miam-2026** (privé)
 - [x] Compte Vercel (Hobby, connecté à GitHub)
-- [ ] Compte Supabase (projet miam-2026, région Frankfurt)
-- [ ] Squelette du projet Next.js
+- [x] Compte Supabase (projet miam-2026, région Frankfurt)
+- [x] Squelette du projet Next.js (Next 16, Tailwind, client Supabase) + page provisoire — compile ✅
 - [ ] Modèle de données (recettes, ingrédients, étapes, catégories, traductions)
-- [ ] Premier déploiement sur Vercel (page vide en ligne)
+- [ ] Premier déploiement sur Vercel (page provisoire en ligne)
 
 ### Phase 2 — Design
 - [ ] Système de design (couleurs, typographie, espacements)
