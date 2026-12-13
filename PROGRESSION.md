@@ -1,0 +1,92 @@
+# Hannoun's Kitchen 2026 — Progression du projet
+
+**Avancement global : 12 %**
+`███░░░░░░░░░░░░░░░░░░░░░` 12 %
+
+> Dernière mise à jour : 13 décembre 2026
+> Étape en cours : **Phase 1 — Fondations**
+> Prochaine action : créer le compte Supabase, puis monter le squelette Next.js
+
+---
+
+## Vue d'ensemble
+
+| # | Phase | Poids | Avancement |
+|---|---|---|---|
+| 0 | Cadrage | 2 h | `██████████` 100 % |
+| 1 | Fondations (comptes, projet, base de données) | 3 h | `███░░░░░░░` 30 % |
+| 2 | Design (maquettes mobile + ordinateur) | 5 h | `░░░░░░░░░░` 0 % |
+| 3 | Site public (accueil, recette, catégories, recherche) | 6 h | `░░░░░░░░░░` 0 % |
+| 4 | Migration des 127 recettes et des photos | 4 h | `░░░░░░░░░░` 0 % |
+| 5 | Espace admin (éditeur de recettes mobile) | 6 h | `░░░░░░░░░░` 0 % |
+| 6 | Hébreu, IA et fonctionnalités avancées | 5 h | `░░░░░░░░░░` 0 % |
+| 7 | Mise en ligne (SEO approfondi, redirections, domaine OVH) | 3 h | `░░░░░░░░░░` 0 % |
+
+> ⭐ **SEO = objectif majeur** : traité en continu (données structurées dès la phase 3, référencement du nom en phase 7), pas seulement à la fin.
+
+Le pourcentage global est pondéré par le temps estimé de chaque phase (34 h au total).
+
+---
+
+## Détail des phases
+
+### Phase 0 — Cadrage
+- [x] Objectifs et choix techniques (Next.js, Vercel, Supabase)
+- [x] Décisions : français principal + hébreu, accès libre sans pop-up, connexion optionnelle, pas de monétisation, pas de version imprimable
+- [x] Captures d'écran mobile du site actuel
+- [x] Export de la base de données WordPress (127 recettes analysées)
+- [x] Skills de design installés (frontend-design, UI UX Pro Max)
+- [ ] Dossier `uploads` (photos) — téléchargement en cours
+- [x] Cahier des charges rédigé
+- [x] Cahier des charges validé par Noam (13 déc. 2026)
+
+### Phase 1 — Fondations
+- [x] GitHub : organisation **HannounKitchen** + dépôt **miam-2026** (privé)
+- [x] Compte Vercel (Hobby, connecté à GitHub)
+- [ ] Compte Supabase (projet miam-2026, région Frankfurt)
+- [ ] Squelette du projet Next.js
+- [ ] Modèle de données (recettes, ingrédients, étapes, catégories, traductions)
+- [ ] Premier déploiement sur Vercel (page vide en ligne)
+
+### Phase 2 — Design
+- [ ] Système de design (couleurs, typographie, espacements)
+- [ ] Maquette page d'accueil (mobile + ordinateur)
+- [ ] Maquette page recette (mobile + ordinateur)
+- [ ] Validation par Noam
+
+### Phase 3 — Site public
+- [ ] Page d'accueil
+- [ ] Page recette (portions ajustables, cases à cocher, mode cuisine)
+- [ ] Pages catégories et filtres
+- [ ] Recherche instantanée
+- [ ] Liste de courses (+ export Todoist)
+
+### Phase 4 — Migration
+- [ ] Script d'import des 127 recettes
+- [ ] Import et compression des photos
+- [ ] Vérification recette par recette
+
+### Phase 5 — Espace admin
+- [ ] Connexion admin
+- [ ] Éditeur de recettes (mobile + ordinateur)
+- [ ] Envoi de photos avec compression automatique
+- [ ] Brouillon / aperçu / publication
+
+### Phase 6 — Hébreu, IA et fonctionnalités avancées
+- [ ] Version hébreu du site (droite à gauche)
+- [ ] Traduction des recettes par IA + relecture
+- [ ] Import de recette par IA (texte ou photo)
+- [ ] Comptes visiteurs optionnels (notes personnelles)
+- [ ] Fonctions IA pour les visiteurs
+
+### Phase 7 — Mise en ligne
+- [ ] Données structurées Google et métadonnées
+- [ ] Redirections des anciennes adresses
+- [ ] Tests de vitesse et d'accessibilité
+- [ ] Bascule du domaine miam.hannoun.net (DNS OVH, sans toucher aux e-mails)
+
+---
+
+## Hors périmètre V1 (idées à garder pour plus tard)
+- Notes et commentaires publics
+- Favoris

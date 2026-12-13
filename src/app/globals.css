@@ -1,0 +1,23 @@
+@import "tailwindcss";
+
+:root {
+  /* Palette provisoire — identité chaleureuse de Hannoun's Kitchen.
+     Affinée en phase 2 (design). */
+  --background: #fcf9f4;
+  --ink: #241c17;
+  --muted: #7a6e63;
+  --accent: #dd6b1f;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--ink);
+  --font-sans: var(--font-sans);
+  --font-display: var(--font-display);
+}
+
+body {
+  background: var(--background);
+  color: var(--ink);
+  font-family: var(--font-sans), system-ui, sans-serif;
+}
