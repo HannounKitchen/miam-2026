@@ -66,7 +66,7 @@ Le pourcentage global est pondéré par le temps estimé de chaque phase (34 h a
 ### Phase 3 — Site public
 - [ ] Page d'accueil
 - [ ] Page recette (portions ajustables, cases à cocher, mode cuisine)
-- [ ] Pages catégories et filtres
+- [ ] Pages catégories et filtres — **tous les boutons cliquables** (Entrées, Plats, Desserts, fêtes, « Recette au hasard »…) mènent à une page de recettes **déjà filtrée, sans filtre visible**, via une adresse par catégorie (ex. `/categorie/desserts`) → bon pour le SEO. **Décision Noam (14 déc.) : on garde ça pour la Phase 3**, pas de branchement factice dans les maquettes.
 - [ ] Recherche instantanée
 - [ ] Liste de courses (+ export Todoist)
 
