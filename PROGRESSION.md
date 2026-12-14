@@ -115,8 +115,8 @@ Le pourcentage global est pondéré par le temps estimé de chaque phase (34 h a
 
 **B — Nouvelles pages à maquetter (Phase 2 design)**
 - [x] B1 — Page **Gestion du compte** — maquettée : nav latérale (Profil, Connexion & sécurité, Préférences, Mes données, Zone sensible), comptes liés Google/Apple, interrupteurs, langue FR/עברית, suppression de compte en zone sensible. Reliée au tiroir.
-- [ ] B2 — Écran de **connexion** : Apple, Google, et **« Créer un compte »** (email + mot de passe, ou numéro de téléphone) → dépend de **D3**
-- [ ] B3 — Page **« Ajouter une recette »** → dépend de **D1** (logique admin vs visiteur)
+- [ ] B2 — Écran de **connexion** : **Google** + **créer un compte (e-mail + mot de passe)**, pas d'Apple (D3 tranché) — en cours
+- [ ] B3 — Page **« Ajouter une recette »** : recette privée par défaut + proposition de modération discrète (D1 tranché) — en cours
 
 **C — Interactions maquettables maintenant, vrai moteur en Phase 3+**
 - [ ] C1 — Bouton **liste de courses** dans une recette : petite animation révélant **3 boutons** (Google Keep, Notes Apple, Todoist) au choix ; même chose sur la page liste de courses pour **tout exporter d'un coup** *(intégration réelle des apps = Phase 3/6)*
@@ -124,9 +124,9 @@ Le pourcentage global est pondéré par le temps estimé de chaque phase (34 h a
 - [ ] C3 — Bouton **« Ajouter à l'écran d'accueil »** (type application / PWA) sur l'accueil, **proposé automatiquement** et le plus simple possible *(installation réelle = Phase 3 technique : manifeste + invite d'installation)*
 
 **D — Décisions de logique du site (à trancher ensemble avant de coder)**
-- [ ] D1 — **Ajout de recette** : même page pour toi et les visiteurs ? Proposition de Noam : tes recettes publiées automatiquement ; celles des visiteurs visibles **par eux seuls**, avec un bouton **« Publier »** → modération par toi avant mise en ligne. → à valider (impacte B3, Phase 3 et 5)
+- [x] D1 — **Ajout de recette — TRANCHÉ (14 déc.)** : un compte **admin** publie **directement** sur le site ; un compte **normal** crée des recettes **privées (visibles par lui seul)**, avec une option **discrète** de proposer à la modération (volontairement peu visible — Noam préfère que les recettes publiées soient les siennes). **Rôles admin** : Noam = admin principal ; admins secondaires avec un peu moins de droits (détail des droits → Phase 5 / D2).
 - [ ] D2 — **Espace admin complet** (toi + personnes choisies) : gestion des comptes, **tableau de bord de statistiques** clair et automatique, gestion de toutes les recettes, etc. → gros morceau **Phase 5** (maquette possible en Phase 2 une fois D1 tranché)
-- [ ] D3 — **Fournisseurs de connexion** : Apple (compte développeur payant ~99 $/an), Google (gratuit), email+mot de passe, téléphone (SMS souvent payant) → choisir lesquels pour la V1
+- [x] D3 — **Fournisseurs de connexion — TRANCHÉ (14 déc.)** : **Google** + **création de compte e-mail + mot de passe**. **Pas d'Apple** (Noam ne veut pas payer le compte développeur). Téléphone : écarté pour la V1.
 - [ ] D4 — **Quantités de base** dans le modèle de données des recettes (indispensable pour C2 et des courses cohérentes) → à intégrer au schéma Supabase
 
 ---
