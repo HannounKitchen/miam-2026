@@ -3,7 +3,7 @@
 **Avancement global : 25 %**
 `██████░░░░░░░░░░░░░░░░░░` 25 %
 
-> Dernière mise à jour : 14 décembre 2026 (itération maquettes : slider mobile élargi, icône étoile du thème, fêtes en carrés 3/ligne avec emoji flouté en fond, en-têtes resserrés, photo d'étape en portrait, emoji chef, titres resserrés)
+> Dernière mise à jour : 14 décembre 2026 (itération maquettes : partage WhatsApp + titre plus visible sur recette, chef intégré en arrière-plan, case « Mes notes » verrouillée hors connexion, photo principale en portrait 4/5, slider « D'autres recettes » en bas de recette, bouton + rapproché du contenu, slider « Les plus appréciées » après les fêtes)
 > Étape en cours : **Phase 2 — Design**
 > Site en ligne : https://miam-2026.vercel.app (page provisoire)
 > Identité validée : crème #FCF9F4, encre #241C17, accent terre cuite #DD6B1F, sauge #6F7D57, taupe #7A6E63 ; titres Fraunces + texte Geist
