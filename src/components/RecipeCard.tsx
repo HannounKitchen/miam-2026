@@ -1,5 +1,6 @@
 import { Fragment } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import type { Lang, RecipeCard as RecipeCardData } from "@/lib/types";
 import { difficultyLabel, formatTime, pick } from "@/lib/i18n";
 
@@ -28,13 +29,19 @@ export default function RecipeCard({
   const meta = [time, diff, servings].filter(Boolean);
 
   const phClass = `ph ${FALLBACKS[index % FALLBACKS.length]}`;
-  const phStyle = recipe.cover_image
-    ? { backgroundImage: `url(${JSON.stringify(recipe.cover_image)})` }
-    : undefined;
 
   return (
     <Link className="card" href={`/recettes/${recipe.slug}`}>
-      <div className={phClass} style={phStyle}>
+      <div className={phClass}>
+        {recipe.cover_image && (
+          <Image
+            src={recipe.cover_image}
+            alt={title}
+            fill
+            sizes="(max-width:760px) 45vw, 360px"
+            style={{ objectFit: "cover" }}
+          />
+        )}
         {recipe.is_featured && (
           <span className="badge">{lang === "he" ? "מומלץ" : "Coup de cœur"}</span>
         )}
