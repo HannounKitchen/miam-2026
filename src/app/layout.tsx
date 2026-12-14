@@ -5,10 +5,6 @@ import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import Fab from "@/components/Fab";
 
-// Tout le site dépend du cookie de langue (rendu bloquant, pas de prérendu
-// statique). Ce réglage se propage à toutes les routes sous ce layout.
-export const instant = false;
-
 export const metadata: Metadata = {
   title: "Hannoun's Kitchen — Recettes de cuisine familiale",
   description:
