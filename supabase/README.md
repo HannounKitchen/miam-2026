@@ -15,6 +15,29 @@ crée toutes les tables **vides**. À faire **une seule fois** :
 > encore migrée) : tu peux donc le relancer autant de fois que tu veux pendant
 > qu'on met au point le schéma.
 
+## Importer les 127 recettes
+
+Une fois le schéma créé, lance de la même façon
+[`migrations/0002_import_recipes.sql`](migrations/0002_import_recipes.sql)
+(SQL Editor → New query → coller → Run). Il insère :
+
+- **127 recettes** (titre, temps, portions, difficulté, ingrédients et étapes structurés, photo),
+- **12 catégories** (type de plat, origine, Pourim) avec leurs noms FR + HE,
+- les **mises en avant** (« Coup de cœur » → slider d'accueil) et les liaisons recette↔catégorie.
+
+Ce qu'il contient volontairement **en l'état** (on l'affine ensuite) :
+
+- **Hébreu vide** : rempli plus tard par l'IA, que tu valideras (Phase 6).
+- **Photos = URL de ton ancien site** (`miam.hannoun.net`), donc elles s'affichent
+  tout de suite. Étape suivante : les **ré-héberger dans Supabase Storage** (ton dossier
+  photos), puis un simple remplacement de base d'URL. 24 recettes ont encore une
+  image « photo à venir ».
+- Quelques titres sont bruts (ex. « Saumon,soja,sylan ») : tu pourras les corriger
+  dans l'espace admin (Phase 5).
+
+> Ce fichier aussi est **re-lançable** sans risque tant qu'aucun compte n'a créé de
+> favori/liste de courses : il vide puis réinsère recettes et catégories.
+
 ## Ce que ça crée
 
 | Table | Rôle |
