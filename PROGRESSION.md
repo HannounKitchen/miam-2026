@@ -8,7 +8,7 @@
 > Site en ligne : https://miam-2026.vercel.app (page provisoire)
 > Identité validée : crème #FCF9F4, encre #241C17, accent terre cuite #DD6B1F, sauge #6F7D57, taupe #7A6E63 ; titres Fraunces + texte Geist
 > Maquettes accueil + recette itérées — accueil : bouton recherche (loupe), bascule langue par drapeaux 🇫🇷/🇮🇱 (visible mobile inclus), intro soignée en serif italic (sans nombre de recettes), logo agrandi, slider « À la une » (8+ recettes), ordre dernières recettes → catégories, bande « À propos / Une cuisine de famille », logo emblème (logo.png) en grand et centré dans le pied de page (retiré de l'en-tête, qui garde le nom), pied de page entièrement centré, phrase d'intro affinée sur ordinateur (serif droit, taille maîtrisée), bouton « + » flottant redessiné (rond dégradé + étiquette), pied de page pro signé Noam Hannoun — en attente de validation
-> Prochaine action : **lots A et B terminés et en ligne**. Restent : **A11** (que mettre dans le bandeau de nav vide sur ordinateur ?), le **lot C** (interactions : export liste de courses, ajout d'ingrédients, « ajouter à l'écran d'accueil »), la **variante hébreu RTL**, puis Phase 3 (filtres par catégorie / URLs dédiées). Décision possible aussi : **D4** (quantités de base dans le schéma) et **D2** (espace admin complet, Phase 5)
+> Prochaine action : **lots A, B et C (partie maquettable) terminés et en ligne** — reste du lot C : **C2** (ajouter les ingrédients d'une recette à la liste) en attente de **D4** (quantités de base). Restent aussi : **A11** (bandeau de nav vide sur ordinateur), la **variante hébreu RTL**, les retours **E/F** (améliorations Ajouter une recette), puis Phase 3 (filtres par catégorie / URLs dédiées). Décisions ouvertes : **D4**, **D2** (espace admin complet, Phase 5)
 
 ---
 
@@ -119,9 +119,9 @@ Le pourcentage global est pondéré par le temps estimé de chaque phase (34 h a
 - [x] B3 — Page **« Ajouter une recette »** — maquettée : éditeur (photo, infos + type casher, ingrédients, étapes, astuce) ; recette privée par défaut + proposition de modération discrète ; aperçu du rôle membre/admin (admin = publication directe). Reliée au bouton +.
 
 **C — Interactions maquettables maintenant, vrai moteur en Phase 3+**
-- [ ] C1 — Bouton **liste de courses** dans une recette : petite animation révélant **3 boutons** (Google Keep, Notes Apple, Todoist) au choix ; même chose sur la page liste de courses pour **tout exporter d'un coup** *(intégration réelle des apps = Phase 3/6)*
+- [x] C1 — **Export liste de courses** — maquetté : sur une recette, « Ajouter aux courses » passe au vert (✓) et révèle **3 apps** (Google Keep, Notes Apple, Todoist) ; sur la page liste de courses, bouton **« Exporter »** → menu déroulant avec les mêmes 3 apps *(intégration réelle des apps = Phase 3/6)*
 - [ ] C2 — Sur la page **liste de courses** : sélectionner une recette et **ajouter tous ses ingrédients** sans ouvrir la recette, en demandant les **quantités** *(suppose des quantités de base dans les recettes → voir D4)*
-- [ ] C3 — Bouton **« Ajouter à l'écran d'accueil »** (type application / PWA) sur l'accueil, **proposé automatiquement** et le plus simple possible *(installation réelle = Phase 3 technique : manifeste + invite d'installation)*
+- [x] C3 — **« Ajouter à l'écran d'accueil »** — maquetté : petite invite qui monte automatiquement en bas de l'accueil (~1,4 s), avec logo + « Ajouter » / fermer (le bouton « + » s'efface pendant ce temps) *(installation réelle = Phase 3 technique : manifeste + invite d'installation)*
 
 **D — Décisions de logique du site (à trancher ensemble avant de coder)**
 - [x] D1 — **Ajout de recette — TRANCHÉ (14 déc.)** : un compte **admin** publie **directement** sur le site ; un compte **normal** crée des recettes **privées (visibles par lui seul)**, avec une option **discrète** de proposer à la modération (volontairement peu visible — Noam préfère que les recettes publiées soient les siennes). **Rôles admin** : Noam = admin principal ; admins secondaires avec un peu moins de droits (détail des droits → Phase 5 / D2).

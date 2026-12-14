@@ -256,6 +256,21 @@
   .pbtn svg{width:17px;height:17px}
   .pbtn.primary{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 8px 20px -10px var(--accent)}
   .pbtn.primary:hover{background:var(--accent-deep);border-color:var(--accent-deep);color:#fff}
+  .xdrop{position:relative}
+  .xdrop .chev{width:15px;height:15px;transition:transform .2s}
+  .xdrop.open .chev{transform:rotate(180deg)}
+  .xmenu{position:absolute;top:calc(100% + 8px);right:0;z-index:40;width:270px;background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:0 22px 55px -24px rgba(70,45,20,.55);padding:14px;opacity:0;visibility:hidden;transform:translateY(-6px);transition:opacity .2s,transform .2s,visibility .2s}
+  .xdrop.open .xmenu{opacity:1;visibility:visible;transform:translateY(0)}
+  .export-lbl{font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);font-weight:600}
+  .export-apps{display:flex;flex-direction:column;gap:9px;margin-top:10px}
+  .xapp{display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--panel);cursor:pointer;transition:border-color .15s,background .15s;text-decoration:none;color:var(--ink);font-weight:600;font-size:14px}
+  .xapp:hover{border-color:#c7b9a6;background:#fcfaf7}
+  .xico{width:30px;height:30px;flex:none;border-radius:8px;display:flex;align-items:center;justify-content:center}
+  .xico svg{width:18px;height:18px}
+  .xapp small{display:block;font-weight:400;color:var(--muted);font-size:12px;margin-top:1px}
+  .xico.keep{background:#fff3b8}
+  .xico.notes{background:#ffeeb0}
+  .xico.todo{background:#fcdcd6}
   .perso-search{display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 15px;margin:20px 0 4px;max-width:460px}
   .perso-search:focus-within{border-color:var(--accent);box-shadow:0 0 0 4px var(--accent-soft)}
   .perso-search svg{width:18px;height:18px;color:var(--muted);flex:none}
@@ -353,7 +368,17 @@
       <div class="sub" id="slsub">12 articles — issus de vos recettes et de vos ajouts</div>
     </div>
     <div class="perso-actions">
-      <a class="pbtn primary" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.5 2.5L16 9"/></svg>Exporter vers Todoist</a>
+      <div class="xdrop" id="xdrop">
+        <button class="pbtn primary" id="xdropBtn" type="button" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/><path d="M12 3v13"/><path d="M8 7l4-4 4 4"/></svg>Exporter<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
+        <div class="xmenu">
+          <span class="export-lbl">Exporter la liste vers</span>
+          <div class="export-apps">
+            <a class="xapp" href="#"><span class="xico keep"><svg viewBox="0 0 24 24" fill="none" stroke="#9a7b00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.1h6c0-.8.4-1.6 1-2.1A7 7 0 0 0 12 2z"/></svg></span><span>Google Keep<small>Crée une note avec tous les articles</small></span></a>
+            <a class="xapp" href="#"><span class="xico notes"><svg viewBox="0 0 24 24" fill="none" stroke="#b58900" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><line x1="8" y1="8" x2="16" y2="8"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="8" y1="16" x2="13" y2="16"/></svg></span><span>Notes Apple<small>Ajoute la liste à une note</small></span></a>
+            <a class="xapp" href="#"><span class="xico todo"><svg viewBox="0 0 24 24" fill="none" stroke="#e44332" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.5 2.5L16 9"/></svg></span><span>Todoist<small>Une tâche par article</small></span></a>
+          </div>
+        </div>
+      </div>
       <button class="pbtn" id="slclear"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg>Vider les articles cochés</button>
     </div>
   </div>
@@ -545,6 +570,13 @@ document.querySelectorAll('.card .ph').forEach(function(ph){
     list.appendChild(div);add.value='';refresh();add.focus();}
   if(addbtn)addbtn.addEventListener('click',doAdd);
   if(add)add.addEventListener('keydown',function(e){if(e.key==='Enter')doAdd();});
+})();
+</script>
+<script>
+(function(){var d=document.getElementById('xdrop'),b=document.getElementById('xdropBtn');
+if(!d||!b)return;
+b.addEventListener('click',function(e){e.stopPropagation();var o=d.classList.toggle('open');b.setAttribute('aria-expanded',o?'true':'false');});
+document.addEventListener('click',function(e){if(!d.contains(e.target)){d.classList.remove('open');b.setAttribute('aria-expanded','false');}});
 })();
 </script>
 </body>

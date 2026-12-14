@@ -170,6 +170,21 @@
   .qty{font-weight:600}
   .add{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:18px;background:var(--accent);color:#fff;font-weight:600;font-size:15px;padding:13px;border-radius:12px;border:none;cursor:pointer}
   .add:hover{background:var(--accent-deep)}
+  .add.done{background:var(--sage)}
+  .export-menu{max-height:0;overflow:hidden;opacity:0;transition:max-height .4s ease,opacity .3s ease}
+  .export.open .export-menu{max-height:320px;opacity:1;margin-top:14px}
+  .export-done{display:flex;align-items:center;gap:8px;color:var(--sage);font-weight:600;font-size:14px;margin-bottom:12px}
+  .export-done svg{width:18px;height:18px;flex:none}
+  .export-lbl{font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);font-weight:600}
+  .export-apps{display:flex;flex-direction:column;gap:9px;margin-top:10px}
+  .xapp{display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--panel);cursor:pointer;transition:border-color .15s,background .15s;text-decoration:none;color:var(--ink);font-weight:600;font-size:14px}
+  .xapp:hover{border-color:#c7b9a6;background:#fcfaf7}
+  .xico{width:30px;height:30px;flex:none;border-radius:8px;display:flex;align-items:center;justify-content:center}
+  .xico svg{width:18px;height:18px}
+  .xapp small{display:block;font-weight:400;color:var(--muted);font-size:12px;margin-top:1px}
+  .xico.keep{background:#fff3b8}
+  .xico.notes{background:#ffeeb0}
+  .xico.todo{background:#fcdcd6}
 
   .steps ol{list-style:none;counter-reset:s}
   .steps li{counter-increment:s;display:flex;gap:18px;padding:18px 0;border-bottom:1px solid var(--line)}
@@ -346,7 +361,18 @@
           <li><span class="box"></span><span><span class="qty">1 c. à c.</span> de cumin</span></li>
           <li><span class="box"></span><span>Sel, poivre, persil</span></li>
         </ul>
-        <button class="add">＋ Ajouter aux courses</button>
+        <div class="export" id="rexport">
+          <button class="add" id="rexportBtn" type="button">＋ Ajouter aux courses</button>
+          <div class="export-menu">
+            <div class="export-done"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>Ajouté à votre liste de courses</div>
+            <span class="export-lbl">Exporter aussi vers</span>
+            <div class="export-apps">
+              <a class="xapp" href="#"><span class="xico keep"><svg viewBox="0 0 24 24" fill="none" stroke="#9a7b00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.1h6c0-.8.4-1.6 1-2.1A7 7 0 0 0 12 2z"/></svg></span><span>Google Keep<small>Ouvre une note</small></span></a>
+              <a class="xapp" href="#"><span class="xico notes"><svg viewBox="0 0 24 24" fill="none" stroke="#b58900" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><line x1="8" y1="8" x2="16" y2="8"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="8" y1="16" x2="13" y2="16"/></svg></span><span>Notes Apple<small>Ajoute à une note</small></span></a>
+              <a class="xapp" href="#"><span class="xico todo"><svg viewBox="0 0 24 24" fill="none" stroke="#e44332" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.5 2.5L16 9"/></svg></span><span>Todoist<small>Une tâche par article</small></span></a>
+            </div>
+          </div>
+        </div>
       </aside>
 
       <div class="notes notes-side locked">
@@ -508,6 +534,10 @@ function partagerWhatsApp(e){
     requestAnimationFrame(loop);
   });
 })();
+</script>
+<script>
+(function(){var b=document.getElementById('rexportBtn'),w=document.getElementById('rexport');
+if(!b)return;b.addEventListener('click',function(){if(w.classList.contains('open'))return;w.classList.add('open');b.classList.add('done');b.textContent='✓ Ajouté — exporter ?';});})();
 </script>
 </body>
 </html>
