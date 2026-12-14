@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hannoun's Kitchen — Recherche (maquette)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --cream:#fcf9f4;--panel:#fff;--ink:#241c17;--muted:#7a6e63;--line:#ece3d6;
+    --accent:#dd6b1f;--accent-deep:#b4531a;--accent-soft:#fbeede;--sage:#6f7d57;--sage-soft:#edf0e5;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scrollbar-gutter:stable}
+  body{background:var(--cream);color:var(--ink);font-family:"Geist",system-ui,sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased}
+  a{color:inherit;text-decoration:none}
+  .serif{font-family:"Fraunces",Georgia,serif}
+
+  header{position:sticky;top:0;z-index:20;background:rgba(252,249,244,.9);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+  .bar{max-width:1120px;margin:0 auto;padding:14px 24px;display:flex;align-items:center;gap:20px}
+  .logo{display:inline-flex;align-items:center;gap:11px;font-family:"Fraunces",serif;font-weight:600;font-size:25px;letter-spacing:-.01em}
+  .fab{position:fixed;right:max(28px,calc((100vw - 1120px)/2 + 20px));bottom:28px;width:62px;height:62px;border-radius:50%;background:linear-gradient(145deg,#e8803a,#c2561a);color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 10px 28px rgba(180,83,26,.45),0 2px 6px rgba(0,0,0,.12);cursor:pointer;z-index:60;transition:transform .22s cubic-bezier(.34,1.56,.64,1),box-shadow .22s}
+  .fab::after{content:"";position:absolute;inset:4px;border-radius:50%;border:1.5px solid rgba(255,255,255,.35);pointer-events:none}
+  .fab svg{width:26px;height:26px;transition:transform .25s}
+  .fab:hover{transform:translateY(-3px) scale(1.04);box-shadow:0 16px 38px rgba(180,83,26,.55)}
+  .fab:hover svg{transform:rotate(90deg)}
+  .fab .tip{position:absolute;right:74px;top:50%;transform:translateY(-50%) translateX(6px);background:var(--ink);color:#fff;font-size:13px;font-weight:500;padding:7px 12px;border-radius:9px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
+  .fab:hover .tip{opacity:1;transform:translateY(-50%) translateX(0)}
+  .logo b{color:var(--accent)}
+  nav.links{display:flex;gap:26px;margin-left:14px;font-size:15px;color:var(--muted)}
+  nav.links a:hover{color:var(--ink)}
+  nav.links a.active{color:var(--accent-deep);font-weight:600}
+  .right{margin-left:auto;display:flex;align-items:center;gap:10px}
+  .langtog{display:inline-flex;align-items:center;gap:2px;border:1px solid var(--line);border-radius:999px;padding:4px}
+  .langtog a{display:inline-flex;align-items:center;padding:4px 8px;border-radius:999px;cursor:pointer;line-height:0;opacity:.82;transition:opacity .15s,background .15s}
+  .langtog a.on{opacity:1;background:#00000012}
+  .langtog a:hover{opacity:1;background:#00000008}
+  .langtog svg{display:block;border-radius:2px;outline:1px solid #0000001a;outline-offset:-1px}
+  .burger{display:flex;align-items:center;justify-content:center;width:40px;height:40px;border:1px solid var(--line);border-radius:999px;background:var(--panel);cursor:pointer;color:var(--ink)}
+  .burger svg{width:22px;height:22px}
+  .avatar{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--accent-soft);color:var(--accent-deep);display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none}
+  .avatar svg{width:22px;height:22px}
+  .drawer-ov{position:fixed;inset:0;background:rgba(36,28,23,.4);opacity:0;pointer-events:none;transition:opacity .25s;z-index:70}
+  .drawer-ov.open{opacity:1;pointer-events:auto}
+  .drawer{position:fixed;top:0;right:0;height:100%;width:300px;max-width:86vw;background:var(--cream);box-shadow:-10px 0 44px rgba(0,0,0,.16);transform:translateX(100%);transition:transform .28s cubic-bezier(.4,0,.2,1);z-index:80;padding:20px;display:flex;flex-direction:column;gap:3px}
+  .drawer.open{transform:translateX(0)}
+  .drawer .dh{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+  .drawer .dh .logo{font-size:20px}
+  .drawer .dclose{font-size:28px;cursor:pointer;color:var(--muted);line-height:1}
+  .drawer a{display:flex;align-items:center;gap:13px;padding:13px 12px;border-radius:12px;font-size:16px;font-weight:500;cursor:pointer}
+  .drawer a:hover{background:var(--accent-soft);color:var(--accent-deep)}
+  .drawer a svg{width:20px;height:20px;color:var(--accent-deep);flex:none}
+  .drawer .sep{height:1px;background:var(--line);margin:10px 4px}
+  .drawer .dnav{display:none}
+  .drawer .acct{margin-top:auto;display:flex;align-items:center;gap:12px;padding:13px;border:1px solid var(--line);border-radius:14px;background:var(--panel);cursor:pointer}
+  .drawer .acct .av{width:40px;height:40px;border-radius:50%;background:var(--accent-soft);color:var(--accent-deep);display:flex;align-items:center;justify-content:center;flex:none}
+  .drawer .acct .av svg{width:22px;height:22px}
+  .drawer .acct small{display:block;color:var(--muted);font-size:13px;font-weight:400}
+
+  .wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+
+  .searchhero{padding:46px 0 0}
+  .kicker{display:inline-flex;align-items:center;gap:9px;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent-deep);font-weight:600}
+  .kicker::before{content:"";width:22px;height:1.5px;background:var(--accent)}
+  .searchhero h1{font-family:"Fraunces",serif;font-weight:600;font-size:clamp(28px,3.6vw,40px);letter-spacing:-.015em;margin:14px 0 4px}
+  .bigsearch{position:relative;max-width:700px;margin-top:20px}
+  .bigsearch .field{display:flex;align-items:center;gap:13px;background:var(--panel);border:1.5px solid var(--line);border-radius:16px;padding:15px 18px;transition:border-color .15s,box-shadow .15s}
+  .bigsearch .field:focus-within{border-color:var(--accent);box-shadow:0 0 0 4px var(--accent-soft)}
+  .bigsearch .field>svg{width:22px;height:22px;color:var(--muted);flex:none}
+  .bigsearch input{border:0;background:transparent;font-family:inherit;font-size:17px;color:var(--ink);width:100%;outline:none}
+  .bigsearch input::placeholder{color:var(--muted)}
+  .bigsearch .clear{border:0;background:var(--cream);color:var(--muted);width:30px;height:30px;border-radius:50%;cursor:pointer;display:none;align-items:center;justify-content:center;flex:none}
+  .bigsearch .clear svg{width:16px;height:16px}
+  .bigsearch .clear.show{display:flex}
+  .ac{position:absolute;top:calc(100% + 8px);left:0;right:0;background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:0 24px 54px -26px rgba(0,0,0,.45);padding:8px;z-index:30;display:none}
+  .ac.open{display:block}
+  .ac .achd{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);padding:9px 12px 6px;font-weight:600}
+  .ac .acitem{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:11px;cursor:pointer;font-size:15px}
+  .ac .acitem:hover,.ac .acitem.hl{background:var(--accent-soft)}
+  .ac .acitem .ici{width:32px;height:32px;border-radius:9px;background:var(--cream);display:flex;align-items:center;justify-content:center;color:var(--accent-deep);flex:none}
+  .ac .acitem .ici svg{width:16px;height:16px}
+  .ac .acitem b{font-weight:500}
+  .ac .acitem small{color:var(--muted);margin-left:auto;font-size:12px}
+
+  .filters{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px;align-items:center}
+  .filters .flabel{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:600;margin-right:2px}
+  .chip{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:8px 15px;font-size:13.5px;color:var(--muted);cursor:pointer;font-family:inherit;transition:background .15s,border-color .15s,color .15s}
+  .chip:hover{border-color:var(--accent);color:var(--accent-deep)}
+  .chip.active{background:var(--accent);border-color:var(--accent);color:#fff}
+
+  .resbar{display:flex;align-items:baseline;justify-content:space-between;gap:16px;margin:40px 0 20px;flex-wrap:wrap}
+  .resbar b{font-family:"Fraunces",serif;font-weight:600;font-size:22px}
+  .resbar b .q{color:var(--accent-deep)}
+  .resbar .sort{color:var(--muted);font-size:13.5px;display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+  .resbar .sort svg{width:15px;height:15px}
+
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:18px;overflow:hidden;transition:transform .18s,box-shadow .18s;cursor:pointer;display:block}
+  .card:hover{transform:translateY(-4px);box-shadow:0 16px 32px -20px rgba(70,45,20,.45)}
+  .card .ph{height:170px;display:flex;align-items:flex-end;gap:6px;padding:12px;position:relative}
+  .ph.a{background:linear-gradient(135deg,#e8a35c,#d05f1c)}
+  .ph.b{background:linear-gradient(135deg,#cbd39f,#7c8a52)}
+  .ph.c{background:linear-gradient(135deg,#e7b58a,#b9671f)}
+  .ph.d{background:linear-gradient(135deg,#dfc7a0,#9c7b45)}
+  .ph.e{background:linear-gradient(135deg,#e6a9a0,#bb5a49)}
+  .ph.f{background:linear-gradient(135deg,#bcc8cf,#6f8a93)}
+  .badge{background:rgba(255,255,255,.92);color:var(--accent-deep);font-size:10px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;padding:4px 9px;border-radius:999px;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+  .badge.sage{color:#4d5938}
+  .fav{position:absolute;top:10px;right:10px;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.92);display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--muted);box-shadow:0 2px 8px rgba(0,0,0,.14);transition:transform .15s}
+  .fav:hover{transform:scale(1.1)}
+  .fav svg{width:18px;height:18px}
+  .fav.on{color:var(--accent)}
+  .fav.on svg{fill:var(--accent)}
+  .card .body{padding:15px 17px 19px}
+  .card h3{font-family:"Fraunces",serif;font-weight:600;font-size:20px;line-height:1.15;margin-bottom:7px}
+  .card .m{display:flex;gap:13px;color:var(--muted);font-size:13px;align-items:center}
+
+  .nores{display:none;text-align:center;padding:60px 20px;color:var(--muted)}
+  .nores.show{display:block}
+  .nores svg{width:46px;height:46px;color:var(--line);margin-bottom:14px}
+  .nores b{display:block;font-family:"Fraunces",serif;font-size:22px;color:var(--ink);margin-bottom:6px}
+
+  footer{margin-top:72px;border-top:1px solid var(--line);background:var(--panel)}
+  .foot{max-width:1120px;margin:0 auto;padding:48px 24px 26px}
+  .foot-brand{text-align:center;padding-bottom:32px;border-bottom:1px solid var(--line)}
+  .foot-top{display:flex;justify-content:center;gap:96px;padding:30px 0;border-bottom:1px solid var(--line)}
+  .foot-brand .logo{justify-content:center;font-size:24px}
+  .foot-logo{height:150px;width:auto;display:block;margin:0 auto 16px}
+  .foot-brand p{color:var(--muted);font-size:14px;max-width:50ch;margin:12px auto 0;line-height:1.7}
+  .foot-col{text-align:center}
+  .foot-col h4{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:12px;font-weight:600}
+  .foot-col a{display:block;font-size:14px;padding:5px 0;color:var(--ink)}
+  .foot-col a:hover{color:var(--accent-deep)}
+  .foot-bottom{display:flex;justify-content:space-between;align-items:center;padding-top:22px;color:var(--muted);font-size:13px;flex-wrap:wrap;gap:10px}
+
+  @media(max-width:760px){
+    nav.links{display:none}
+    .avatar{display:none}
+    .drawer .dnav{display:block}
+    .logo{font-size:18px}
+    .fab{right:18px;bottom:18px;width:56px;height:56px}
+    .foot-logo{height:112px}
+    .bar{gap:6px;padding:14px 18px}
+    .langtog a{padding:3px 6px}
+    .langtog svg{width:21px;height:14px}
+    .right{gap:6px}
+    .searchhero{padding:28px 0 0}
+    .bigsearch input{font-size:16px}
+    .grid{grid-template-columns:1fr 1fr;gap:14px}
+    .grid .card .ph{height:120px}
+    .grid .card h3{font-size:17px}
+    .filters{gap:8px}
+    .chip{padding:7px 13px;font-size:12.5px}
+    .filters .flabel{width:100%;margin-bottom:-4px}
+    .foot-top{gap:52px;padding:24px 0}
+    .foot-brand{padding-bottom:24px}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <a class="logo" href="/apercu-accueil.html" title="Retour à l'accueil">Hannoun's <b>Kitchen</b></a>
+    <nav class="links"><a href="/apercu-accueil.html">Recettes</a><a href="/apercu-categories.html">Catégories</a><a>À propos</a></nav>
+    <div class="right">
+      <div class="langtog">
+        <a class="on" title="Français"><svg viewBox="0 0 3 2" width="24" height="16"><rect width="3" height="2" fill="#fff"/><rect width="1" height="2" fill="#0055A4"/><rect x="2" width="1" height="2" fill="#EF4135"/></svg></a>
+        <a title="עברית"><svg viewBox="0 0 220 160" width="24" height="16"><rect width="220" height="160" fill="#fff"/><rect y="22" width="220" height="26" fill="#1e40af"/><rect y="112" width="220" height="26" fill="#1e40af"/><g fill="none" stroke="#1e40af" stroke-width="8"><path d="M110 52 L134 94 L86 94 Z"/><path d="M110 108 L134 66 L86 66 Z"/></g></svg></a>
+      </div>
+      <button class="avatar" title="Mon compte"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 4-6 8-6s8 2 8 6"/></svg></button>
+      <button class="burger" aria-label="Menu" onclick="openDrawer()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg></button>
+    </div>
+  </div>
+</header>
+
+<div class="drawer-ov" id="dov" onclick="closeDrawer()"></div>
+<aside class="drawer" id="drawer">
+  <div class="dh"><div class="logo">Menu</div><div class="dclose" onclick="closeDrawer()">×</div></div>
+  <nav class="dnav">
+    <a href="/apercu-accueil.html">Recettes</a><a href="/apercu-categories.html">Catégories</a><a>À propos</a>
+    <div class="sep"></div>
+  </nav>
+  <a><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3l2.7 5.8 6.3.8-4.7 4.3 1.3 6.3L12 17.8 6.1 20.6l1.3-6.3L2.7 9.6l6.3-.8z"/></svg>Mes favoris</a>
+  <a><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h12v18H6a2 2 0 0 1-2-2z"/><path d="M8 3v18"/></svg>Mes recettes</a>
+  <a><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1"/><circle cx="18" cy="20" r="1"/><path d="M2 3h3l2.4 12.4a1 1 0 0 0 1 .8h8.6a1 1 0 0 0 1-.8L21 7H6"/></svg>Liste de courses</a>
+  <div class="acct"><div class="av"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 4-6 8-6s8 2 8 6"/></svg></div><div><b>Se connecter</b><small>Accéder à mon compte</small></div></div>
+</aside>
+
+<div class="wrap">
+
+  <div class="searchhero">
+    <span class="kicker">Rechercher</span>
+    <h1 class="serif">Trouver une recette</h1>
+    <div class="bigsearch">
+      <div class="field">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.5" y2="16.5"/></svg>
+        <input id="q" type="text" placeholder="Nom de recette, ingrédient, fête…" autocomplete="off">
+        <button class="clear" id="clear" aria-label="Effacer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg></button>
+      </div>
+      <div class="ac" id="ac"></div>
+    </div>
+
+    <div class="filters">
+      <span class="flabel">Filtrer</span>
+      <button class="chip active">Tout</button>
+      <button class="chip">Entrées</button>
+      <button class="chip">Plats</button>
+      <button class="chip">Desserts</button>
+      <button class="chip">⏱ Moins de 30 min</button>
+      <button class="chip">Facile</button>
+      <button class="chip">Pour une fête</button>
+    </div>
+  </div>
+
+  <div class="resbar">
+    <b><span id="count">12</span> recettes<span id="forq"></span></b>
+    <span class="sort"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M6 12h12M10 18h4"/></svg>Trier : les plus récentes</span>
+  </div>
+
+  <div class="grid" id="grid">
+    <a class="card"><div class="ph a"><span class="badge">Coup de cœur</span></div><div class="body"><h3 class="serif">Poulet au citron</h3><div class="m"><span>45 min</span>·<span>Facile</span></div></div></a>
+    <a class="card"><div class="ph b"><span class="badge sage">Pourim</span></div><div class="body"><h3 class="serif">Tarte aux citrons</h3><div class="m"><span>1 h 10</span>·<span>Moyen</span></div></div></a>
+    <a class="card"><div class="ph c"></div><div class="body"><h3 class="serif">Feuilleté à la viande</h3><div class="m"><span>55 min</span>·<span>Moyen</span></div></div></a>
+    <a class="card"><div class="ph d"></div><div class="body"><h3 class="serif">Couscous aux légumes</h3><div class="m"><span>1 h 30</span>·<span>Moyen</span></div></div></a>
+    <a class="card"><div class="ph e"></div><div class="body"><h3 class="serif">Boulettes sauce tomate</h3><div class="m"><span>50 min</span>·<span>Facile</span></div></div></a>
+    <a class="card"><div class="ph f"><span class="badge sage">Chabbat</span></div><div class="body"><h3 class="serif">Pain challah tressé</h3><div class="m"><span>3 h</span>·<span>Moyen</span></div></div></a>
+    <a class="card"><div class="ph b"><span class="badge sage">Pourim</span></div><div class="body"><h3 class="serif">Oreilles d'Haman</h3><div class="m"><span>1 h</span>·<span>Facile</span></div></div></a>
+    <a class="card"><div class="ph a"></div><div class="body"><h3 class="serif">Salade d'oranges à la cannelle</h3><div class="m"><span>15 min</span>·<span>Facile</span></div></div></a>
+    <a class="card"><div class="ph e"></div><div class="body"><h3 class="serif">Soupe de lentilles corail</h3><div class="m"><span>35 min</span>·<span>Facile</span></div></div></a>
+    <a class="card"><div class="ph d"></div><div class="body"><h3 class="serif">Gâteau aux amandes</h3><div class="m"><span>1 h</span>·<span>Facile</span></div></div></a>
+    <a class="card"><div class="ph c"></div><div class="body"><h3 class="serif">Bourekas aux épinards</h3><div class="m"><span>50 min</span>·<span>Moyen</span></div></div></a>
+    <a class="card"><div class="ph f"></div><div class="body"><h3 class="serif">Houmous maison</h3><div class="m"><span>20 min</span>·<span>Facile</span></div></div></a>
+  </div>
+
+  <div class="nores" id="nores">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.5" y2="16.5"/></svg>
+    <b>Aucune recette trouvée</b>
+    Essayez un autre mot, ou parcourez les <a href="/apercu-categories.html" style="color:var(--accent-deep);font-weight:600">catégories</a>.
+  </div>
+
+</div>
+
+<footer>
+  <div class="foot">
+    <div class="foot-brand">
+      <img class="foot-logo" src="/logo.png" alt="Hannoun's Kitchen">
+      <div class="logo">Hannoun's <b>Kitchen</b></div>
+      <p>Cuisine familiale transmise avec amour — française, séfarade, ashkénaze et du Moyen-Orient. 127 recettes à partager.</p>
+    </div>
+    <div class="foot-top">
+      <div class="foot-col">
+        <h4>Explorer</h4>
+        <a href="/apercu-accueil.html">Toutes les recettes</a><a href="/apercu-categories.html">Catégories</a><a>À la une</a><a>Fêtes juives</a>
+      </div>
+      <div class="foot-col">
+        <h4>Le site</h4>
+        <a>À propos</a><a class="active">Rechercher une recette</a><a>Français / עברית</a><a>Mentions légales</a>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <div>© 2026 Hannoun's Kitchen — Tous droits réservés</div>
+      <div>Créé par Noam Hannoun</div>
+    </div>
+  </div>
+</footer>
+
+<a class="fab" title="Ajouter une recette"><span class="tip">Ajouter une recette</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></a>
+
+<script>
+function openDrawer(){document.getElementById('drawer').classList.add('open');document.getElementById('dov').classList.add('open')}
+function closeDrawer(){document.getElementById('drawer').classList.remove('open');document.getElementById('dov').classList.remove('open')}
+
+// étoiles favoris sur chaque carte
+document.querySelectorAll('.card .ph').forEach(function(ph){
+  var f=document.createElement('span');f.className='fav';f.title='Ajouter aux favoris';
+  f.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3l2.7 5.8 6.3.8-4.7 4.3 1.3 6.3L12 17.8 6.1 20.6l1.3-6.3L2.7 9.6l6.3-.8z"/></svg>';
+  f.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();f.classList.toggle('on')});
+  ph.appendChild(f);
+});
+
+// filtres (chips) : visuel uniquement pour la maquette
+document.querySelectorAll('.filters .chip').forEach(function(c){
+  c.addEventListener('click',function(){
+    if(c.textContent==='Tout'){document.querySelectorAll('.filters .chip').forEach(function(x){x.classList.remove('active')});c.classList.add('active');return;}
+    document.querySelector('.filters .chip').classList.remove('active');
+    c.classList.toggle('active');
+    if(!document.querySelector('.filters .chip.active'))document.querySelector('.filters .chip').classList.add('active');
+  });
+});
+
+// recherche en direct + autocomplétion
+(function(){
+  var input=document.getElementById('q'),ac=document.getElementById('ac'),clear=document.getElementById('clear');
+  var grid=document.getElementById('grid'),nores=document.getElementById('nores');
+  var count=document.getElementById('count'),forq=document.getElementById('forq');
+  var cards=Array.prototype.slice.call(grid.querySelectorAll('.card'));
+  var titles=cards.map(function(c){return c.querySelector('h3').textContent;});
+  var ingredients=['Citron','Amandes','Épinards','Pois chiches','Semoule','Oranges','Lentilles','Tomate','Pâte feuilletée','Cannelle'];
+  var fetes=['Pourim','Pessah','Roch Hachana','Hanouka','Chabbat'];
+  var norm=function(s){return s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');};
+
+  function filter(){
+    var qv=input.value.trim(),q=norm(qv),shown=0;
+    cards.forEach(function(c){
+      var ok=!q||norm(c.querySelector('h3').textContent).indexOf(q)>=0;
+      c.style.display=ok?'':'none';if(ok)shown++;
+    });
+    count.textContent=shown;
+    forq.innerHTML=qv?' pour « <span class="q">'+qv.replace(/</g,'&lt;')+'</span> »':'';
+    nores.classList.toggle('show',shown===0);
+    clear.classList.toggle('show',!!qv);
+  }
+
+  function suggest(){
+    var qv=input.value.trim(),q=norm(qv);
+    if(!qv){ac.classList.remove('open');return;}
+    var rec=titles.filter(function(t){return norm(t).indexOf(q)>=0;}).slice(0,4);
+    var ing=ingredients.filter(function(t){return norm(t).indexOf(q)>=0;}).slice(0,3);
+    var fet=fetes.filter(function(t){return norm(t).indexOf(q)>=0;}).slice(0,2);
+    var html='';
+    var recipeIc='<span class="ici"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h12v18H6a2 2 0 0 1-2-2z"/><path d="M8 3v18"/></svg></span>';
+    var ingIc='<span class="ici"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7z"/></svg></span>';
+    var fetIc='<span class="ici"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5-5.8-3.1-5.8 3.1 1.1-6.5L2.6 9.3l6.5-.9z"/></svg></span>';
+    if(rec.length){html+='<div class="achd">Recettes</div>';rec.forEach(function(t){html+='<div class="acitem" data-q="'+t.replace(/"/g,'')+'">'+recipeIc+'<b>'+t+'</b></div>';});}
+    if(ing.length){html+='<div class="achd">Ingrédients</div>';ing.forEach(function(t){html+='<div class="acitem" data-q="'+t+'">'+ingIc+'<b>'+t+'</b><small>ingrédient</small></div>';});}
+    if(fet.length){html+='<div class="achd">Fêtes</div>';fet.forEach(function(t){html+='<div class="acitem" data-q="'+t+'">'+fetIc+'<b>'+t+'</b><small>fête</small></div>';});}
+    if(!html){ac.classList.remove('open');return;}
+    ac.innerHTML=html;ac.classList.add('open');
+    ac.querySelectorAll('.acitem').forEach(function(it){
+      it.addEventListener('mousedown',function(e){e.preventDefault();input.value=it.getAttribute('data-q');ac.classList.remove('open');filter();input.focus();});
+    });
+  }
+
+  input.addEventListener('input',function(){filter();suggest();});
+  input.addEventListener('focus',suggest);
+  input.addEventListener('blur',function(){setTimeout(function(){ac.classList.remove('open');},120);});
+  clear.addEventListener('click',function(){input.value='';filter();ac.classList.remove('open');input.focus();});
+  filter();
+})();
+</script>
+</body>
+</html>

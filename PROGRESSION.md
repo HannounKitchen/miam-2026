@@ -1,14 +1,14 @@
 # Hannoun's Kitchen 2026 — Progression du projet
 
-**Avancement global : 28 %**
-`██████░░░░░░░░░░░░░░░░░░` 28 %
+**Avancement global : 30 %**
+`███████░░░░░░░░░░░░░░░░░` 30 %
 
-> Dernière mise à jour : 14 décembre 2026 (**maquettes accueil + recette validées par Noam** « tout est très bien » ; dernier correctif : drapeaux repassés en pleine couleur — le non-sélectionné était à opacity:.4, ce qui délavait toute couleur)
-> Étape en cours : **Phase 2 — Design** (maquettes validées, reste pages catégories/recherche + variante hébreu RTL)
+> Dernière mise à jour : 14 décembre 2026 (**nouvelles maquettes Catégories + Recherche** créées, même habillage que l'accueil : Catégories = par type de plat / par origine / par fête ; Recherche = grand champ, autocomplétion recettes+ingrédients+fêtes, filtres, filtrage des résultats en direct ; navigation reliée entre toutes les pages — reste la variante hébreu RTL)
+> Étape en cours : **Phase 2 — Design** (4 pages maquettées : accueil, recette, catégories, recherche ; reste variante hébreu RTL)
 > Site en ligne : https://miam-2026.vercel.app (page provisoire)
 > Identité validée : crème #FCF9F4, encre #241C17, accent terre cuite #DD6B1F, sauge #6F7D57, taupe #7A6E63 ; titres Fraunces + texte Geist
 > Maquettes accueil + recette itérées — accueil : bouton recherche (loupe), bascule langue par drapeaux 🇫🇷/🇮🇱 (visible mobile inclus), intro soignée en serif italic (sans nombre de recettes), logo agrandi, slider « À la une » (8+ recettes), ordre dernières recettes → catégories, bande « À propos / Une cuisine de famille », logo emblème (logo.png) en grand et centré dans le pied de page (retiré de l'en-tête, qui garde le nom), pied de page entièrement centré, phrase d'intro affinée sur ordinateur (serif droit, taille maîtrisée), bouton « + » flottant redessiné (rond dégradé + étiquette), pied de page pro signé Noam Hannoun — en attente de validation
-> Prochaine action : maquetter les pages catégories/recherche + la variante hébreu (RTL), puis coder le vrai site (Phase 3)
+> Prochaine action : faire la variante hébreu (RTL) pour clore la Phase 2, puis coder le vrai site (Phase 3)
 
 ---
 
@@ -18,7 +18,7 @@
 |---|---|---|---|
 | 0 | Cadrage | 2 h | `██████████` 100 % |
 | 1 | Fondations (comptes, projet, base de données) | 3 h | `██████████` 100 % |
-| 2 | Design (maquettes mobile + ordinateur) | 5 h | `█████████░` 90 % |
+| 2 | Design (maquettes mobile + ordinateur) | 5 h | `█████████░` 95 % |
 | 3 | Site public (accueil, recette, catégories, recherche) | 6 h | `░░░░░░░░░░` 0 % |
 | 4 | Migration des 127 recettes et des photos | 4 h | `░░░░░░░░░░` 0 % |
 | 5 | Espace admin (éditeur de recettes mobile) | 6 h | `░░░░░░░░░░` 0 % |
