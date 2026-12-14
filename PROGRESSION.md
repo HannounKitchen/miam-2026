@@ -1,14 +1,14 @@
 # Hannoun's Kitchen 2026 — Progression du projet
 
-**Avancement global : 40 %**
-`██████████░░░░░░░░░░░░░░░░` 40 %
+**Avancement global : 45 %**
+`███████████░░░░░░░░░░░░░░` 45 %
 
-> Dernière mise à jour : 14 décembre 2026 (**lot B terminé + décisions D1/D3**, en ligne) : 3 nouvelles pages maquettées — **Gestion du compte**, **Connexion** (Google + e-mail/mot de passe, pas d'Apple), **Ajouter une recette** (recette privée + modération discrète, aperçu rôle membre/admin). Boutons reliés partout (loupe/tiroir → Connexion, « + » → Ajouter une recette). Rappel antérieur : bandeau de nav vidé sur ordinateur à repenser (A11) ; page À propos en paysage.
-> Étape en cours : **Phase 3 — Site public** débutée par le **schéma de la base de données** (validé + écrit, à lancer dans Supabase). Phase 2 (Design) terminée et validée : 11 pages maquettées + bascule hébreu RTL native.
-> Site en ligne : https://miam-2026.vercel.app (page provisoire)
+> Dernière mise à jour : 15 décembre 2026 (**première vraie page en ligne**) : la **page d'accueil réelle** est construite en Next.js et **branchée sur Supabase** — vraies recettes, vraies photos, mises en avant « Coup de cœur », catégories. Rendu **côté serveur** en français ET en hébreu (RTL natif, zéro flash, bon pour le SEO). Couche d'accès aux données typée + correctif d'autorisations (GRANT). Vérifiée dans le navigateur (FR + HE), build de production OK.
+> Étape en cours : **Phase 3 — Site public** : accueil fait ✅. Prochaines pages : **recette** (cœur du site, SEO), **catégories**, **recherche**, **à propos**.
+> Site en ligne : https://miam-2026.vercel.app (⚠️ pour que la nouvelle version s'affiche, Noam doit ajouter 2 variables d'environnement publiques dans Vercel — voir prochaine action)
 > Identité validée : crème #FCF9F4, encre #241C17, accent terre cuite #DD6B1F, sauge #6F7D57, taupe #7A6E63 ; titres Fraunces + texte Geist
 > Maquettes accueil + recette itérées — accueil : bouton recherche (loupe), bascule langue par drapeaux 🇫🇷/🇮🇱 (visible mobile inclus), intro soignée en serif italic (sans nombre de recettes), logo agrandi, slider « À la une » (8+ recettes), ordre dernières recettes → catégories, bande « À propos / Une cuisine de famille », logo emblème (logo.png) en grand et centré dans le pied de page (retiré de l'en-tête, qui garde le nom), pied de page entièrement centré, phrase d'intro affinée sur ordinateur (serif droit, taille maîtrisée), bouton « + » flottant redessiné (rond dégradé + étiquette), pied de page pro signé Noam Hannoun — en attente de validation
-> Prochaine action : **Noam lance `0001` puis `0002` dans Supabase** (`supabase/README.md`) → le schéma et les 127 recettes sont en base. Ensuite on construit les **vraies pages Next.js** (accueil, recette, catégories, recherche) branchées sur Supabase. En parallèle : ré-héberger les photos dans Supabase Storage. Reportés : hébreu par IA (Phase 6), retours E/F + C3b, admin (Phase 5).
+> Prochaine action : **Noam ajoute 2 variables d'env. publiques dans Vercel** (Project Settings → Environment Variables) : `NEXT_PUBLIC_SUPABASE_URL` et `NEXT_PUBLIC_SUPABASE_ANON_KEY` (clé publishable) → la vraie page d'accueil passe en ligne. Ensuite on construit la **page recette** (SEO : données structurées Recipe), puis catégories/recherche/à propos. En parallèle : ré-héberger les photos dans Supabase Storage. Reportés : hébreu par IA (Phase 6), retours E/F + C3b, admin (Phase 5).
 
 ---
 
@@ -19,7 +19,7 @@
 | 0 | Cadrage | 2 h | `██████████` 100 % |
 | 1 | Fondations (comptes, projet, base de données) | 3 h | `██████████` 100 % |
 | 2 | Design (maquettes mobile + ordinateur) | 5 h | `█████████░` 97 % |
-| 3 | Site public (accueil, recette, catégories, recherche) | 6 h | `█░░░░░░░░░` 12 % |
+| 3 | Site public (accueil, recette, catégories, recherche) | 6 h | `████░░░░░░` 40 % |
 | 4 | Migration des 127 recettes et des photos | 4 h | `████░░░░░░` 40 % |
 | 5 | Espace admin (éditeur de recettes mobile) | 6 h | `░░░░░░░░░░` 0 % |
 | 6 | Hébreu, IA et fonctionnalités avancées | 5 h | `░░░░░░░░░░` 0 % |
@@ -65,7 +65,7 @@ Le pourcentage global est pondéré par le temps estimé de chaque phase (34 h a
 
 ### Phase 3 — Site public
 - [x] **Schéma de la base de données — validé + écrit (14 déc.)** : fichier `supabase/migrations/0001_schema_initial.sql` (tables recipes, categories, recipe_categories, profiles, favorites, shopping_items, recipe_notes). Décisions validées par Noam : textes FR+HE en colonnes `_fr/_he`, ingrédients & étapes en **JSONB** (FR/HE alignés), **pas de casher**, nutrition réduite (calories+protéines), statuts publié/privé/brouillon/modération (D1), rôles membre/admin/super_admin, sécurité **RLS** complète, SEO (ancien id/URL). **Reste à Noam : lancer le SQL dans Supabase** (voir `supabase/README.md`).
-- [ ] Page d'accueil
+- [x] **Page d'accueil — construite + branchée Supabase (15 déc.)** : chrome partagé (en-tête, menu latéral, pied, bouton flottant), i18n **côté serveur** par cookie `hk_lang` (FR + HE RTL natif, zéro flash), sections À la une (slider, mises en avant), dernières recettes, catégories (avec comptes), à propos. Cartes avec vraies photos + badges + temps/difficulté/portions. Styles portés depuis la maquette + RTL, page 404 bilingue. Couche d'accès typée (`src/lib/recipes.ts`). Vérifiée FR+HE, build OK. **Reste : variables d'env. Vercel (voir prochaine action).**
 - [ ] Page recette (portions ajustables, cases à cocher, mode cuisine)
 - [ ] Pages catégories et filtres — **tous les boutons cliquables** (Entrées, Plats, Desserts, fêtes, « Recette au hasard »…) mènent à une page de recettes **déjà filtrée, sans filtre visible**, via une adresse par catégorie (ex. `/categorie/desserts`) → bon pour le SEO. **Décision Noam (14 déc.) : on garde ça pour la Phase 3**, pas de branchement factice dans les maquettes.
 - [ ] Recherche instantanée
