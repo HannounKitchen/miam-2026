@@ -1,22 +1,119 @@
-export default function Home() {
+import Link from "next/link";
+import {
+  getFeaturedRecipes,
+  getLatestRecipes,
+  getCategories,
+  getCategoryCounts,
+} from "@/lib/recipes";
+import { getLang, uiStrings, pick } from "@/lib/i18n";
+import RecipeCard from "@/components/RecipeCard";
+import Rail from "@/components/Rail";
+
+export default async function Home() {
+  const lang = await getLang();
+  const s = uiStrings(lang);
+  const [featured, latest, categories, counts] = await Promise.all([
+    getFeaturedRecipes(12),
+    getLatestRecipes(6),
+    getCategories(),
+    getCategoryCounts(),
+  ]);
+
+  const courses = categories.filter((c) => c.type === "course");
+
   return (
-    <main className="flex flex-1 flex-col items-center justify-center px-6 py-24 text-center">
-      <p className="mb-6 text-sm font-medium uppercase tracking-[0.2em] text-[var(--accent)]">
-        Hannoun&rsquo;s Kitchen
-      </p>
-      <h1 className="font-[family-name:var(--font-display)] text-4xl font-semibold leading-tight text-[var(--ink)] sm:text-6xl">
-        La nouvelle cuisine
-        <br />
-        arrive bientôt
-      </h1>
-      <p className="mt-6 max-w-md text-base text-[var(--muted)]">
-        127 recettes de cuisine familiale française, séfarade, ashkénaze et du
-        Moyen-Orient. Le site fait peau neuve.
-      </p>
-      <div className="mt-10 h-px w-16 bg-[var(--accent)]" />
-      <p className="mt-10 text-sm text-[var(--muted)]">
-        En construction &middot; 2026
-      </p>
-    </main>
+    <div className="wrap">
+      {/* Accroche */}
+      <div className="welcome">
+        <div className="intro">
+          <span className="kicker">{s["brand.tagline_kicker"]}</span>
+          <p>{s["home.tagline"]}</p>
+        </div>
+        <div className="welcome-actions">
+          <Link className="wbtn primary" href="/categories">
+            {s["home.browse"]}
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M5 12h14M13 6l6 6-6 6" />
+            </svg>
+          </Link>
+        </div>
+      </div>
+
+      {/* À la une */}
+      {featured.length > 0 && (
+        <div className="feat">
+          <div className="top">
+            <div className="ttl">
+              <h2 className="serif">{s["home.featured"]}</h2>
+            </div>
+            <span className="theme">
+              <svg viewBox="0 0 24 24" fill="currentColor" width="14" height="14">
+                <path d="M12 2.5l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5-5.8-3.1-5.8 3.1 1.1-6.5L2.6 9.3l6.5-.9z" />
+              </svg>
+              {s["season.pourim"]}
+            </span>
+          </div>
+          <Rail>
+            {featured.map((r, i) => (
+              <RecipeCard key={r.id} recipe={r} lang={lang} index={i} showServings />
+            ))}
+          </Rail>
+        </div>
+      )}
+
+      {/* Dernières recettes */}
+      {latest.length > 0 && (
+        <div className="sec">
+          <div className="head">
+            <h2 className="serif">{s["home.latest"]}</h2>
+            <Link href="/recherche">{s["home.seeAll"]}</Link>
+          </div>
+          <div className="grid">
+            {latest.map((r, i) => (
+              <RecipeCard key={r.id} recipe={r} lang={lang} index={i} />
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Parcourir par catégorie */}
+      {courses.length > 0 && (
+        <div className="sec">
+          <div className="head">
+            <h2 className="serif">{s["home.byCategory"]}</h2>
+          </div>
+          <div className="cats">
+            {courses.map((c) => {
+              const name = pick(c.name_fr, c.name_he, lang);
+              const n = counts[c.id] ?? 0;
+              return (
+                <Link className="cat" key={c.id} href={`/categories/${c.slug}`}>
+                  <div className="ic">{name.charAt(0)}</div>
+                  <div>
+                    {name}
+                    <small>
+                      {n} {s["unit.recipesCount"]}
+                    </small>
+                  </div>
+                </Link>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      {/* À propos */}
+      <div className="about">
+        <div className="about-txt">
+          <span className="kicker">{s["about.kicker"]}</span>
+          <h2 className="serif">{s["about.title"]}</h2>
+          <p>{s["about.body"]}</p>
+          <Link className="about-link" href="/a-propos">
+            {s["about.link"]}
+          </Link>
+        </div>
+        <div className="about-photo" />
+      </div>
+    </div>
   );
 }

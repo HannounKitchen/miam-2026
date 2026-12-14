@@ -1,0 +1,45 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import type { Lang } from "@/lib/types";
+
+/** Bascule FR / HE : écrit le cookie puis rafraîchit le rendu serveur. */
+export default function LangToggle({ lang }: { lang: Lang }) {
+  const router = useRouter();
+
+  function setLang(l: Lang) {
+    document.cookie = `hk_lang=${l};path=/;max-age=31536000;samesite=lax`;
+    router.refresh();
+  }
+
+  return (
+    <div className="langtog">
+      <a
+        className={lang === "fr" ? "on" : ""}
+        title="Français"
+        onClick={() => setLang("fr")}
+      >
+        <svg viewBox="0 0 3 2" width="24" height="16">
+          <rect width="3" height="2" fill="#fff" />
+          <rect width="1" height="2" fill="#0055A4" />
+          <rect x="2" width="1" height="2" fill="#EF4135" />
+        </svg>
+      </a>
+      <a
+        className={lang === "he" ? "on" : ""}
+        title="עברית"
+        onClick={() => setLang("he")}
+      >
+        <svg className="ilflag" viewBox="0 0 220 160" width="24" height="16">
+          <rect width="220" height="160" fill="#fff" />
+          <rect y="22" width="220" height="26" fill="#1e40af" />
+          <rect y="112" width="220" height="26" fill="#1e40af" />
+          <g fill="none" stroke="#1e40af" strokeWidth="8">
+            <path d="M110 52 L134 94 L86 94 Z" />
+            <path d="M110 108 L134 66 L86 66 Z" />
+          </g>
+        </svg>
+      </a>
+    </div>
+  );
+}

@@ -78,6 +78,18 @@ export async function getRecipesByCategory(slug: string, limit = 60): Promise<Re
     .filter((r): r is RecipeCard => Boolean(r));
 }
 
+/** Nombre de recettes par catégorie (id -> compte). */
+export async function getCategoryCounts(): Promise<Record<string, number>> {
+  const sb = await createClient();
+  const { data, error } = await sb.from("recipe_categories").select("category_id");
+  if (error) throw error;
+  const out: Record<string, number> = {};
+  for (const row of (data ?? []) as { category_id: string }[]) {
+    out[row.category_id] = (out[row.category_id] ?? 0) + 1;
+  }
+  return out;
+}
+
 /** Recherche plein texte simple sur le titre français. */
 export async function searchRecipes(query: string, limit = 30): Promise<RecipeCard[]> {
   const q = query.trim();

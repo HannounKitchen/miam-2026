@@ -1,0 +1,108 @@
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+import type { Lang } from "@/lib/types";
+import type { Strings } from "@/lib/i18n";
+import LangToggle from "@/components/LangToggle";
+
+const SearchIcon = () => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+    <circle cx="11" cy="11" r="7" />
+    <line x1="20" y1="20" x2="16.5" y2="16.5" />
+  </svg>
+);
+
+export default function SiteHeader({ lang, s }: { lang: Lang; s: Strings }) {
+  const [open, setOpen] = useState(false);
+  const close = () => setOpen(false);
+
+  return (
+    <>
+      <header>
+        <div className="bar">
+          <Link className="logo" href="/" title="Hannoun's Kitchen">
+            Hannoun&apos;s <b>Kitchen</b>
+          </Link>
+          <nav className="links">
+            <Link className="season-link" href="/categories">
+              <span className="season-star">✦</span>
+              <span className="season-txt">{s["season.pourim"]}</span>
+              <span className="season-arr">→</span>
+            </Link>
+          </nav>
+          <div className="right">
+            <Link className="searchbtn" href="/recherche">
+              <SearchIcon />
+              <span>{s["search.placeholder"]}</span>
+            </Link>
+            <LangToggle lang={lang} />
+            <Link className="avatar" href="/connexion" title={s["drawer.signIn"]}>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <circle cx="12" cy="8" r="4" />
+                <path d="M4 20c0-4 4-6 8-6s8 2 8 6" />
+              </svg>
+            </Link>
+            <button className="burger" aria-label={s["menu.title"]} onClick={() => setOpen(true)}>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
+                <line x1="4" y1="7" x2="20" y2="7" />
+                <line x1="4" y1="12" x2="20" y2="12" />
+                <line x1="4" y1="17" x2="20" y2="17" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <div className={`drawer-ov${open ? " open" : ""}`} onClick={close} />
+      <aside className={`drawer${open ? " open" : ""}`}>
+        <div className="dh">
+          <div className="logo">{s["menu.title"]}</div>
+          <button className="dclose" aria-label="Fermer" onClick={close}>
+            ×
+          </button>
+        </div>
+        <nav className="dnav" onClick={close}>
+          <Link href="/recherche">
+            <SearchIcon />
+            {s["search.advanced"]}
+          </Link>
+          <Link href="/categories">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round">
+              <rect x="3" y="3" width="7" height="7" rx="1.5" />
+              <rect x="14" y="3" width="7" height="7" rx="1.5" />
+              <rect x="3" y="14" width="7" height="7" rx="1.5" />
+              <rect x="14" y="14" width="7" height="7" rx="1.5" />
+            </svg>
+            {s["nav.categories"]}
+          </Link>
+          <Link href="/a-propos">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <circle cx="12" cy="12" r="9" />
+              <line x1="12" y1="11" x2="12" y2="16" />
+              <circle cx="12" cy="8" r=".6" fill="currentColor" />
+            </svg>
+            {s["nav.about"]}
+          </Link>
+          <div className="sep" />
+        </nav>
+        <div className="connect-pitch">
+          <b>{s["drawer.connectTitle"]}</b>
+          {s["drawer.connectBody"]}
+        </div>
+        <Link className="acct" href="/connexion" onClick={close}>
+          <div className="av">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <circle cx="12" cy="8" r="4" />
+              <path d="M4 20c0-4 4-6 8-6s8 2 8 6" />
+            </svg>
+          </div>
+          <div>
+            <b>{s["drawer.signIn"]}</b>
+            <small>{s["drawer.signInSub"]}</small>
+          </div>
+        </Link>
+      </aside>
+    </>
+  );
+}
