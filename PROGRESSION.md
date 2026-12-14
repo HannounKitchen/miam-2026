@@ -3,7 +3,7 @@
 **Avancement global : 25 %**
 `██████░░░░░░░░░░░░░░░░░░` 25 %
 
-> Dernière mise à jour : 14 décembre 2026 (itération maquettes : drapeau Israël bleu plus foncé #1e40af ; slider « Les plus appréciées » (accueil) avance d'une carte exacte → commence toujours sur une recette entière ; logo Hannoun's Kitchen de l'en-tête rendu cliquable → retour accueil, 2 pages)
+> Dernière mise à jour : 14 décembre 2026 (itération maquettes : VRAIE cause du « drapeau qui ne change jamais » trouvée — le drapeau non sélectionné était à opacity:.4, ce qui délavait toute couleur ; drapeaux repassés en pleine couleur, langue active indiquée par la pastille → le bleu #1e40af est enfin visible et franc, 2 pages)
 > Étape en cours : **Phase 2 — Design**
 > Site en ligne : https://miam-2026.vercel.app (page provisoire)
 > Identité validée : crème #FCF9F4, encre #241C17, accent terre cuite #DD6B1F, sauge #6F7D57, taupe #7A6E63 ; titres Fraunces + texte Geist
