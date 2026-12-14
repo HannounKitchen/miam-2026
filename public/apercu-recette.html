@@ -31,7 +31,7 @@
   .fab:hover .tip{opacity:1;transform:translateY(-50%) translateX(0)}
   .logo b{color:var(--accent)}
   nav.links{display:flex;gap:26px;margin-left:14px;font-size:15px;color:var(--muted)}
-  .right{margin-left:auto;display:flex;align-items:center;gap:14px}
+  .right{margin-left:auto;display:flex;align-items:center;gap:10px}
   .langtog{display:inline-flex;align-items:center;gap:2px;border:1px solid var(--line);border-radius:999px;padding:4px}
   .langtog a{display:inline-flex;align-items:center;padding:4px 8px;border-radius:999px;cursor:pointer;line-height:0;opacity:.4;transition:opacity .15s}
   .langtog a.on{opacity:1;background:#0000000a}
@@ -85,7 +85,7 @@
   .stats .tx{display:flex;flex-direction:column;min-width:0}
   .stats .k{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
   .stats .v{font-family:"Fraunces",serif;font-size:17px;font-weight:600;line-height:1.2;white-space:nowrap}
-  .step-photo{width:100%;max-width:380px;aspect-ratio:4/3;border-radius:14px;background:linear-gradient(135deg,#e9cda6,#c6873f);border:1px solid var(--line);position:relative;overflow:hidden;margin:0}
+  .step-photo{width:100%;max-width:300px;aspect-ratio:3/4;border-radius:14px;background:linear-gradient(150deg,#e9cda6,#c6873f);border:1px solid var(--line);position:relative;overflow:hidden;margin:0}
   .step-photo .lbl{position:absolute;left:12px;bottom:11px;background:rgba(36,28,23,.42);color:#fff;font-size:11px;font-weight:600;padding:5px 11px;border-radius:999px}
   .steps .sc{flex:1;display:flex;flex-direction:column;gap:13px;padding-top:4px;min-width:0}
   .steps .sc p{padding-top:0}
@@ -118,7 +118,8 @@
   .steps p{font-size:16px;padding-top:4px}
 
   .note{margin-top:24px;background:var(--accent-soft);border-radius:14px;padding:18px 20px}
-  .note .t{font-family:"Fraunces",serif;font-weight:600;color:var(--accent-deep);margin-bottom:4px}
+  .note .t{font-family:"Fraunces",serif;font-weight:600;color:var(--accent-deep);margin-bottom:4px;display:flex;align-items:center;gap:8px}
+  .note .t .chef{font-size:20px}
   .note p{font-size:15px;color:#7a4a1e}
 
   footer{margin-top:72px;border-top:1px solid var(--line);background:var(--panel)}
@@ -138,7 +139,8 @@
     nav.links{display:none}
     .logo{font-size:18px}
     .logomark{height:32px}
-    .bar{gap:9px}
+    .bar{gap:6px;padding:14px 16px}
+    .right{gap:6px}
     .fab{right:18px;bottom:18px;width:56px;height:56px}
     .foot-logo{height:112px}
     .langtog a{padding:3px 6px}
@@ -160,8 +162,8 @@
     .favbtn{padding:0;width:46px;height:46px;justify-content:center;border-radius:50%}
     .favbtn span{display:none}
     .favbtn svg{width:22px;height:22px}
-    .step-photo{max-width:100%}
-    h1.title{font-size:clamp(30px,8vw,40px)}
+    .step-photo{max-width:250px}
+    h1.title{font-size:clamp(30px,8vw,40px);letter-spacing:-.035em;line-height:1.0}
     .foot-top{gap:52px;padding:24px 0}
     .foot-brand{padding-bottom:24px}
   }
@@ -245,7 +247,7 @@
         <li><div class="sc"><p>Dorer au jaune d'œuf et enfourner 30 minutes à 180 °C jusqu'à ce que ce soit bien doré.</p><figure class="step-photo"><span class="lbl">📷 Photo de l'étape</span></figure></div></li>
       </ol>
       <div class="note">
-        <div class="t serif">Astuce du chef</div>
+        <div class="t serif"><span class="chef">👨‍🍳</span> Astuce du chef</div>
         <p>Pour une pâte encore plus croustillante, badigeonnez-la d'un peu d'huile entre chaque pliage.</p>
       </div>
     </section>

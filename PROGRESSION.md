@@ -3,7 +3,7 @@
 **Avancement global : 25 %**
 `██████░░░░░░░░░░░░░░░░░░` 25 %
 
-> Dernière mise à jour : 14 décembre 2026 (itération maquettes : menu latéral, avatar, thème À la une non-cliquable, puces interactives, étoiles/bouton favoris, badges multiples, bandeau stats une ligne à icônes, emojis fêtes, boutons d'action d'accueil, photo d'étape)
+> Dernière mise à jour : 14 décembre 2026 (itération maquettes : slider mobile élargi, icône étoile du thème, fêtes en carrés 3/ligne avec emoji flouté en fond, en-têtes resserrés, photo d'étape en portrait, emoji chef, titres resserrés)
 > Étape en cours : **Phase 2 — Design**
 > Site en ligne : https://miam-2026.vercel.app (page provisoire)
 > Identité validée : crème #FCF9F4, encre #241C17, accent terre cuite #DD6B1F, sauge #6F7D57, taupe #7A6E63 ; titres Fraunces + texte Geist
@@ -99,3 +99,8 @@ Le pourcentage global est pondéré par le temps estimé de chaque phase (34 h a
 - Thème design dynamique de la section « À la une » selon la fête (ex. Pourim, Pessah…)
 - Pages supplémentaires au-delà de Recettes / Catégories / À propos (à définir)
 - Nouvelles sections d'accueil pour enrichir la page (idées à trouver)
+- Suggestions personnalisées selon l'historique et l'usage (favoris à part). Historique : sans compte → stocké en local sur l'appareil (localStorage), anonyme, par appareil ; avec compte → synchronisé entre appareils
+- Barre de recherche avec autocomplétion + tolérance aux fautes de frappe
+- Infos nutritionnelles calculées automatiquement (par recette / par portion)
+- Notes personnelles privées sur chaque recette (nécessite compte ou stockage local)
+- Bouton de partage (lien, réseaux, messageries)

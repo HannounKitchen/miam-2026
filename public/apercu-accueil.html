@@ -32,7 +32,7 @@
   .logo b{color:var(--accent)}
   nav.links{display:flex;gap:26px;margin-left:14px;font-size:15px;color:var(--muted)}
   nav.links a:hover{color:var(--ink)}
-  .right{margin-left:auto;display:flex;align-items:center;gap:14px}
+  .right{margin-left:auto;display:flex;align-items:center;gap:10px}
   .searchbtn{display:inline-flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:9px 16px;color:var(--muted);font-size:14px;cursor:pointer;font-family:inherit}
   .searchbtn:hover{border-color:var(--accent);color:var(--accent-deep)}
   .searchbtn svg{width:16px;height:16px;flex:none}
@@ -133,11 +133,12 @@
   .card .m{display:flex;gap:13px;color:var(--muted);font-size:13px;align-items:center}
 
   .fetes{margin-top:58px}
-  .fete-row{display:flex;gap:10px;flex-wrap:wrap}
-  .fete{display:inline-flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:9px 15px;font-weight:500;font-size:14.5px;cursor:pointer;transition:transform .15s,border-color .15s,background .15s}
-  .fete:hover{transform:translateY(-2px);border-color:var(--accent);background:var(--accent-soft);color:var(--accent-deep)}
-  .fete .femoji{font-size:17px;line-height:1}
-  .fete small{color:var(--muted);font-weight:400;font-size:12.5px;margin-left:1px}
+  .fete-row{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .fete{position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;min-height:144px;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;cursor:pointer;transition:transform .15s,border-color .15s,box-shadow .15s}
+  .fete:hover{transform:translateY(-3px);border-color:var(--accent);box-shadow:0 16px 32px -20px rgba(0,0,0,.4)}
+  .fete .femoji{position:absolute;top:-8px;right:0;font-size:76px;line-height:1;filter:blur(2px);opacity:.3;transform:rotate(-8deg);pointer-events:none}
+  .fete .fname{font-family:"Fraunces",serif;font-weight:600;font-size:19px;position:relative;z-index:1}
+  .fete small{color:var(--muted);font-weight:400;font-size:13px;position:relative;z-index:1;margin-top:3px}
 
   footer{margin-top:72px;border-top:1px solid var(--line);background:var(--panel)}
   .foot{max-width:1120px;margin:0 auto;padding:48px 24px 26px}
@@ -160,7 +161,7 @@
     .logomark{height:32px}
     .fab{right:18px;bottom:18px;width:56px;height:56px}
     .foot-logo{height:112px}
-    .bar{gap:8px}
+    .bar{gap:6px;padding:14px 18px}
     .langtog a{padding:3px 6px}
     .langtog svg{width:21px;height:14px}
     .about{grid-template-columns:1fr}
@@ -172,7 +173,13 @@
     .welcome{padding:30px 0 2px;flex-direction:column;align-items:flex-start;gap:0}
     .welcome-actions{display:none}
     .welcome p{font-size:15px;font-style:italic;font-weight:400;line-height:1.32}
-    .rail{grid-auto-columns:82%}
+    .rail{grid-auto-columns:89%;gap:15px}
+    .right{gap:6px}
+    .fete-row{gap:9px}
+    .fete{min-height:0;aspect-ratio:1/1;padding:12px;border-radius:14px}
+    .fete .femoji{font-size:50px;top:-4px}
+    .fete .fname{font-size:13.5px;line-height:1.15}
+    .fete small{font-size:10.5px;margin-top:2px}
     .rail .card .ph{height:150px}
     .grid{grid-template-columns:1fr 1fr;gap:14px}
     .grid .card .ph{height:120px}
@@ -232,7 +239,7 @@
   <div class="feat">
     <div class="top">
       <div class="ttl"><h2 class="serif">À la une</h2></div>
-      <span class="theme"><svg viewBox="0 0 24 24" fill="currentColor" width="14" height="14"><path d="M12 2l1.8 6.2L20 10l-6.2 1.8L12 18l-1.8-6.2L4 10l6.2-1.8z"/></svg>Spécial Pourim</span>
+      <span class="theme"><svg viewBox="0 0 24 24" fill="currentColor" width="14" height="14"><path d="M12 2.5l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5-5.8-3.1-5.8 3.1 1.1-6.5L2.6 9.3l6.5-.9z"/></svg>Spécial Pourim</span>
     </div>
     <div class="rail">
       <div class="card"><div class="ph c"><span class="badge">Coup de cœur</span><span class="badge sage">Pourim</span></div><div class="body"><h3 class="serif">Feuilleté à la viande</h3><div class="m"><span>55 min</span>·<span>Moyen</span>·<span>6 pers.</span></div></div></div>
@@ -282,13 +289,13 @@
   <div class="sec fetes">
     <div class="head"><h2 class="serif">Cuisiner pour les fêtes</h2></div>
     <div class="fete-row">
-      <a class="fete"><span class="femoji">🍏</span>Roch Hachana <small>14</small></a>
-      <a class="fete"><span class="femoji">🕯️</span>Yom Kippour <small>8</small></a>
-      <a class="fete"><span class="femoji">🌿</span>Souccot <small>9</small></a>
-      <a class="fete"><span class="femoji">🕎</span>Hanouka <small>11</small></a>
-      <a class="fete"><span class="femoji">🎭</span>Pourim <small>12</small></a>
-      <a class="fete"><span class="femoji">🫓</span>Pessah <small>21</small></a>
-      <a class="fete"><span class="femoji">🧀</span>Chavouot <small>7</small></a>
+      <a class="fete"><span class="femoji">🍏</span><span class="fname">Roch Hachana</span><small>14 recettes</small></a>
+      <a class="fete"><span class="femoji">🕯️</span><span class="fname">Yom Kippour</span><small>8 recettes</small></a>
+      <a class="fete"><span class="femoji">🌿</span><span class="fname">Souccot</span><small>9 recettes</small></a>
+      <a class="fete"><span class="femoji">🕎</span><span class="fname">Hanouka</span><small>11 recettes</small></a>
+      <a class="fete"><span class="femoji">🎭</span><span class="fname">Pourim</span><small>12 recettes</small></a>
+      <a class="fete"><span class="femoji">🫓</span><span class="fname">Pessah</span><small>21 recettes</small></a>
+      <a class="fete"><span class="femoji">🧀</span><span class="fname">Chavouot</span><small>7 recettes</small></a>
     </div>
   </div>
 
