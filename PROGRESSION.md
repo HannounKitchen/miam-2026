@@ -3,12 +3,12 @@
 **Avancement global : 34 %**
 `████████░░░░░░░░░░░░░░░░` 34 %
 
-> Dernière mise à jour : 14 décembre 2026 (**recherche rapide en 1 clic + pages perso**) : la loupe ouvre le **panneau de recherche** avec le curseur déjà dans le champ **partout, mobile inclus** (panneau plein largeur, plus de redirection) ; encart **« Connectez-vous »** dans le tiroir ; **3 nouvelles pages connectées** — **Mes recettes** (statut publié/brouillon + filtre), **Mes favoris** (étoiles pleines + filtre), **Ma liste de courses** (cocher / ajouter / retirer, export Todoist) reliées au menu ; **À propos** peaufinée (texte retravaillé, lien retiré, titre corrigé, légende « La famille Hannoun aux fourneaux ») — **8 pages maquettées**, reste la variante hébreu RTL
+> Dernière mise à jour : 14 décembre 2026 (**lot A — corrections rapides**, en ligne) : menu déroulant **visible sur ordinateur** (Recherche avancée / Catégories / À propos) ; **« Parcourir les recettes »** → page Catégories ; bouton **« + »** repositionné dans la marge sur ordinateur ; encart **« Connectez-vous »** masqué en mode connecté ; slider **« À la une »** en **défilement auto aussi sur ordinateur** (pause au survol, clic + glisser conservés) ; page **À propos** — disposition ordinateur revue (texte à gauche, portrait collant à droite, cartes/contact pleine largeur). 8/8 points du lot A faits.
 > Étape en cours : **Phase 2 — Design** (8 pages maquettées : accueil, recette, catégories, recherche, à propos, mes recettes, mes favoris, liste de courses ; reste variante hébreu RTL)
 > Site en ligne : https://miam-2026.vercel.app (page provisoire)
 > Identité validée : crème #FCF9F4, encre #241C17, accent terre cuite #DD6B1F, sauge #6F7D57, taupe #7A6E63 ; titres Fraunces + texte Geist
 > Maquettes accueil + recette itérées — accueil : bouton recherche (loupe), bascule langue par drapeaux 🇫🇷/🇮🇱 (visible mobile inclus), intro soignée en serif italic (sans nombre de recettes), logo agrandi, slider « À la une » (8+ recettes), ordre dernières recettes → catégories, bande « À propos / Une cuisine de famille », logo emblème (logo.png) en grand et centré dans le pied de page (retiré de l'en-tête, qui garde le nom), pied de page entièrement centré, phrase d'intro affinée sur ordinateur (serif droit, taille maîtrisée), bouton « + » flottant redessiné (rond dégradé + étiquette), pied de page pro signé Noam Hannoun — en attente de validation
-> Prochaine action : traiter le **lot de demandes du 14 déc.** (voir section dédiée) — commencer par les **corrections rapides (lot A)**, puis nouvelles pages (lot B) ; trancher les décisions (lot D) au fur et à mesure ; finir par la variante hébreu RTL
+> Prochaine action : **lot A terminé et en ligne**. Enchaîner sur le **lot B** (nouvelles pages : Gestion du compte, Connexion, Ajouter une recette) — Ajouter une recette et Connexion dépendent des décisions **D1** et **D3** à trancher avec Noam ; puis lot C (interactions) et variante hébreu RTL
 
 ---
 
@@ -101,14 +101,14 @@ Le pourcentage global est pondéré par le temps estimé de chaque phase (34 h a
 > Reçu en bloc, non ordonné. Classé ici par nature pour garder le cap. **A/B/C = maquette (Phase 2 en cours), D = décisions à prendre avant de coder.** Le « vrai moteur » de C se fait en Phase 3+.
 
 **A — Corrections rapides sur maquettes existantes (ordinateur surtout)**
-- [ ] A1 — Menu déroulant **vide en mode visiteur sur ordinateur** : afficher les entrées comme sur mobile
-- [ ] A2 — Mettre **« À propos »** dans le menu déroulant sur ordinateur
-- [ ] A3 — Relier **« Parcourir les recettes »** (accueil ordi) → page **Catégories**
-- [ ] A4 — Bouton **« + »** (ajouter recette) trop à gauche sur ordi : il cache le texte
-- [ ] A5 — Masquer l'encart **« Connectez-vous »** quand on est **déjà connecté**
-- [ ] A6 — **Disposition de la page À propos sur ordinateur** à revoir (texte et polices OK)
-- [ ] A7 — **Slider « À la une » sur ordinateur** : défilement **automatique** (comme mobile) + garder clic + glisser à la souris
-- [ ] A8 — Vérifier que **Mes recettes / Mes favoris / Liste de courses** sont bien reliés aux bonnes pages (fait en grande partie)
+- [x] A1 — Menu déroulant **vide en mode visiteur sur ordinateur** : afficher les entrées comme sur mobile
+- [x] A2 — Mettre **« À propos »** dans le menu déroulant sur ordinateur
+- [x] A3 — Relier **« Parcourir les recettes »** (accueil ordi) → page **Catégories**
+- [x] A4 — Bouton **« + »** (ajouter recette) trop à gauche sur ordi : il cache le texte
+- [x] A5 — Masquer l'encart **« Connectez-vous »** quand on est **déjà connecté**
+- [x] A6 — **Disposition de la page À propos sur ordinateur** à revoir (texte et polices OK)
+- [x] A7 — **Slider « À la une » sur ordinateur** : défilement **automatique** (comme mobile) + garder clic + glisser à la souris
+- [x] A8 — Vérifier que **Mes recettes / Mes favoris / Liste de courses** sont bien reliés aux bonnes pages (fait en grande partie)
 
 **B — Nouvelles pages à maquetter (Phase 2 design)**
 - [ ] B1 — Page **Gestion du compte** (options classiques : profil, email/mot de passe, langue, notifications, suppression de compte…)
