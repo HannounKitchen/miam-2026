@@ -3,12 +3,12 @@
 **Avancement global : 34 %**
 `████████░░░░░░░░░░░░░░░░` 34 %
 
-> Dernière mise à jour : 14 décembre 2026 (**lot A + ajustements bandeau / À propos**, en ligne) : menu déroulant visible sur ordinateur, « Parcourir les recettes » → Catégories, bouton « + » dégagé, encart « Connectez-vous » masqué si connecté, slider « À la une » en défilement auto sur ordinateur. **Bandeau de nav vidé sur ordinateur** (onglets retirés, nav gardée dans le menu déroulant) — à repenser (A11). Page **À propos** : photo passée en **paysage** (bannière en haut, texte centré dessous).
-> Étape en cours : **Phase 2 — Design** (9 pages maquettées : accueil, recette, catégories, recherche, à propos, mes recettes, mes favoris, liste de courses, gestion du compte ; reste Connexion, Ajouter une recette, et la variante hébreu RTL)
+> Dernière mise à jour : 14 décembre 2026 (**lot B terminé + décisions D1/D3**, en ligne) : 3 nouvelles pages maquettées — **Gestion du compte**, **Connexion** (Google + e-mail/mot de passe, pas d'Apple), **Ajouter une recette** (recette privée + modération discrète, aperçu rôle membre/admin). Boutons reliés partout (loupe/tiroir → Connexion, « + » → Ajouter une recette). Rappel antérieur : bandeau de nav vidé sur ordinateur à repenser (A11) ; page À propos en paysage.
+> Étape en cours : **Phase 2 — Design** (11 pages maquettées : accueil, recette, catégories, recherche, à propos, mes recettes, mes favoris, liste de courses, gestion du compte, connexion, ajouter une recette ; reste la variante hébreu RTL)
 > Site en ligne : https://miam-2026.vercel.app (page provisoire)
 > Identité validée : crème #FCF9F4, encre #241C17, accent terre cuite #DD6B1F, sauge #6F7D57, taupe #7A6E63 ; titres Fraunces + texte Geist
 > Maquettes accueil + recette itérées — accueil : bouton recherche (loupe), bascule langue par drapeaux 🇫🇷/🇮🇱 (visible mobile inclus), intro soignée en serif italic (sans nombre de recettes), logo agrandi, slider « À la une » (8+ recettes), ordre dernières recettes → catégories, bande « À propos / Une cuisine de famille », logo emblème (logo.png) en grand et centré dans le pied de page (retiré de l'en-tête, qui garde le nom), pied de page entièrement centré, phrase d'intro affinée sur ordinateur (serif droit, taille maîtrisée), bouton « + » flottant redessiné (rond dégradé + étiquette), pied de page pro signé Noam Hannoun — en attente de validation
-> Prochaine action : **lot A terminé et en ligne**. Enchaîner sur le **lot B** (nouvelles pages : Gestion du compte, Connexion, Ajouter une recette) — Ajouter une recette et Connexion dépendent des décisions **D1** et **D3** à trancher avec Noam ; puis lot C (interactions) et variante hébreu RTL
+> Prochaine action : **lots A et B terminés et en ligne**. Restent : **A11** (que mettre dans le bandeau de nav vide sur ordinateur ?), le **lot C** (interactions : export liste de courses, ajout d'ingrédients, « ajouter à l'écran d'accueil »), la **variante hébreu RTL**, puis Phase 3 (filtres par catégorie / URLs dédiées). Décision possible aussi : **D4** (quantités de base dans le schéma) et **D2** (espace admin complet, Phase 5)
 
 ---
 
@@ -115,8 +115,8 @@ Le pourcentage global est pondéré par le temps estimé de chaque phase (34 h a
 
 **B — Nouvelles pages à maquetter (Phase 2 design)**
 - [x] B1 — Page **Gestion du compte** — maquettée : nav latérale (Profil, Connexion & sécurité, Préférences, Mes données, Zone sensible), comptes liés Google/Apple, interrupteurs, langue FR/עברית, suppression de compte en zone sensible. Reliée au tiroir.
-- [ ] B2 — Écran de **connexion** : **Google** + **créer un compte (e-mail + mot de passe)**, pas d'Apple (D3 tranché) — en cours
-- [ ] B3 — Page **« Ajouter une recette »** : recette privée par défaut + proposition de modération discrète (D1 tranché) — en cours
+- [x] B2 — Écran de **connexion** — maquetté : page dédiée 2 volets, « Continuer avec Google » + formulaire e-mail/mot de passe, bascule Se connecter / Créer un compte (pas d'Apple). Relié au bouton « Se connecter » du tiroir sur toutes les pages.
+- [x] B3 — Page **« Ajouter une recette »** — maquettée : éditeur (photo, infos + type casher, ingrédients, étapes, astuce) ; recette privée par défaut + proposition de modération discrète ; aperçu du rôle membre/admin (admin = publication directe). Reliée au bouton +.
 
 **C — Interactions maquettables maintenant, vrai moteur en Phase 3+**
 - [ ] C1 — Bouton **liste de courses** dans une recette : petite animation révélant **3 boutons** (Google Keep, Notes Apple, Todoist) au choix ; même chose sur la page liste de courses pour **tout exporter d'un coup** *(intégration réelle des apps = Phase 3/6)*
