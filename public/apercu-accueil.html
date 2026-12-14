@@ -198,13 +198,13 @@
 <body>
 <header>
   <div class="bar">
-    <div class="logo">Hannoun's <b>Kitchen</b></div>
+    <a class="logo" href="/apercu-accueil.html" title="Retour à l'accueil">Hannoun's <b>Kitchen</b></a>
     <nav class="links"><a>Recettes</a><a>Catégories</a><a>À propos</a></nav>
     <div class="right">
       <button class="searchbtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.5" y2="16.5"/></svg><span>Rechercher une recette, un ingrédient…</span></button>
       <div class="langtog">
         <a class="on" title="Français"><svg viewBox="0 0 3 2" width="24" height="16"><rect width="3" height="2" fill="#fff"/><rect width="1" height="2" fill="#0055A4"/><rect x="2" width="1" height="2" fill="#EF4135"/></svg></a>
-        <a title="עברית"><svg viewBox="0 0 220 160" width="24" height="16"><rect width="220" height="160" fill="#fff"/><rect y="22" width="220" height="26" fill="#1e5ae6"/><rect y="112" width="220" height="26" fill="#1e5ae6"/><g fill="none" stroke="#1e5ae6" stroke-width="8"><path d="M110 52 L134 94 L86 94 Z"/><path d="M110 108 L134 66 L86 66 Z"/></g></svg></a>
+        <a title="עברית"><svg viewBox="0 0 220 160" width="24" height="16"><rect width="220" height="160" fill="#fff"/><rect y="22" width="220" height="26" fill="#1e40af"/><rect y="112" width="220" height="26" fill="#1e40af"/><g fill="none" stroke="#1e40af" stroke-width="8"><path d="M110 52 L134 94 L86 94 Z"/><path d="M110 108 L134 66 L86 66 Z"/></g></svg></a>
       </div>
       <button class="avatar" title="Mon compte"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 4-6 8-6s8 2 8 6"/></svg></button>
       <button class="burger" aria-label="Menu" onclick="openDrawer()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg></button>
@@ -416,9 +416,12 @@ document.querySelectorAll('.card .ph').forEach(function(ph){
     if(autoplay){
       setInterval(function(){
         if(hover||down||touchPaused)return;
+        var first=rail.querySelector('.card');
+        var gap=parseFloat(getComputedStyle(rail).columnGap)||0;
+        var step=first?Math.round(first.getBoundingClientRect().width+gap):rail.clientWidth;
         var max=rail.scrollWidth-rail.clientWidth-4;
-        if(rail.scrollLeft>=max)rail.scrollTo({left:0,behavior:'smooth'});
-        else rail.scrollBy({left:rail.clientWidth,behavior:'smooth'});
+        if(rail.scrollLeft>=max-2)rail.scrollTo({left:0,behavior:'smooth'});
+        else rail.scrollBy({left:step,behavior:'smooth'});
       },4500);
     }
   });

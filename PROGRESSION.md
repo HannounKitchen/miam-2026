@@ -3,7 +3,7 @@
 **Avancement global : 25 %**
 `██████░░░░░░░░░░░░░░░░░░` 25 %
 
-> Dernière mise à jour : 14 décembre 2026 (itération maquettes : fix drift mobile via accumulateur anti-arrondi scrollLeft — « À la une » (accueil mobile) et « recettes à découvrir » (recette) défilent bien tout seuls ; drapeau Israël plus bleu/vif #1e5ae6 ; bouton + recette repoussé dans la marge pour ne plus masquer le texte sur grand écran)
+> Dernière mise à jour : 14 décembre 2026 (itération maquettes : drapeau Israël bleu plus foncé #1e40af ; slider « Les plus appréciées » (accueil) avance d'une carte exacte → commence toujours sur une recette entière ; logo Hannoun's Kitchen de l'en-tête rendu cliquable → retour accueil, 2 pages)
 > Étape en cours : **Phase 2 — Design**
 > Site en ligne : https://miam-2026.vercel.app (page provisoire)
 > Identité validée : crème #FCF9F4, encre #241C17, accent terre cuite #DD6B1F, sauge #6F7D57, taupe #7A6E63 ; titres Fraunces + texte Geist
