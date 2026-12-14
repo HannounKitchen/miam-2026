@@ -131,6 +131,24 @@ Le pourcentage global est pondéré par le temps estimé de chaque phase (34 h a
 
 ---
 
+## Retours de Noam à intégrer plus tard (14 déc. 2026) — NE PAS faire maintenant, juste noté
+
+**E — Global (toutes les pages)**
+- [ ] E1 — **Pas de zoom au clic sur un champ de saisie** sur tout le site : on clique, le clavier s'affiche, mais aucun zoom sur le champ, quelle que soit sa position (même à gauche). *(Côté technique : taille de police ≥ 16px sur les `input`/`textarea`, ou réglage du viewport — à décider à l'implémentation.)*
+
+**F — Page « Ajouter une recette » (améliorations)**
+- [ ] F1 — **Temps (préparation / cuisson)** : chaque case n'accepte **que des nombres**, avec à côté un **menu déroulant minute / heure**.
+- [ ] F2 — Ajouter une case de temps **« Repos »** (en plus de préparation / cuisson).
+- [ ] F3 — **Enlever le « Type (casher) »** (Parve/Viande/Lait) — Noam n'en veut pas.
+- [ ] F4 — **Sections d'ingrédients et d'étapes** : pouvoir ajouter une section (ex. « Pour la crème »), placée **juste sous** le bouton « Ajouter un ingrédient » / « Ajouter une étape ».
+- [ ] F5 — Bouton **« Ajouter une photo »** à l'intérieur des **étapes**.
+- [ ] F6 — **Réordonner par glisser-déposer** (slider / drag) les ingrédients et les étapes.
+- [ ] F7 — « Ajouter une photo » (recette et étapes) → ouvre **directement la galerie** de l'appareil (`input type=file accept="image/*"`, `capture` sur mobile).
+- [ ] F8 — Zone **« Publier la recette »** (membre **et** admin) : rendre les boutons **« Brouillon »** et **« Enregistrer dans mes recettes »** un peu **plus lisibles**.
+- [ ] F9 — **« Proposer cette recette à Hannoun's Kitchen »** n'apparaît **qu'après** l'enregistrement dans « Mes recettes » : afficher alors un **✓ de validation** de la recette, et **en petit**, l'option de proposition à la modération.
+
+---
+
 ## Hors périmètre V1 (idées à garder pour plus tard)
 - Notes et commentaires publics
 - Favoris : étoile sur les recettes + sections « Mes favoris » / « Mes recettes » (nécessite la connexion/compte ; maquetté dans le menu latéral)
