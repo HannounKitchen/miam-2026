@@ -13,6 +13,7 @@
     --accent:#dd6b1f;--accent-deep:#b4531a;--accent-soft:#fbeede;--sage:#6f7d57;--sage-soft:#edf0e5;
   }
   *{box-sizing:border-box;margin:0;padding:0}
+  html{scrollbar-gutter:stable}
   body{background:var(--cream);color:var(--ink);font-family:"Geist",system-ui,sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased}
   a{color:inherit;text-decoration:none}
   .serif{font-family:"Fraunces",Georgia,serif}
@@ -40,7 +41,26 @@
   .langtog a.on{opacity:1;background:#0000000a}
   .langtog a:hover{opacity:.85}
   .langtog svg{display:block;border-radius:2px;outline:1px solid #0000001a;outline-offset:-1px}
-  .burger{display:none;font-size:22px}
+  .burger{display:flex;align-items:center;justify-content:center;width:40px;height:40px;border:1px solid var(--line);border-radius:999px;background:var(--panel);cursor:pointer;color:var(--ink)}
+  .burger svg{width:22px;height:22px}
+  .avatar{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--accent-soft);color:var(--accent-deep);display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none}
+  .avatar svg{width:22px;height:22px}
+  .drawer-ov{position:fixed;inset:0;background:rgba(36,28,23,.4);opacity:0;pointer-events:none;transition:opacity .25s;z-index:70}
+  .drawer-ov.open{opacity:1;pointer-events:auto}
+  .drawer{position:fixed;top:0;right:0;height:100%;width:300px;max-width:86vw;background:var(--cream);box-shadow:-10px 0 44px rgba(0,0,0,.16);transform:translateX(100%);transition:transform .28s cubic-bezier(.4,0,.2,1);z-index:80;padding:20px;display:flex;flex-direction:column;gap:3px}
+  .drawer.open{transform:translateX(0)}
+  .drawer .dh{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+  .drawer .dh .logo{font-size:20px}
+  .drawer .dclose{font-size:28px;cursor:pointer;color:var(--muted);line-height:1}
+  .drawer a{display:flex;align-items:center;gap:13px;padding:13px 12px;border-radius:12px;font-size:16px;font-weight:500;cursor:pointer}
+  .drawer a:hover{background:var(--accent-soft);color:var(--accent-deep)}
+  .drawer a svg{width:20px;height:20px;color:var(--accent-deep);flex:none}
+  .drawer .sep{height:1px;background:var(--line);margin:10px 4px}
+  .drawer .dnav{display:none}
+  .drawer .acct{margin-top:auto;display:flex;align-items:center;gap:12px;padding:13px;border:1px solid var(--line);border-radius:14px;background:var(--panel);cursor:pointer}
+  .drawer .acct .av{width:40px;height:40px;border-radius:50%;background:var(--accent-soft);color:var(--accent-deep);display:flex;align-items:center;justify-content:center;flex:none}
+  .drawer .acct .av svg{width:22px;height:22px}
+  .drawer .acct small{display:block;color:var(--muted);font-size:13px;font-weight:400}
 
   .wrap{max-width:1120px;margin:0 auto;padding:0 24px}
 
@@ -56,11 +76,11 @@
   .about-link{display:inline-block;margin-top:20px;color:var(--accent-deep);font-weight:600;font-size:15px}
   .about-link:hover{color:var(--accent)}
   .about-photo{background:linear-gradient(135deg,#e7b07a,#c2702f);min-height:300px}
-  .feat{margin-top:34px}
+  .feat{margin-top:34px;background:linear-gradient(160deg,#fbeede,#f7e6d2);border:1px solid #f0d9bd;border-radius:26px;padding:26px 26px 30px}
   .feat .top{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
-  .feat .top .ttl{display:flex;align-items:baseline;gap:14px}
+  .feat .top .ttl{display:flex;align-items:center;gap:14px}
   .feat .top h2{font-family:"Fraunces",serif;font-weight:600;font-size:28px}
-  .feat .top .sub{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);font-weight:600}
+  .feat .theme{display:inline-flex;align-items:center;gap:7px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent-deep);font-weight:600;background:rgba(255,255,255,.7);border:1px solid #f0d9bd;padding:6px 13px;border-radius:999px}
   .feat .nav{display:flex;gap:10px}
   .feat .nav div{width:38px;height:38px;border-radius:50%;background:var(--panel);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;color:var(--ink);font-size:18px;cursor:pointer}
   .feat .nav div:hover{border-color:var(--accent);color:var(--accent-deep)}
@@ -69,7 +89,7 @@
   .rail .card{scroll-snap-align:start}
   .rail .card .ph{height:190px}
   .slider-dots{display:flex;gap:8px;margin-top:18px;justify-content:center}
-  .slider-dots i{width:8px;height:8px;border-radius:50%;background:var(--line);display:block}
+  .slider-dots i{width:8px;height:8px;border-radius:50%;background:#e2cdb2;display:block;cursor:pointer;transition:width .28s ease,background .28s ease}
   .slider-dots i.on{width:26px;border-radius:999px;background:var(--accent)}
 
   .sec{margin-top:58px}
@@ -85,18 +105,29 @@
   .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
   .card{background:var(--panel);border:1px solid var(--line);border-radius:18px;overflow:hidden;transition:transform .18s,box-shadow .18s}
   .card:hover{transform:translateY(-4px);box-shadow:0 16px 32px -20px rgba(70,45,20,.45)}
-  .card .ph{height:170px;display:flex;align-items:flex-end;padding:12px}
+  .card .ph{height:170px;display:flex;align-items:flex-end;gap:6px;padding:12px;position:relative}
   .ph.a{background:linear-gradient(135deg,#e8a35c,#d05f1c)}
   .ph.b{background:linear-gradient(135deg,#cbd39f,#7c8a52)}
   .ph.c{background:linear-gradient(135deg,#e7b58a,#b9671f)}
   .ph.d{background:linear-gradient(135deg,#dfc7a0,#9c7b45)}
   .ph.e{background:linear-gradient(135deg,#e6a9a0,#bb5a49)}
   .ph.f{background:linear-gradient(135deg,#bcc8cf,#6f8a93)}
-  .badge{background:rgba(255,255,255,.92);color:var(--accent-deep);font-size:11px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;padding:5px 11px;border-radius:999px}
+  .badge{background:rgba(255,255,255,.92);color:var(--accent-deep);font-size:10px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;padding:4px 9px;border-radius:999px;box-shadow:0 1px 4px rgba(0,0,0,.08)}
   .badge.sage{color:#4d5938}
+  .fav{position:absolute;top:10px;right:10px;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.92);display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--muted);box-shadow:0 2px 8px rgba(0,0,0,.14);transition:transform .15s}
+  .fav:hover{transform:scale(1.1)}
+  .fav svg{width:18px;height:18px}
+  .fav.on{color:var(--accent)}
+  .fav.on svg{fill:var(--accent)}
   .card .body{padding:15px 17px 19px}
   .card h3{font-family:"Fraunces",serif;font-weight:600;font-size:20px;line-height:1.15;margin-bottom:7px}
   .card .m{display:flex;gap:13px;color:var(--muted);font-size:13px;align-items:center}
+
+  .fetes{margin-top:58px}
+  .fete-row{display:flex;gap:10px;flex-wrap:wrap}
+  .fete{display:flex;align-items:center;gap:9px;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:11px 20px;font-weight:500;cursor:pointer;transition:transform .15s,border-color .15s,background .15s}
+  .fete:hover{transform:translateY(-2px);border-color:var(--accent);background:var(--accent-soft);color:var(--accent-deep)}
+  .fete small{color:var(--muted);font-weight:400;font-size:13px}
 
   footer{margin-top:72px;border-top:1px solid var(--line);background:var(--panel)}
   .foot{max-width:1120px;margin:0 auto;padding:48px 24px 26px}
@@ -113,12 +144,13 @@
 
   @media(max-width:760px){
     nav.links{display:none}
-    .burger{display:block}
-    .logo{font-size:19px}
+    .avatar{display:none}
+    .drawer .dnav{display:block}
+    .logo{font-size:18px}
     .logomark{height:32px}
     .fab{right:18px;bottom:18px;width:56px;height:56px}
     .foot-logo{height:112px}
-    .bar{gap:10px}
+    .bar{gap:8px}
     .langtog a{padding:3px 6px}
     .langtog svg{width:21px;height:14px}
     .about{grid-template-columns:1fr}
@@ -135,7 +167,9 @@
     .grid .card .ph{height:120px}
     .grid .card h3{font-size:17px}
     .feat .top h2,.sec .head h2{font-size:23px}
-    .feat .top .sub{display:none}
+    .feat{padding:18px 15px 22px;border-radius:20px}
+    .feat .top{margin-bottom:14px}
+    .feat .theme{font-size:11px;padding:5px 10px}
     .foot-top{gap:52px;padding:24px 0}
     .foot-brand{padding-bottom:24px}
   }
@@ -147,15 +181,29 @@
     <div class="logo">Hannoun's <b>Kitchen</b></div>
     <nav class="links"><a>Recettes</a><a>Catégories</a><a>À propos</a></nav>
     <div class="right">
-      <button class="searchbtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.5" y2="16.5"/></svg><span>Rechercher une recette…</span></button>
+      <button class="searchbtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.5" y2="16.5"/></svg><span>Rechercher une recette, un ingrédient…</span></button>
       <div class="langtog">
         <a class="on" title="Français"><svg viewBox="0 0 3 2" width="24" height="16"><rect width="3" height="2" fill="#fff"/><rect width="1" height="2" fill="#0055A4"/><rect x="2" width="1" height="2" fill="#EF4135"/></svg></a>
         <a title="עברית"><svg viewBox="0 0 220 160" width="24" height="16"><rect width="220" height="160" fill="#fff"/><rect y="24" width="220" height="20" fill="#0038b8"/><rect y="116" width="220" height="20" fill="#0038b8"/><g fill="none" stroke="#0038b8" stroke-width="7"><path d="M110 54 L133 94 L87 94 Z"/><path d="M110 106 L133 66 L87 66 Z"/></g></svg></a>
       </div>
-      <div class="burger">☰</div>
+      <button class="avatar" title="Mon compte"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 4-6 8-6s8 2 8 6"/></svg></button>
+      <button class="burger" aria-label="Menu" onclick="openDrawer()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg></button>
     </div>
   </div>
 </header>
+
+<div class="drawer-ov" id="dov" onclick="closeDrawer()"></div>
+<aside class="drawer" id="drawer">
+  <div class="dh"><div class="logo">Menu</div><div class="dclose" onclick="closeDrawer()">×</div></div>
+  <nav class="dnav">
+    <a>Recettes</a><a>Catégories</a><a>À propos</a>
+    <div class="sep"></div>
+  </nav>
+  <a><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3l2.7 5.8 6.3.8-4.7 4.3 1.3 6.3L12 17.8 6.1 20.6l1.3-6.3L2.7 9.6l6.3-.8z"/></svg>Mes favoris</a>
+  <a><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h12v18H6a2 2 0 0 1-2-2z"/><path d="M8 3v18"/></svg>Mes recettes</a>
+  <a><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1"/><circle cx="18" cy="20" r="1"/><path d="M2 3h3l2.4 12.4a1 1 0 0 0 1 .8h8.6a1 1 0 0 0 1-.8L21 7H6"/></svg>Liste de courses</a>
+  <div class="acct"><div class="av"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 4-6 8-6s8 2 8 6"/></svg></div><div><b>Se connecter</b><small>Accéder à mon compte</small></div></div>
+</aside>
 
 <div class="wrap">
 
@@ -166,11 +214,11 @@
 
   <div class="feat">
     <div class="top">
-      <div class="ttl"><h2 class="serif">À la une</h2><span class="sub">Sélection Pourim</span></div>
-      <div class="nav"><div>‹</div><div>›</div></div>
+      <div class="ttl"><h2 class="serif">À la une</h2></div>
+      <span class="theme"><svg viewBox="0 0 24 24" fill="currentColor" width="14" height="14"><path d="M12 2l1.8 6.2L20 10l-6.2 1.8L12 18l-1.8-6.2L4 10l6.2-1.8z"/></svg>Spécial Pourim</span>
     </div>
     <div class="rail">
-      <div class="card"><div class="ph c"><span class="badge">Coup de cœur</span></div><div class="body"><h3 class="serif">Feuilleté à la viande</h3><div class="m"><span>55 min</span>·<span>Moyen</span>·<span>6 pers.</span></div></div></div>
+      <div class="card"><div class="ph c"><span class="badge">Coup de cœur</span><span class="badge sage">Pourim</span></div><div class="body"><h3 class="serif">Feuilleté à la viande</h3><div class="m"><span>55 min</span>·<span>Moyen</span>·<span>6 pers.</span></div></div></div>
       <div class="card"><div class="ph b"><span class="badge sage">Pourim</span></div><div class="body"><h3 class="serif">Oreilles d'Haman</h3><div class="m"><span>1 h</span>·<span>Facile</span>·<span>24 pièces</span></div></div></div>
       <div class="card"><div class="ph a"><span class="badge">Coup de cœur</span></div><div class="body"><h3 class="serif">Poulet au citron</h3><div class="m"><span>45 min</span>·<span>Facile</span>·<span>4 pers.</span></div></div></div>
       <div class="card"><div class="ph e"><span class="badge sage">Pourim</span></div><div class="body"><h3 class="serif">Boulettes sauce tomate</h3><div class="m"><span>50 min</span>·<span>Facile</span>·<span>5 pers.</span></div></div></div>
@@ -185,12 +233,12 @@
   <div class="sec">
     <div class="head"><h2 class="serif">Dernières recettes</h2><a>Tout voir →</a></div>
     <div class="grid">
-      <div class="card"><div class="ph a"><span class="badge">Coup de cœur</span></div><div class="body"><h3 class="serif">Poulet au citron</h3><div class="m"><span>45 min</span>·<span>Facile</span>·<span>4 pers.</span></div></div></div>
-      <div class="card"><div class="ph b"><span class="badge sage">Pourim</span></div><div class="body"><h3 class="serif">Tarte aux citrons</h3><div class="m"><span>1 h 10</span>·<span>Moyen</span>·<span>8 parts</span></div></div></div>
-      <div class="card"><div class="ph c"></div><div class="body"><h3 class="serif">Feuilleté à la viande</h3><div class="m"><span>55 min</span>·<span>Moyen</span>·<span>6 pers.</span></div></div></div>
-      <div class="card"><div class="ph d"></div><div class="body"><h3 class="serif">Couscous aux légumes</h3><div class="m"><span>1 h 30</span>·<span>Moyen</span>·<span>6 pers.</span></div></div></div>
-      <div class="card"><div class="ph e"></div><div class="body"><h3 class="serif">Boulettes sauce tomate</h3><div class="m"><span>50 min</span>·<span>Facile</span>·<span>5 pers.</span></div></div></div>
-      <div class="card"><div class="ph f"></div><div class="body"><h3 class="serif">Pain challah tressé</h3><div class="m"><span>3 h</span>·<span>Moyen</span>·<span>2 pains</span></div></div></div>
+      <div class="card"><div class="ph a"><span class="badge">Coup de cœur</span></div><div class="body"><h3 class="serif">Poulet au citron</h3><div class="m"><span>45 min</span>·<span>Facile</span></div></div></div>
+      <div class="card"><div class="ph b"><span class="badge sage">Pourim</span></div><div class="body"><h3 class="serif">Tarte aux citrons</h3><div class="m"><span>1 h 10</span>·<span>Moyen</span></div></div></div>
+      <div class="card"><div class="ph c"></div><div class="body"><h3 class="serif">Feuilleté à la viande</h3><div class="m"><span>55 min</span>·<span>Moyen</span></div></div></div>
+      <div class="card"><div class="ph d"></div><div class="body"><h3 class="serif">Couscous aux légumes</h3><div class="m"><span>1 h 30</span>·<span>Moyen</span></div></div></div>
+      <div class="card"><div class="ph e"></div><div class="body"><h3 class="serif">Boulettes sauce tomate</h3><div class="m"><span>50 min</span>·<span>Facile</span></div></div></div>
+      <div class="card"><div class="ph f"></div><div class="body"><h3 class="serif">Pain challah tressé</h3><div class="m"><span>3 h</span>·<span>Moyen</span></div></div></div>
     </div>
   </div>
 
@@ -212,6 +260,19 @@
       <a class="about-link">Découvrir l'histoire →</a>
     </div>
     <div class="about-photo"></div>
+  </div>
+
+  <div class="sec fetes">
+    <div class="head"><h2 class="serif">Cuisiner pour les fêtes</h2></div>
+    <div class="fete-row">
+      <a class="fete">Roch Hachana <small>14</small></a>
+      <a class="fete">Yom Kippour <small>8</small></a>
+      <a class="fete">Souccot <small>9</small></a>
+      <a class="fete">Hanouka <small>11</small></a>
+      <a class="fete">Pourim <small>12</small></a>
+      <a class="fete">Pessah <small>21</small></a>
+      <a class="fete">Chavouot <small>7</small></a>
+    </div>
   </div>
 
 </div>
@@ -241,5 +302,26 @@
 </footer>
 
 <a class="fab" title="Ajouter une recette"><span class="tip">Ajouter une recette</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></a>
+
+<script>
+function openDrawer(){document.getElementById('drawer').classList.add('open');document.getElementById('dov').classList.add('open')}
+function closeDrawer(){document.getElementById('drawer').classList.remove('open');document.getElementById('dov').classList.remove('open')}
+// étoiles favoris sur chaque carte
+document.querySelectorAll('.card .ph').forEach(function(ph){
+  var f=document.createElement('span');f.className='fav';f.title='Ajouter aux favoris';
+  f.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3l2.7 5.8 6.3.8-4.7 4.3 1.3 6.3L12 17.8 6.1 20.6l1.3-6.3L2.7 9.6l6.3-.8z"/></svg>';
+  f.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();f.classList.toggle('on')});
+  ph.appendChild(f);
+});
+// puces du slider À la une : interactives + synchronisées au défilement
+(function(){
+  var rail=document.querySelector('.rail'),dotsC=document.querySelector('.slider-dots');
+  if(!rail||!dotsC)return;
+  function pages(){return Math.max(1,Math.round(rail.scrollWidth/rail.clientWidth))}
+  function build(){var n=pages();dotsC.innerHTML='';for(var i=0;i<n;i++){(function(i){var d=document.createElement('i');if(i===0)d.className='on';d.addEventListener('click',function(){rail.scrollTo({left:i*rail.clientWidth,behavior:'smooth'})});dotsC.appendChild(d)})(i)}}
+  function sync(){var n=pages(),idx=Math.round(rail.scrollLeft/rail.clientWidth);Array.prototype.forEach.call(dotsC.children,function(d,i){d.classList.toggle('on',i===Math.min(idx,n-1))})}
+  build();rail.addEventListener('scroll',function(){window.requestAnimationFrame(sync)});window.addEventListener('resize',build);
+})();
+</script>
 </body>
 </html>

@@ -3,7 +3,7 @@
 **Avancement global : 25 %**
 `██████░░░░░░░░░░░░░░░░░░` 25 %
 
-> Dernière mise à jour : 14 décembre 2026
+> Dernière mise à jour : 14 décembre 2026 (itération maquettes : menu latéral, avatar, thème À la une, puces interactives, étoiles favoris, badges multiples, stats compactes, section fêtes)
 > Étape en cours : **Phase 2 — Design**
 > Site en ligne : https://miam-2026.vercel.app (page provisoire)
 > Identité validée : crème #FCF9F4, encre #241C17, accent terre cuite #DD6B1F, sauge #6F7D57, taupe #7A6E63 ; titres Fraunces + texte Geist
@@ -92,4 +92,10 @@ Le pourcentage global est pondéré par le temps estimé de chaque phase (34 h a
 
 ## Hors périmètre V1 (idées à garder pour plus tard)
 - Notes et commentaires publics
-- Favoris
+- Favoris : étoile sur les recettes + sections « Mes favoris » / « Mes recettes » (nécessite la connexion/compte ; maquetté dans le menu latéral)
+- Pop-up « Quoi de neuf » pour les visiteurs habitués (découvrir les nouveautés)
+- Moteur de recherche universel (recette, ingrédient, n'importe quoi)
+- Système de compte / connexion (avatar, favoris, mes recettes)
+- Thème design dynamique de la section « À la une » selon la fête (ex. Pourim, Pessah…)
+- Pages supplémentaires au-delà de Recettes / Catégories / À propos (à définir)
+- Nouvelles sections d'accueil pour enrichir la page (idées à trouver)
