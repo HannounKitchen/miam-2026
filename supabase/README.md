@@ -15,6 +15,14 @@ crée toutes les tables **vides**. À faire **une seule fois** :
 > encore migrée) : tu peux donc le relancer autant de fois que tu veux pendant
 > qu'on met au point le schéma.
 
+## Autorisations d'accès (si tu as déjà lancé 0001 avant ce correctif)
+
+Si tu avais lancé `0001` **avant** l'ajout des GRANT, le site reçoit
+« permission denied ». Lance une fois
+[`migrations/0001b_grants.sql`](migrations/0001b_grants.sql) (SQL Editor → Run) :
+il autorise la lecture publique des recettes (sans perte de données). Les
+nouvelles exécutions de `0001` l'incluent déjà.
+
 ## Importer les 127 recettes
 
 Une fois le schéma créé, lance de la même façon

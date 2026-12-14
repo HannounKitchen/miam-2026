@@ -276,6 +276,23 @@ create policy favorites_own      on public.favorites      for all using (auth.ui
 create policy shopping_items_own on public.shopping_items for all using (auth.uid() = user_id) with check (auth.uid() = user_id);
 create policy recipe_notes_own   on public.recipe_notes   for all using (auth.uid() = user_id) with check (auth.uid() = user_id);
 
+-- ----------------------------------------------------------------------------
+-- 9. Autorisations d'accès aux tables (GRANT) — en plus de la RLS ci-dessus.
+--    La RLS filtre les LIGNES ; les GRANT autorisent l'ACCÈS aux tables.
+-- ----------------------------------------------------------------------------
+grant usage on schema public to anon, authenticated;
+grant select on public.recipes           to anon, authenticated;
+grant select on public.categories        to anon, authenticated;
+grant select on public.recipe_categories to anon, authenticated;
+grant select on public.profiles          to anon, authenticated;
+grant insert, update, delete on public.recipes           to authenticated;
+grant insert, update, delete on public.recipe_categories to authenticated;
+grant insert, update, delete on public.categories        to authenticated;
+grant update                 on public.profiles          to authenticated;
+grant select, insert, update, delete on public.favorites      to authenticated;
+grant select, insert, update, delete on public.shopping_items to authenticated;
+grant select, insert, update, delete on public.recipe_notes   to authenticated;
+
 -- ============================================================================
 -- Fin du schéma initial. Prochaine étape : migrer les 127 recettes (Phase 4).
 -- ============================================================================
