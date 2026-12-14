@@ -1,14 +1,14 @@
 # Hannoun's Kitchen 2026 — Progression du projet
 
-**Avancement global : 34 %**
-`████████░░░░░░░░░░░░░░░░` 34 %
+**Avancement global : 36 %**
+`█████████░░░░░░░░░░░░░░░░` 36 %
 
 > Dernière mise à jour : 14 décembre 2026 (**lot B terminé + décisions D1/D3**, en ligne) : 3 nouvelles pages maquettées — **Gestion du compte**, **Connexion** (Google + e-mail/mot de passe, pas d'Apple), **Ajouter une recette** (recette privée + modération discrète, aperçu rôle membre/admin). Boutons reliés partout (loupe/tiroir → Connexion, « + » → Ajouter une recette). Rappel antérieur : bandeau de nav vidé sur ordinateur à repenser (A11) ; page À propos en paysage.
-> Étape en cours : **Phase 2 — Design** (11 pages maquettées + **bascule hébreu RTL** au clic sur le drapeau 🇮🇱, mémorisée ; reste à traduire les longues proses éditoriales — bio À propos, intros/étapes de recettes)
+> Étape en cours : **Phase 3 — Site public** débutée par le **schéma de la base de données** (validé + écrit, à lancer dans Supabase). Phase 2 (Design) terminée et validée : 11 pages maquettées + bascule hébreu RTL native.
 > Site en ligne : https://miam-2026.vercel.app (page provisoire)
 > Identité validée : crème #FCF9F4, encre #241C17, accent terre cuite #DD6B1F, sauge #6F7D57, taupe #7A6E63 ; titres Fraunces + texte Geist
 > Maquettes accueil + recette itérées — accueil : bouton recherche (loupe), bascule langue par drapeaux 🇫🇷/🇮🇱 (visible mobile inclus), intro soignée en serif italic (sans nombre de recettes), logo agrandi, slider « À la une » (8+ recettes), ordre dernières recettes → catégories, bande « À propos / Une cuisine de famille », logo emblème (logo.png) en grand et centré dans le pied de page (retiré de l'en-tête, qui garde le nom), pied de page entièrement centré, phrase d'intro affinée sur ordinateur (serif droit, taille maîtrisée), bouton « + » flottant redessiné (rond dégradé + étiquette), pied de page pro signé Noam Hannoun — en attente de validation
-> Prochaine action : **lots A, B, C (maquettable), A11, D4 et la bascule hébreu RTL (G1) terminés et en ligne**. Restent pour la Phase 2 : traduire les longues proses en hébreu (G1b, plutôt Phase 3), et les retours **E/F** (améliorations Ajouter une recette) + **C3b** (invite écran d'accueil). Décisions/chantiers plus tard : **C2** (dépend du schéma D4, Phase 3), **D2** (espace admin, Phase 5), Phase 3 (filtres par catégorie / URLs dédiées, données structurées SEO)
+> Prochaine action : **Noam lance le schéma dans Supabase** (`supabase/README.md`), puis on **migre les 127 recettes** (Phase 4) pour avoir de vraies données, puis on construit les vraies pages Next.js. Détails Phase 2 reportés « quand il y aura les recettes » : proses longues en hébreu (G1b), retours **E/F** (Ajouter une recette), **C3b** (invite écran d'accueil). Plus tard : **C2** (liste de courses depuis recettes), **D2** (espace admin, Phase 5).
 
 ---
 
@@ -19,7 +19,7 @@
 | 0 | Cadrage | 2 h | `██████████` 100 % |
 | 1 | Fondations (comptes, projet, base de données) | 3 h | `██████████` 100 % |
 | 2 | Design (maquettes mobile + ordinateur) | 5 h | `█████████░` 97 % |
-| 3 | Site public (accueil, recette, catégories, recherche) | 6 h | `░░░░░░░░░░` 0 % |
+| 3 | Site public (accueil, recette, catégories, recherche) | 6 h | `█░░░░░░░░░` 12 % |
 | 4 | Migration des 127 recettes et des photos | 4 h | `░░░░░░░░░░` 0 % |
 | 5 | Espace admin (éditeur de recettes mobile) | 6 h | `░░░░░░░░░░` 0 % |
 | 6 | Hébreu, IA et fonctionnalités avancées | 5 h | `░░░░░░░░░░` 0 % |
@@ -64,6 +64,7 @@ Le pourcentage global est pondéré par le temps estimé de chaque phase (34 h a
 - [ ] Validation des maquettes par Noam
 
 ### Phase 3 — Site public
+- [x] **Schéma de la base de données — validé + écrit (14 déc.)** : fichier `supabase/migrations/0001_schema_initial.sql` (tables recipes, categories, recipe_categories, profiles, favorites, shopping_items, recipe_notes). Décisions validées par Noam : textes FR+HE en colonnes `_fr/_he`, ingrédients & étapes en **JSONB** (FR/HE alignés), **pas de casher**, nutrition réduite (calories+protéines), statuts publié/privé/brouillon/modération (D1), rôles membre/admin/super_admin, sécurité **RLS** complète, SEO (ancien id/URL). **Reste à Noam : lancer le SQL dans Supabase** (voir `supabase/README.md`).
 - [ ] Page d'accueil
 - [ ] Page recette (portions ajustables, cases à cocher, mode cuisine)
 - [ ] Pages catégories et filtres — **tous les boutons cliquables** (Entrées, Plats, Desserts, fêtes, « Recette au hasard »…) mènent à une page de recettes **déjà filtrée, sans filtre visible**, via une adresse par catégorie (ex. `/categorie/desserts`) → bon pour le SEO. **Décision Noam (14 déc.) : on garde ça pour la Phase 3**, pas de branchement factice dans les maquettes.
