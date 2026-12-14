@@ -120,7 +120,8 @@ Le pourcentage global est pondéré par le temps estimé de chaque phase (34 h a
 
 **G — Hébreu / RTL**
 - [x] G1 — **Bascule FR / עברית — faite (14 déc.)** : clic sur le drapeau d'Israël → tout le site passe en **hébreu, sens RTL** (en-tête, menus, titres, libellés, badges, métas avec unités, titres de recettes, pied de page, invites). Choix **mémorisé** (localStorage) et conservé en navigant. Moteur partagé `public/i18n.js` (dictionnaire FR→HE) branché sur les 11 pages.
-  - [ ] G1b — traduire les **longues proses éditoriales** restées en FR (bio de la page À propos, intros et étapes des recettes) — se fera avec la **vraie i18n en Phase 3** (contenu en base, pas en dur dans des maquettes jetables).
+  - [x] G1c — **finitions en-tête + flash — faites (14 déc.)** : en RTL, **titre « Hannoun's Kitchen » à droite** (ordre anglais conservé, ne s'inverse plus) et **contrôles à gauche** ; **menu déroulant de recherche ouvre vers la gauche** ; flèche de la pastille de saison retournée. **Plus de flash français** au changement de page : une amorce bloquante dans le `<head>` bascule en hébreu **avant le 1er rendu**. **Observateur de mutations** : le contenu créé par JS (résultats de recherche) est aussi traduit.
+  - [ ] G1b — traduire les **longues proses éditoriales** restées en FR (bio de la page À propos, intros et étapes des recettes) — se fera avec la **vraie i18n en Phase 3** (contenu en base, pas en dur dans des maquettes jetables). *(Reste aussi mineur : l'état « Aucun résultat » tapé en recherche, texte dynamique avec la requête incrustée.)*
 
 **C — Interactions maquettables maintenant, vrai moteur en Phase 3+**
 - [x] C1 — **Export liste de courses** — maquetté : sur une recette, « Ajouter aux courses » passe au vert (✓) et révèle **3 apps** (Google Keep, Notes Apple, Todoist) ; sur la page liste de courses, bouton **« Exporter »** → menu déroulant avec les mêmes 3 apps *(intégration réelle des apps = Phase 3/6)*
