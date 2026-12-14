@@ -22,7 +22,7 @@
   .bar{max-width:1120px;margin:0 auto;padding:14px 24px;display:flex;align-items:center;gap:20px}
   .logo{display:inline-flex;align-items:center;gap:11px;font-family:"Fraunces",serif;font-weight:600;font-size:25px;letter-spacing:-.01em}
   .logomark{height:40px;width:auto;display:block}
-  .fab{position:fixed;right:max(28px,calc((100vw - 1120px)/2 + 20px));bottom:28px;width:62px;height:62px;border-radius:50%;background:linear-gradient(145deg,#e8803a,#c2561a);color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 10px 28px rgba(180,83,26,.45),0 2px 6px rgba(0,0,0,.12);cursor:pointer;z-index:60;transition:transform .22s cubic-bezier(.34,1.56,.64,1),box-shadow .22s}
+  .fab{position:fixed;right:max(22px,calc((100vw - 1120px)/2 - 62px));bottom:28px;width:62px;height:62px;border-radius:50%;background:linear-gradient(145deg,#e8803a,#c2561a);color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 10px 28px rgba(180,83,26,.45),0 2px 6px rgba(0,0,0,.12);cursor:pointer;z-index:60;transition:transform .22s cubic-bezier(.34,1.56,.64,1),box-shadow .22s}
   .fab::after{content:"";position:absolute;inset:4px;border-radius:50%;border:1.5px solid rgba(255,255,255,.35);pointer-events:none}
   .fab svg{width:26px;height:26px;transition:transform .25s}
   .fab:hover{transform:translateY(-3px) scale(1.04);box-shadow:0 16px 38px rgba(180,83,26,.55)}
@@ -56,7 +56,7 @@
   .drawer a:hover{background:var(--accent-soft);color:var(--accent-deep)}
   .drawer a svg{width:20px;height:20px;color:var(--accent-deep);flex:none}
   .drawer .sep{height:1px;background:var(--line);margin:10px 4px}
-  .drawer .dnav{display:none}
+  .drawer .dnav{display:block}
   .drawer .acct{margin-top:auto;display:flex;align-items:center;gap:12px;padding:13px;border:1px solid var(--line);border-radius:14px;background:var(--panel);cursor:pointer}
   .drawer .acct .av{width:40px;height:40px;border-radius:50%;background:var(--accent-soft);color:var(--accent-deep);display:flex;align-items:center;justify-content:center;flex:none}
   .drawer .acct .av svg{width:22px;height:22px}
@@ -102,6 +102,7 @@
   .drawer .acct.member-only{display:none}
   body.logged-in .drawer .acct.member-only{display:flex}
   body.logged-in .drawer .acct.guest-only{display:none}
+  body.logged-in .connect-pitch{display:none}
 
   /* bouton aperçu (maquette uniquement) */
   .preview-toggle{margin-top:12px;display:flex;align-items:center;justify-content:center;gap:9px;width:100%;padding:11px;border:1px dashed var(--line);border-radius:12px;background:transparent;color:var(--muted);font:inherit;font-size:12.5px;cursor:pointer;transition:border-color .15s,color .15s}
@@ -302,7 +303,7 @@
       <p>Des plats français, séfarades, ashkénazes et du Moyen-Orient, à cuisiner, transmettre et partager.</p>
     </div>
     <div class="welcome-actions">
-      <a class="wbtn primary">Parcourir les recettes<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      <a class="wbtn primary" href="/apercu-categories.html">Parcourir les recettes<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
       <a class="wbtn ghost">Une recette au hasard<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5"/><path d="M4 20 21 3"/><path d="M21 16v5h-5"/><path d="M15 15l6 6"/><path d="M4 4l5 5"/></svg></a>
     </div>
   </div>
@@ -483,7 +484,7 @@ document.querySelectorAll('.card .ph').forEach(function(ph){
   var isMobile=window.matchMedia('(max-width:760px)').matches;
   rails.forEach(function(rail,idx){
     var autoplay=(idx===rails.length-1); // le dernier = « Les plus appréciées »
-    var drift=isMobile && idx===0; // « À la une » : défilement doux continu sur mobile
+    var drift=(idx===0); // « À la une » : défilement doux continu sur mobile
     var down=false,sx=0,sl=0,moved=0,edgeV=0,hover=false,touchPaused=false,resumeT;
     // glisser à la souris (le tactile garde le défilement natif)
     rail.addEventListener('mousedown',function(e){
@@ -515,7 +516,7 @@ document.querySelectorAll('.card .ph').forEach(function(ph){
     function loop(){
       if(!down){
         if(edgeV){rail.style.scrollSnapType='none';rail.scrollLeft+=edgeV;pos=rail.scrollLeft;}
-        else if(drift && !touchPaused){
+        else if(drift && !touchPaused && !hover){
           rail.style.scrollSnapType='none';
           var max=rail.scrollWidth-rail.clientWidth;
           pos+=0.45;if(pos>=max-1)pos=0;

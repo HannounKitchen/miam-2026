@@ -8,7 +8,7 @@
 > Site en ligne : https://miam-2026.vercel.app (page provisoire)
 > Identité validée : crème #FCF9F4, encre #241C17, accent terre cuite #DD6B1F, sauge #6F7D57, taupe #7A6E63 ; titres Fraunces + texte Geist
 > Maquettes accueil + recette itérées — accueil : bouton recherche (loupe), bascule langue par drapeaux 🇫🇷/🇮🇱 (visible mobile inclus), intro soignée en serif italic (sans nombre de recettes), logo agrandi, slider « À la une » (8+ recettes), ordre dernières recettes → catégories, bande « À propos / Une cuisine de famille », logo emblème (logo.png) en grand et centré dans le pied de page (retiré de l'en-tête, qui garde le nom), pied de page entièrement centré, phrase d'intro affinée sur ordinateur (serif droit, taille maîtrisée), bouton « + » flottant redessiné (rond dégradé + étiquette), pied de page pro signé Noam Hannoun — en attente de validation
-> Prochaine action : faire la variante hébreu (RTL) pour clore la Phase 2, puis coder le vrai site (Phase 3)
+> Prochaine action : traiter le **lot de demandes du 14 déc.** (voir section dédiée) — commencer par les **corrections rapides (lot A)**, puis nouvelles pages (lot B) ; trancher les décisions (lot D) au fur et à mesure ; finir par la variante hébreu RTL
 
 ---
 
@@ -93,6 +93,38 @@ Le pourcentage global est pondéré par le temps estimé de chaque phase (34 h a
 - [ ] Redirections des anciennes adresses
 - [ ] Tests de vitesse et d'accessibilité
 - [ ] Bascule du domaine miam.hannoun.net (DNS OVH, sans toucher aux e-mails)
+
+---
+
+## Lot de demandes du 14 déc. 2026 (Noam) — classé
+
+> Reçu en bloc, non ordonné. Classé ici par nature pour garder le cap. **A/B/C = maquette (Phase 2 en cours), D = décisions à prendre avant de coder.** Le « vrai moteur » de C se fait en Phase 3+.
+
+**A — Corrections rapides sur maquettes existantes (ordinateur surtout)**
+- [ ] A1 — Menu déroulant **vide en mode visiteur sur ordinateur** : afficher les entrées comme sur mobile
+- [ ] A2 — Mettre **« À propos »** dans le menu déroulant sur ordinateur
+- [ ] A3 — Relier **« Parcourir les recettes »** (accueil ordi) → page **Catégories**
+- [ ] A4 — Bouton **« + »** (ajouter recette) trop à gauche sur ordi : il cache le texte
+- [ ] A5 — Masquer l'encart **« Connectez-vous »** quand on est **déjà connecté**
+- [ ] A6 — **Disposition de la page À propos sur ordinateur** à revoir (texte et polices OK)
+- [ ] A7 — **Slider « À la une » sur ordinateur** : défilement **automatique** (comme mobile) + garder clic + glisser à la souris
+- [ ] A8 — Vérifier que **Mes recettes / Mes favoris / Liste de courses** sont bien reliés aux bonnes pages (fait en grande partie)
+
+**B — Nouvelles pages à maquetter (Phase 2 design)**
+- [ ] B1 — Page **Gestion du compte** (options classiques : profil, email/mot de passe, langue, notifications, suppression de compte…)
+- [ ] B2 — Écran de **connexion** : Apple, Google, et **« Créer un compte »** (email + mot de passe, ou numéro de téléphone) → dépend de **D3**
+- [ ] B3 — Page **« Ajouter une recette »** → dépend de **D1** (logique admin vs visiteur)
+
+**C — Interactions maquettables maintenant, vrai moteur en Phase 3+**
+- [ ] C1 — Bouton **liste de courses** dans une recette : petite animation révélant **3 boutons** (Google Keep, Notes Apple, Todoist) au choix ; même chose sur la page liste de courses pour **tout exporter d'un coup** *(intégration réelle des apps = Phase 3/6)*
+- [ ] C2 — Sur la page **liste de courses** : sélectionner une recette et **ajouter tous ses ingrédients** sans ouvrir la recette, en demandant les **quantités** *(suppose des quantités de base dans les recettes → voir D4)*
+- [ ] C3 — Bouton **« Ajouter à l'écran d'accueil »** (type application / PWA) sur l'accueil, **proposé automatiquement** et le plus simple possible *(installation réelle = Phase 3 technique : manifeste + invite d'installation)*
+
+**D — Décisions de logique du site (à trancher ensemble avant de coder)**
+- [ ] D1 — **Ajout de recette** : même page pour toi et les visiteurs ? Proposition de Noam : tes recettes publiées automatiquement ; celles des visiteurs visibles **par eux seuls**, avec un bouton **« Publier »** → modération par toi avant mise en ligne. → à valider (impacte B3, Phase 3 et 5)
+- [ ] D2 — **Espace admin complet** (toi + personnes choisies) : gestion des comptes, **tableau de bord de statistiques** clair et automatique, gestion de toutes les recettes, etc. → gros morceau **Phase 5** (maquette possible en Phase 2 une fois D1 tranché)
+- [ ] D3 — **Fournisseurs de connexion** : Apple (compte développeur payant ~99 $/an), Google (gratuit), email+mot de passe, téléphone (SMS souvent payant) → choisir lesquels pour la V1
+- [ ] D4 — **Quantités de base** dans le modèle de données des recettes (indispensable pour C2 et des courses cohérentes) → à intégrer au schéma Supabase
 
 ---
 
