@@ -1,14 +1,14 @@
 # Hannoun's Kitchen 2026 — Progression du projet
 
-**Avancement global : 36 %**
-`█████████░░░░░░░░░░░░░░░░` 36 %
+**Avancement global : 40 %**
+`██████████░░░░░░░░░░░░░░░░` 40 %
 
 > Dernière mise à jour : 14 décembre 2026 (**lot B terminé + décisions D1/D3**, en ligne) : 3 nouvelles pages maquettées — **Gestion du compte**, **Connexion** (Google + e-mail/mot de passe, pas d'Apple), **Ajouter une recette** (recette privée + modération discrète, aperçu rôle membre/admin). Boutons reliés partout (loupe/tiroir → Connexion, « + » → Ajouter une recette). Rappel antérieur : bandeau de nav vidé sur ordinateur à repenser (A11) ; page À propos en paysage.
 > Étape en cours : **Phase 3 — Site public** débutée par le **schéma de la base de données** (validé + écrit, à lancer dans Supabase). Phase 2 (Design) terminée et validée : 11 pages maquettées + bascule hébreu RTL native.
 > Site en ligne : https://miam-2026.vercel.app (page provisoire)
 > Identité validée : crème #FCF9F4, encre #241C17, accent terre cuite #DD6B1F, sauge #6F7D57, taupe #7A6E63 ; titres Fraunces + texte Geist
 > Maquettes accueil + recette itérées — accueil : bouton recherche (loupe), bascule langue par drapeaux 🇫🇷/🇮🇱 (visible mobile inclus), intro soignée en serif italic (sans nombre de recettes), logo agrandi, slider « À la une » (8+ recettes), ordre dernières recettes → catégories, bande « À propos / Une cuisine de famille », logo emblème (logo.png) en grand et centré dans le pied de page (retiré de l'en-tête, qui garde le nom), pied de page entièrement centré, phrase d'intro affinée sur ordinateur (serif droit, taille maîtrisée), bouton « + » flottant redessiné (rond dégradé + étiquette), pied de page pro signé Noam Hannoun — en attente de validation
-> Prochaine action : **Noam lance le schéma dans Supabase** (`supabase/README.md`), puis on **migre les 127 recettes** (Phase 4) pour avoir de vraies données, puis on construit les vraies pages Next.js. Détails Phase 2 reportés « quand il y aura les recettes » : proses longues en hébreu (G1b), retours **E/F** (Ajouter une recette), **C3b** (invite écran d'accueil). Plus tard : **C2** (liste de courses depuis recettes), **D2** (espace admin, Phase 5).
+> Prochaine action : **Noam lance `0001` puis `0002` dans Supabase** (`supabase/README.md`) → le schéma et les 127 recettes sont en base. Ensuite on construit les **vraies pages Next.js** (accueil, recette, catégories, recherche) branchées sur Supabase. En parallèle : ré-héberger les photos dans Supabase Storage. Reportés : hébreu par IA (Phase 6), retours E/F + C3b, admin (Phase 5).
 
 ---
 
@@ -20,7 +20,7 @@
 | 1 | Fondations (comptes, projet, base de données) | 3 h | `██████████` 100 % |
 | 2 | Design (maquettes mobile + ordinateur) | 5 h | `█████████░` 97 % |
 | 3 | Site public (accueil, recette, catégories, recherche) | 6 h | `█░░░░░░░░░` 12 % |
-| 4 | Migration des 127 recettes et des photos | 4 h | `░░░░░░░░░░` 0 % |
+| 4 | Migration des 127 recettes et des photos | 4 h | `████░░░░░░` 40 % |
 | 5 | Espace admin (éditeur de recettes mobile) | 6 h | `░░░░░░░░░░` 0 % |
 | 6 | Hébreu, IA et fonctionnalités avancées | 5 h | `░░░░░░░░░░` 0 % |
 | 7 | Mise en ligne (SEO approfondi, redirections, domaine OVH) | 3 h | `░░░░░░░░░░` 0 % |
@@ -72,9 +72,9 @@ Le pourcentage global est pondéré par le temps estimé de chaque phase (34 h a
 - [ ] Liste de courses (+ export Todoist)
 
 ### Phase 4 — Migration
-- [ ] Script d'import des 127 recettes
-- [ ] Import et compression des photos
-- [ ] Vérification recette par recette
+- [x] **Script d'import des 127 recettes — écrit + validé (14 déc.)** : `supabase/migrations/0002_import_recipes.sql`, généré depuis l'export WordPress (désérialisation des métadonnées Delicious Recipes). 127 recettes (ingrédients qté/unité/nom par sections, étapes titre+texte+photo), 12 catégories FR+HE, 15 mises en avant (« Coup de cœur »), 315 liaisons. Temps → minutes, difficultés mappées, unités traduites, JSON tous validés. **Reste à Noam : lancer ce SQL dans Supabase** (après 0001).
+- [ ] Import et compression des photos — ré-héberger dans Supabase Storage (dossier photos de Noam + ancien site), puis bascule de la base d'URL. 24 recettes ont encore une image « à venir ».
+- [ ] Vérification recette par recette (titres bruts à corriger en admin, ex. « Saumon,soja,sylan »)
 
 ### Phase 5 — Espace admin
 - [ ] Connexion admin
