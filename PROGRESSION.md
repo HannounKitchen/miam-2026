@@ -3,7 +3,7 @@
 **Avancement global : 25 %**
 `██████░░░░░░░░░░░░░░░░░░` 25 %
 
-> Dernière mise à jour : 14 décembre 2026 (itération maquettes : menu latéral, avatar, thème À la une, puces interactives, étoiles favoris, badges multiples, stats compactes, section fêtes)
+> Dernière mise à jour : 14 décembre 2026 (itération maquettes : menu latéral, avatar, thème À la une non-cliquable, puces interactives, étoiles/bouton favoris, badges multiples, bandeau stats une ligne à icônes, emojis fêtes, boutons d'action d'accueil, photo d'étape)
 > Étape en cours : **Phase 2 — Design**
 > Site en ligne : https://miam-2026.vercel.app (page provisoire)
 > Identité validée : crème #FCF9F4, encre #241C17, accent terre cuite #DD6B1F, sauge #6F7D57, taupe #7A6E63 ; titres Fraunces + texte Geist
