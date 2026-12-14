@@ -221,3 +221,71 @@ nav.links .season-link:hover .season-arr{transform:translateX(3px)}
 @media(max-width:760px){
   [dir="rtl"] .fab{right:auto;left:18px}
 }
+
+/* ====================== Page recette (/recettes/[slug]) ====================== */
+.recipe{padding-bottom:8px}
+.recipe .crumbs{color:var(--muted);font-size:14px;margin-top:22px}
+.recipe .crumbs a:hover{color:var(--accent-deep)}
+.recipe .crumbs b{color:var(--ink)}
+.recipe .badges{display:flex;gap:8px;margin-top:22px;flex-wrap:wrap}
+.recipe .pill{font-size:12px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;padding:5px 12px;border-radius:999px;background:var(--accent-soft);color:var(--accent-deep)}
+.recipe .pill.sage{background:var(--sage-soft);color:#4d5938}
+.recipe .titlerow{display:flex;align-items:center;justify-content:space-between;gap:22px}
+.recipe .tactions{display:flex;align-items:center;gap:10px;flex:none}
+.recipe .sharebtn{flex:none;display:inline-flex;align-items:center;gap:9px;border:1px solid #25d36640;background:#25d3661a;color:#0f8a3c;border-radius:999px;padding:11px 18px;font-weight:600;font-size:14px;cursor:pointer;white-space:nowrap;transition:transform .15s,background .15s}
+.recipe .sharebtn:hover{background:#25d36630;transform:translateY(-1px)}
+.recipe .sharebtn svg{width:19px;height:19px;flex:none}
+.recipe h1.title{font-family:"Fraunces",Georgia,serif;font-weight:600;font-size:clamp(34px,5vw,56px);line-height:1.03;letter-spacing:-.02em;margin:14px 0 12px}
+.recipe .intro{color:var(--muted);font-size:18px;max-width:60ch}
+.recipe .hero{display:grid;grid-template-columns:1.5fr 1fr;gap:24px;align-items:stretch;margin:24px 0 12px}
+.recipe .photo{position:relative;width:100%;aspect-ratio:4/3;border-radius:22px;overflow:hidden;background:linear-gradient(135deg,#e7b58a,#b9671f);margin:0}
+.recipe .photo>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center}
+.recipe .hero-info{display:flex;flex-direction:column}
+.recipe .stats{display:grid;grid-template-columns:1fr;gap:10px;flex:1;align-content:stretch}
+.recipe .stats>div{display:flex;align-items:center;gap:12px;padding:12px 15px;background:var(--panel);border:1px solid var(--line);border-radius:12px;min-width:0}
+.recipe .stats .ic{flex:none;width:34px;height:34px;border-radius:9px;background:var(--accent-soft);color:var(--accent-deep);display:flex;align-items:center;justify-content:center}
+.recipe .stats .ic svg{width:18px;height:18px}
+.recipe .stats .tx{display:flex;flex-direction:column;min-width:0}
+.recipe .stats .k{font-size:10.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+.recipe .stats .v{font-family:"Fraunces",serif;font-size:16px;font-weight:600;line-height:1.2;white-space:nowrap}
+.recipe .nutri-note{font-size:12px;color:var(--muted);margin-top:11px;display:flex;align-items:center;gap:6px}
+.recipe .nutri-note svg{width:13px;height:13px;flex:none;opacity:.7}
+.recipe .layout{display:grid;grid-template-columns:340px 1fr;gap:40px;margin-top:40px;align-items:start}
+.recipe .side{display:flex;flex-direction:column;gap:18px}
+.recipe .panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px}
+.recipe .ingr h2,.recipe .steps h2{font-family:"Fraunces",serif;font-weight:600;font-size:24px;margin-bottom:4px}
+.recipe .portions{display:flex;align-items:center;gap:10px;margin:14px 0 6px;color:var(--muted);font-size:14px}
+.recipe .portions b{color:var(--ink);font-weight:600}
+.recipe .subh{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);font-weight:600;margin:18px 0 10px}
+.recipe .ingr ul{list-style:none}
+.recipe .ingr li{display:flex;gap:11px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--line);font-size:15px}
+.recipe .ingr li:last-child{border-bottom:none}
+.recipe .box{width:19px;height:19px;border:1.5px solid var(--line);border-radius:6px;flex:none;margin-top:2px}
+.recipe .qty{font-weight:600}
+.recipe .ingr .note-inline{color:var(--muted);font-size:13px}
+.recipe .steps .subh:first-of-type{margin-top:12px}
+.recipe .steps ol{list-style:none;counter-reset:s}
+.recipe .steps li{counter-increment:s;display:flex;gap:18px;padding:18px 0;border-bottom:1px solid var(--line)}
+.recipe .steps li:last-child{border-bottom:none}
+.recipe .steps li::before{content:counter(s);flex:none;width:36px;height:36px;border-radius:50%;background:var(--accent-soft);color:var(--accent-deep);font-family:"Fraunces",serif;font-weight:600;display:flex;align-items:center;justify-content:center;font-size:17px}
+.recipe .steps .sc{flex:1;display:flex;flex-direction:column;gap:13px;min-width:0}
+.recipe .steps .st{font-family:"Fraunces",serif;font-weight:600;font-size:17px}
+.recipe .steps p{font-size:16px}
+.recipe .step-photo{position:relative;width:100%;max-width:300px;aspect-ratio:3/4;border-radius:14px;overflow:hidden;background:linear-gradient(150deg,#e9cda6,#c6873f);border:1px solid var(--line);margin:4px 0 0}
+.recipe .step-photo>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.recipe .reco{margin-top:12px}
+@media(max-width:820px){
+  .recipe .hero{grid-template-columns:1fr;gap:16px;margin:18px 0 8px}
+  .recipe .photo{aspect-ratio:1/1;max-width:300px;margin:0 auto}
+  .recipe .stats{grid-template-columns:repeat(3,1fr);gap:8px}
+  .recipe .stats>div{flex-direction:column;align-items:center;text-align:center;gap:6px;padding:11px 4px}
+  .recipe .stats .k{font-size:9px;letter-spacing:.01em}
+  .recipe .stats .v{font-size:12.5px}
+  .recipe .nutri-note{justify-content:center;text-align:center}
+  .recipe .layout{grid-template-columns:1fr;gap:26px}
+  .recipe h1.title{font-size:clamp(34px,9.5vw,46px)}
+  .recipe .sharebtn{padding:0;width:46px;height:46px;justify-content:center;border-radius:50%}
+  .recipe .sharebtn span{display:none}
+}
+[dir="rtl"] .recipe .steps li::before{margin-left:0}
+[dir="rtl"] .recipe .step-photo{margin-left:auto}
