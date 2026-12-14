@@ -1,10 +1,10 @@
 # Hannoun's Kitchen 2026 — Progression du projet
 
-**Avancement global : 32 %**
-`████████░░░░░░░░░░░░░░░░` 32 %
+**Avancement global : 34 %**
+`████████░░░░░░░░░░░░░░░░` 34 %
 
-> Dernière mise à jour : 14 décembre 2026 (**recherche rapide + menu connecté + page À propos**) : la loupe de l'en-tête (ordi) ouvre un **panneau de recherche rapide** avec suggestions live (au lieu d'ouvrir la page recherche) ; dans le tiroir, « Recettes » devient **« Recherche avancée »** (→ page recherche) ; **aperçu du tiroir en mode connecté** (Mes recettes, Mes favoris, Liste de courses, Gestion du compte + se déconnecter), bascule visiteur/connecté intégrée à la maquette ; nouvelle **page À propos** (texte retravaillé, bloc contact) — **5 pages maquettées**, reste la variante hébreu RTL
-> Étape en cours : **Phase 2 — Design** (5 pages maquettées : accueil, recette, catégories, recherche, à propos ; reste variante hébreu RTL)
+> Dernière mise à jour : 14 décembre 2026 (**recherche rapide en 1 clic + pages perso**) : la loupe ouvre le **panneau de recherche** avec le curseur déjà dans le champ **partout, mobile inclus** (panneau plein largeur, plus de redirection) ; encart **« Connectez-vous »** dans le tiroir ; **3 nouvelles pages connectées** — **Mes recettes** (statut publié/brouillon + filtre), **Mes favoris** (étoiles pleines + filtre), **Ma liste de courses** (cocher / ajouter / retirer, export Todoist) reliées au menu ; **À propos** peaufinée (texte retravaillé, lien retiré, titre corrigé, légende « La famille Hannoun aux fourneaux ») — **8 pages maquettées**, reste la variante hébreu RTL
+> Étape en cours : **Phase 2 — Design** (8 pages maquettées : accueil, recette, catégories, recherche, à propos, mes recettes, mes favoris, liste de courses ; reste variante hébreu RTL)
 > Site en ligne : https://miam-2026.vercel.app (page provisoire)
 > Identité validée : crème #FCF9F4, encre #241C17, accent terre cuite #DD6B1F, sauge #6F7D57, taupe #7A6E63 ; titres Fraunces + texte Geist
 > Maquettes accueil + recette itérées — accueil : bouton recherche (loupe), bascule langue par drapeaux 🇫🇷/🇮🇱 (visible mobile inclus), intro soignée en serif italic (sans nombre de recettes), logo agrandi, slider « À la une » (8+ recettes), ordre dernières recettes → catégories, bande « À propos / Une cuisine de famille », logo emblème (logo.png) en grand et centré dans le pied de page (retiré de l'en-tête, qui garde le nom), pied de page entièrement centré, phrase d'intro affinée sur ordinateur (serif droit, taille maîtrisée), bouton « + » flottant redessiné (rond dégradé + étiquette), pied de page pro signé Noam Hannoun — en attente de validation
@@ -57,7 +57,9 @@ Le pourcentage global est pondéré par le temps estimé de chaque phase (34 h a
 - [x] Maquette page recette (mobile + ordinateur) — infos, ingrédients par sections + cases + portions ajustables, étapes, astuce
 - [x] Maquette page catégories (par type / origine / fête) et page recherche (autocomplétion + filtrage live)
 - [x] Maquette page À propos (texte retravaillé + bloc contact)
-- [x] Recherche rapide dans l'en-tête (ordi) + tiroir « Recherche avancée » + aperçu menu connecté
+- [x] Recherche rapide dans l'en-tête + tiroir « Recherche avancée » + aperçu menu connecté
+- [x] Recherche rapide en 1 clic (curseur direct dans le champ, mobile inclus) + encart « Connectez-vous »
+- [x] Maquettes pages connectées : Mes recettes, Mes favoris, Ma liste de courses (export Todoist)
 - [ ] Maquette hébreu (droite à gauche) pour clore la phase
 - [ ] Validation des maquettes par Noam
 
