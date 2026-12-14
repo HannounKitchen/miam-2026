@@ -245,34 +245,33 @@
     .foot-brand{padding-bottom:24px}
   }
   /* page À propos */
-  .ap-main{display:grid;grid-template-columns:1fr 380px;gap:54px;align-items:start;padding:52px 0 8px}
-  .ap-col h1{font-family:"Fraunces",serif;font-weight:600;font-size:clamp(34px,4vw,50px);line-height:1.05;letter-spacing:-.015em;margin:14px 0 16px}
-  .ap-col .lead{font-family:"Fraunces",serif;font-weight:500;font-size:clamp(18px,1.5vw,21px);line-height:1.5;color:var(--ink);max-width:46ch}
-  .ap-portrait{position:sticky;top:92px;aspect-ratio:4/5;border-radius:22px;background:linear-gradient(150deg,#e7b07a,#c2702f);border:1px solid var(--line);overflow:hidden;box-shadow:0 26px 54px -30px rgba(120,70,25,.6)}
-  .ap-portrait .ph-label{position:absolute;left:0;right:0;bottom:0;padding:18px 20px;color:#fff;font-size:13px;font-weight:500;background:linear-gradient(transparent,rgba(60,30,10,.55))}
-  .ap-prose{max-width:640px;margin:26px 0 0}
+  .ap-banner{height:clamp(240px,34vw,400px);margin-top:40px;border-radius:22px;background:linear-gradient(135deg,#e7b07a,#c2702f);border:1px solid var(--line);position:relative;overflow:hidden;box-shadow:0 26px 54px -30px rgba(120,70,25,.6)}
+  .ap-banner .ph-label{position:absolute;left:0;right:0;bottom:0;padding:20px 24px;color:#fff;font-size:14px;font-weight:500;background:linear-gradient(transparent,rgba(60,30,10,.6))}
+  .ap-body{max-width:760px;margin:38px auto 0}
+  .ap-body h1{font-family:"Fraunces",serif;font-weight:600;font-size:clamp(34px,4vw,50px);line-height:1.05;letter-spacing:-.015em;margin:14px 0 16px}
+  .ap-body .lead{font-family:"Fraunces",serif;font-weight:500;font-size:clamp(18px,1.5vw,21px);line-height:1.5;color:var(--ink);max-width:48ch}
+  .ap-prose{max-width:none;margin:26px 0 0}
   .ap-prose p{font-size:17px;line-height:1.95;color:#3a2f27;margin-bottom:20px}
   .ap-prose p b{font-weight:600;color:var(--ink)}
   .ap-prose a{color:var(--accent-deep);font-weight:600;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#e7c29a}
   .ap-prose a:hover{color:var(--accent)}
   .ap-sign{font-family:"Fraunces",serif;font-style:italic;font-size:20px;color:var(--ink);margin-top:2px}
-  .ap-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin:60px 0 8px}
+  .ap-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin:56px auto 8px;max-width:760px}
   .ap-c{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:24px 20px;text-align:center}
   .ap-c .ico{width:48px;height:48px;border-radius:13px;background:var(--accent-soft);color:var(--accent-deep);display:flex;align-items:center;justify-content:center;margin:0 auto 13px}
   .ap-c .ico svg{width:25px;height:25px}
   .ap-c b{font-family:"Fraunces",serif;font-weight:600;font-size:20px;display:block}
   .ap-c small{color:var(--muted);font-size:13px;display:block;margin-top:5px;line-height:1.5}
-  .ap-contact{margin:52px 0 0;background:linear-gradient(160deg,#fbeede,#f7e6d2);border:1px solid #f0d9bd;border-radius:24px;padding:40px 30px;text-align:center}
+  .ap-contact{margin:48px auto 0;max-width:760px;background:linear-gradient(160deg,#fbeede,#f7e6d2);border:1px solid #f0d9bd;border-radius:24px;padding:40px 30px;text-align:center}
   .ap-contact h2{font-family:"Fraunces",serif;font-weight:600;font-size:27px;margin-bottom:8px}
   .ap-contact p{color:var(--muted);font-size:15px;max-width:48ch;margin:0 auto 20px;line-height:1.7}
   .ap-contact .btn{display:inline-flex;align-items:center;gap:9px;background:var(--accent);color:#fff;border-radius:999px;padding:13px 24px;font-weight:600;font-size:15px;border:1px solid var(--accent);box-shadow:0 10px 24px -12px var(--accent);transition:transform .15s,background .15s}
   .ap-contact .btn:hover{background:var(--accent-deep);border-color:var(--accent-deep);transform:translateY(-2px)}
   .ap-contact .btn svg{width:18px;height:18px}
   @media(max-width:760px){
-    .ap-main{grid-template-columns:1fr;gap:18px;padding:26px 0 2px}
-    .ap-portrait{position:relative;aspect-ratio:16/11}
-    .ap-aside{order:-1}
-    .ap-col h1 br{display:none}
+    .ap-banner{height:clamp(190px,52vw,300px);margin-top:22px;border-radius:16px}
+    .ap-body{margin-top:24px}
+    .ap-body h1 br{display:none}
     .ap-prose{max-width:none;margin-top:4px}
     .ap-prose p{font-size:15.5px;line-height:1.85}
     .ap-cards{grid-template-columns:1fr;gap:12px;margin-top:34px}
@@ -286,7 +285,7 @@
 <header>
   <div class="bar">
     <a class="logo" href="/apercu-accueil.html" title="Retour à l'accueil">Hannoun's <b>Kitchen</b></a>
-    <nav class="links"><a>Recettes</a><a href="/apercu-categories.html">Catégories</a><a href="/apercu-apropos.html" class="active">À propos</a></nav>
+    <nav class="links"></nav>
     <div class="right">
       <div class="qsearch">
         <button class="searchbtn" id="qsBtn" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.5" y2="16.5"/></svg><span>Rechercher une recette, un ingrédient…</span></button>
@@ -333,8 +332,9 @@
 
 <div class="wrap">
 
-  <div class="ap-main">
-    <div class="ap-col">
+  <div class="ap-banner"><div class="ph-label">La famille Hannoun aux fourneaux</div></div>
+
+  <div class="ap-body">
       <span class="kicker">À propos</span>
       <h1>La cuisine <br>d'une famille</h1>
       <p class="lead">Trois héritages — ashkénaze, séfarade et la cuisine professionnelle française — réunis autour d'une même table.</p>
@@ -345,10 +345,6 @@
     <p>Bonne visite — et surtout, bon appétit.</p>
     <p class="ap-sign">— Noam Hannoun</p>
       </article>
-    </div>
-    <aside class="ap-aside">
-      <div class="ap-portrait"><div class="ph-label">La famille Hannoun aux fourneaux</div></div>
-    </aside>
   </div>
 
   <div class="ap-cards">

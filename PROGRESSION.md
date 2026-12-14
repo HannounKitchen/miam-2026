@@ -3,7 +3,7 @@
 **Avancement global : 34 %**
 `████████░░░░░░░░░░░░░░░░` 34 %
 
-> Dernière mise à jour : 14 décembre 2026 (**lot A — corrections rapides**, en ligne) : menu déroulant **visible sur ordinateur** (Recherche avancée / Catégories / À propos) ; **« Parcourir les recettes »** → page Catégories ; bouton **« + »** repositionné dans la marge sur ordinateur ; encart **« Connectez-vous »** masqué en mode connecté ; slider **« À la une »** en **défilement auto aussi sur ordinateur** (pause au survol, clic + glisser conservés) ; page **À propos** — disposition ordinateur revue (texte à gauche, portrait collant à droite, cartes/contact pleine largeur). 8/8 points du lot A faits.
+> Dernière mise à jour : 14 décembre 2026 (**lot A + ajustements bandeau / À propos**, en ligne) : menu déroulant visible sur ordinateur, « Parcourir les recettes » → Catégories, bouton « + » dégagé, encart « Connectez-vous » masqué si connecté, slider « À la une » en défilement auto sur ordinateur. **Bandeau de nav vidé sur ordinateur** (onglets retirés, nav gardée dans le menu déroulant) — à repenser (A11). Page **À propos** : photo passée en **paysage** (bannière en haut, texte centré dessous).
 > Étape en cours : **Phase 2 — Design** (8 pages maquettées : accueil, recette, catégories, recherche, à propos, mes recettes, mes favoris, liste de courses ; reste variante hébreu RTL)
 > Site en ligne : https://miam-2026.vercel.app (page provisoire)
 > Identité validée : crème #FCF9F4, encre #241C17, accent terre cuite #DD6B1F, sauge #6F7D57, taupe #7A6E63 ; titres Fraunces + texte Geist
@@ -109,6 +109,9 @@ Le pourcentage global est pondéré par le temps estimé de chaque phase (34 h a
 - [x] A6 — **Disposition de la page À propos sur ordinateur** à revoir (texte et polices OK)
 - [x] A7 — **Slider « À la une » sur ordinateur** : défilement **automatique** (comme mobile) + garder clic + glisser à la souris
 - [x] A8 — Vérifier que **Mes recettes / Mes favoris / Liste de courses** sont bien reliés aux bonnes pages (fait en grande partie)
+- [x] A9 — Bandeau de nav **vidé sur ordinateur** (onglets Recettes / Catégories / À propos retirés ; la nav reste dans le menu déroulant)
+- [x] A10 — Page À propos : photo passée en **paysage** (bannière pleine largeur en haut, texte centré dessous)
+- [ ] A11 — **Que mettre dans le bandeau principal (ordinateur) ?** — il est volontairement vide pour l'instant, à définir avec Noam (barre de recherche élargie ? sélections ? rien ?)
 
 **B — Nouvelles pages à maquetter (Phase 2 design)**
 - [ ] B1 — Page **Gestion du compte** (options classiques : profil, email/mot de passe, langue, notifications, suppression de compte…)
