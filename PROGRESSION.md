@@ -4,7 +4,7 @@
 `████████░░░░░░░░░░░░░░░░` 34 %
 
 > Dernière mise à jour : 14 décembre 2026 (**lot A + ajustements bandeau / À propos**, en ligne) : menu déroulant visible sur ordinateur, « Parcourir les recettes » → Catégories, bouton « + » dégagé, encart « Connectez-vous » masqué si connecté, slider « À la une » en défilement auto sur ordinateur. **Bandeau de nav vidé sur ordinateur** (onglets retirés, nav gardée dans le menu déroulant) — à repenser (A11). Page **À propos** : photo passée en **paysage** (bannière en haut, texte centré dessous).
-> Étape en cours : **Phase 2 — Design** (8 pages maquettées : accueil, recette, catégories, recherche, à propos, mes recettes, mes favoris, liste de courses ; reste variante hébreu RTL)
+> Étape en cours : **Phase 2 — Design** (9 pages maquettées : accueil, recette, catégories, recherche, à propos, mes recettes, mes favoris, liste de courses, gestion du compte ; reste Connexion, Ajouter une recette, et la variante hébreu RTL)
 > Site en ligne : https://miam-2026.vercel.app (page provisoire)
 > Identité validée : crème #FCF9F4, encre #241C17, accent terre cuite #DD6B1F, sauge #6F7D57, taupe #7A6E63 ; titres Fraunces + texte Geist
 > Maquettes accueil + recette itérées — accueil : bouton recherche (loupe), bascule langue par drapeaux 🇫🇷/🇮🇱 (visible mobile inclus), intro soignée en serif italic (sans nombre de recettes), logo agrandi, slider « À la une » (8+ recettes), ordre dernières recettes → catégories, bande « À propos / Une cuisine de famille », logo emblème (logo.png) en grand et centré dans le pied de page (retiré de l'en-tête, qui garde le nom), pied de page entièrement centré, phrase d'intro affinée sur ordinateur (serif droit, taille maîtrisée), bouton « + » flottant redessiné (rond dégradé + étiquette), pied de page pro signé Noam Hannoun — en attente de validation
@@ -114,7 +114,7 @@ Le pourcentage global est pondéré par le temps estimé de chaque phase (34 h a
 - [ ] A11 — **Que mettre dans le bandeau principal (ordinateur) ?** — il est volontairement vide pour l'instant, à définir avec Noam (barre de recherche élargie ? sélections ? rien ?)
 
 **B — Nouvelles pages à maquetter (Phase 2 design)**
-- [ ] B1 — Page **Gestion du compte** (options classiques : profil, email/mot de passe, langue, notifications, suppression de compte…)
+- [x] B1 — Page **Gestion du compte** — maquettée : nav latérale (Profil, Connexion & sécurité, Préférences, Mes données, Zone sensible), comptes liés Google/Apple, interrupteurs, langue FR/עברית, suppression de compte en zone sensible. Reliée au tiroir.
 - [ ] B2 — Écran de **connexion** : Apple, Google, et **« Créer un compte »** (email + mot de passe, ou numéro de téléphone) → dépend de **D3**
 - [ ] B3 — Page **« Ajouter une recette »** → dépend de **D1** (logique admin vs visiteur)
 
