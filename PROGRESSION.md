@@ -3,7 +3,7 @@
 **Avancement global : 25 %**
 `██████░░░░░░░░░░░░░░░░░░` 25 %
 
-> Dernière mise à jour : 14 décembre 2026 (itération maquettes : nutrition auto kcal+protéines, hero recette photo paysage + stats à droite, photo mobile carrée plus petite, « Mes notes » déplacé sur le côté en grand écran, slider bas recette en marquee fluide, bouton + recette repositionné, drapeau Israël plus bleu, sliders accueil : glisser-souris + défilement au bord + autoplay « Les plus appréciées »)
+> Dernière mise à jour : 14 décembre 2026 (itération maquettes : drapeau Israël remis à sa vraie couleur #0038b8, bouton WhatsApp → sélection de contact (deep-link mobile / wa.me ordi), slider « recettes à découvrir » rendu interactif (drift doux + stop au survol/toucher + clic + glisser), accueil : « À la une » défile doucement tout seul sur mobile avec pause au toucher)
 > Étape en cours : **Phase 2 — Design**
 > Site en ligne : https://miam-2026.vercel.app (page provisoire)
 > Identité validée : crème #FCF9F4, encre #241C17, accent terre cuite #DD6B1F, sauge #6F7D57, taupe #7A6E63 ; titres Fraunces + texte Geist
