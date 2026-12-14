@@ -18,6 +18,8 @@
     "Aperçu maquette :": "תצוגת אב-טיפוס:",
     "visiteur": "אורח",
     "connecté": "מחובר",
+    "Connecté": "מחובר",
+    "Visiteur": "אורח",
     "Mes recettes": "המתכונים שלי",
     "Mes favoris": "המועדפים שלי",
     "Liste de courses": "רשימת קניות",
@@ -329,7 +331,14 @@
     "Ex. Poulet au citron": "לדוגמה: עוף בלימון",
     "Une phrase qui donne envie…": "משפט שמגרה את התיאבון…",
     "Décrivez cette étape…": "תארו את השלב…",
-    "Un conseil, une variante, un accord…": "טיפ, וריאציה, שילוב…"
+    "Un conseil, une variante, un accord…": "טיפ, וריאציה, שילוב…",
+    "20 min": "20 דק׳",
+    "35 min": "35 דק׳",
+    "4 pers.": "4 סועדים",
+    "Nouvel ingrédient…": "מרכיב חדש…",
+    "Ex. 2 citrons": "לדוגמה: 2 לימונים",
+    "Ex. 4 cuisses de poulet": "לדוגמה: 4 כרעי עוף",
+    "Ex. 1 cuillère à soupe d'huile d'olive": "לדוגמה: כף שמן זית"
   };
 
   // Unités dans les métas courtes contenant un chiffre
@@ -387,6 +396,14 @@
   function injectRTL(on) {
     var id = "hk-rtl-style", ex = document.getElementById(id);
     if (!on) { if (ex) ex.remove(); return; }
+    // Polices hébraïques (titres : Frank Ruhl Libre ; texte : Heebo) — chargées une seule fois
+    if (!document.getElementById("hk-he-fonts")) {
+      var lk = document.createElement("link");
+      lk.id = "hk-he-fonts";
+      lk.rel = "stylesheet";
+      lk.href = "https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;600;700&family=Heebo:wght@400;500;600&display=swap";
+      document.head.appendChild(lk);
+    }
     if (ex) return;
     var st = document.createElement("style");
     st.id = id;
@@ -397,12 +414,19 @@
       'html[dir="rtl"] .kicker{direction:rtl}' +
       'html[dir="rtl"] body{text-align:right}' +
       'html[dir="rtl"] .foot-bottom,html[dir="rtl"] .foot-brand,html[dir="rtl"] .foot{text-align:center}' +
-      /* En-tête : titre (anglais) toujours lisible « Hannoun's Kitchen », à droite ; contrôles à gauche */
-      'html[dir="rtl"] .logo{direction:ltr}' +
+      /* Polices : texte hébreu en Heebo, titres en Frank Ruhl Libre (vraie police hébraïque) */
+      'html[dir="rtl"] body{font-family:"Heebo","Geist",system-ui,sans-serif}' +
+      'html[dir="rtl"] .serif,html[dir="rtl"] .ed-ttl,html[dir="rtl"] h1,html[dir="rtl"] h2,html[dir="rtl"] h3{font-family:"Frank Ruhl Libre",Georgia,serif}' +
+      /* En-tête : la marque « Hannoun\'s Kitchen » reste en latin (Fraunces, LTR), à droite */
+      'html[dir="rtl"] .bar>.logo{direction:ltr;font-family:"Fraunces",Georgia,serif}' +
+      'html[dir="rtl"] .drawer .logo{font-family:"Frank Ruhl Libre",Georgia,serif}' +
       'html[dir="rtl"] nav.links{margin-left:0;margin-right:14px}' +
       'html[dir="rtl"] .right{margin-left:0;margin-right:auto}' +
       'html[dir="rtl"] .season-arr{display:inline-block;transform:scaleX(-1)}' +
-      /* Menu déroulant de recherche (ordi) : ancré à droite, s'ouvre vers la gauche */
+      /* Menu (tiroir) : entre par la gauche en hébreu (le bouton ☰ est à gauche) */
+      'html[dir="rtl"] .drawer{right:auto;left:0;transform:translateX(-100%);box-shadow:10px 0 44px rgba(0,0,0,.16)}' +
+      'html[dir="rtl"] .drawer.open{transform:translateX(0)}' +
+      /* Menu déroulant de recherche (ordi) : ancré à droite, s\'ouvre vers la gauche */
       'html[dir="rtl"] .qsearch-panel{left:auto;right:0}';
     document.head.appendChild(st);
   }
