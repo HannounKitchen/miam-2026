@@ -1,14 +1,14 @@
 # Hannoun's Kitchen 2026 — Progression du projet
 
-**Avancement global : 45 %**
-`███████████░░░░░░░░░░░░░░` 45 %
+**Avancement global : 50 %**
+`████████████░░░░░░░░░░░░` 50 %
 
-> Dernière mise à jour : 15 décembre 2026 (**première vraie page en ligne**) : la **page d'accueil réelle** est construite en Next.js et **branchée sur Supabase** — vraies recettes, vraies photos, mises en avant « Coup de cœur », catégories. Rendu **côté serveur** en français ET en hébreu (RTL natif, zéro flash, bon pour le SEO). Couche d'accès aux données typée + correctif d'autorisations (GRANT). Vérifiée dans le navigateur (FR + HE), build de production OK.
-> Étape en cours : **Phase 3 — Site public** : accueil fait ✅. Prochaines pages : **recette** (cœur du site, SEO), **catégories**, **recherche**, **à propos**.
-> Site en ligne : https://miam-2026.vercel.app (⚠️ pour que la nouvelle version s'affiche, Noam doit ajouter 2 variables d'environnement publiques dans Vercel — voir prochaine action)
-> Identité validée : crème #FCF9F4, encre #241C17, accent terre cuite #DD6B1F, sauge #6F7D57, taupe #7A6E63 ; titres Fraunces + texte Geist
-> Maquettes accueil + recette itérées — accueil : bouton recherche (loupe), bascule langue par drapeaux 🇫🇷/🇮🇱 (visible mobile inclus), intro soignée en serif italic (sans nombre de recettes), logo agrandi, slider « À la une » (8+ recettes), ordre dernières recettes → catégories, bande « À propos / Une cuisine de famille », logo emblème (logo.png) en grand et centré dans le pied de page (retiré de l'en-tête, qui garde le nom), pied de page entièrement centré, phrase d'intro affinée sur ordinateur (serif droit, taille maîtrisée), bouton « + » flottant redessiné (rond dégradé + étiquette), pied de page pro signé Noam Hannoun — en attente de validation
-> Prochaine action : **Noam ajoute 2 variables d'env. publiques dans Vercel** (Project Settings → Environment Variables) : `NEXT_PUBLIC_SUPABASE_URL` et `NEXT_PUBLIC_SUPABASE_ANON_KEY` (clé publishable) → la vraie page d'accueil passe en ligne. Ensuite on construit la **page recette** (SEO : données structurées Recipe), puis catégories/recherche/à propos. En parallèle : ré-héberger les photos dans Supabase Storage. Reportés : hébreu par IA (Phase 6), retours E/F + C3b, admin (Phase 5).
+> Dernière mise à jour : 15 décembre 2026 (**tout le site public est en ligne**) : **toutes les pages publiques** sont construites et branchées sur Supabase — accueil, **page recette** (cœur du site), **catégories** (index + détail), **recherche**, **à propos**, + pages « bientôt disponible » connexion/ajouter. Rendu **côté serveur**, FR ET hébreu (RTL natif), SEO soigné (données structurées **Recipe** JSON-LD, titres/descriptions par page, canonical, OpenGraph).
+> **Photos corrigées** : le problème n'était pas une inversion de données (vérifié : le lien photo↔recette est correct) mais le **cadrage** — les photos sont en portrait 3:4 et étaient écrasées en bande illisible. Désormais images optimisées (Next Image : resize + webp + lazy), ratio 4:3, texte alt (SEO). Les plats sont nets et reconnaissables.
+> Étape en cours : **fin de Phase 3** (site public). Il reste surtout : liste de courses + recherche instantanée (autocomplétion) = phases ultérieures.
+> Site en ligne : https://miam-2026.vercel.app (variables d'env. Vercel ajoutées par Noam ✅ — la vraie version s'affiche).
+> Identité validée : crème #FCF9F4, encre #241C17, accent terre cuite #DD6B1F, sauge #6F7D57, taupe #7A6E63 ; titres Fraunces + texte Geist.
+> Prochaine action : **au choix de Noam** — (a) ré-héberger les photos dans Supabase Storage (dossier photos de Noam + 24 recettes sans image) ; (b) attaquer l'**espace admin** (Phase 5) pour ajouter/éditer les recettes ; (c) la **traduction hébreu par IA** du contenu (Phase 6). Petit point de données repéré : 1 recette « corbeille » (slug `__trashed-3`, « Sauce barbecue ») importée par erreur → à masquer/supprimer.
 
 ---
 
@@ -19,8 +19,8 @@
 | 0 | Cadrage | 2 h | `██████████` 100 % |
 | 1 | Fondations (comptes, projet, base de données) | 3 h | `██████████` 100 % |
 | 2 | Design (maquettes mobile + ordinateur) | 5 h | `█████████░` 97 % |
-| 3 | Site public (accueil, recette, catégories, recherche) | 6 h | `████░░░░░░` 40 % |
-| 4 | Migration des 127 recettes et des photos | 4 h | `████░░░░░░` 40 % |
+| 3 | Site public (accueil, recette, catégories, recherche) | 6 h | `█████████░` 90 % |
+| 4 | Migration des 127 recettes et des photos | 4 h | `█████░░░░░` 50 % |
 | 5 | Espace admin (éditeur de recettes mobile) | 6 h | `░░░░░░░░░░` 0 % |
 | 6 | Hébreu, IA et fonctionnalités avancées | 5 h | `░░░░░░░░░░` 0 % |
 | 7 | Mise en ligne (SEO approfondi, redirections, domaine OVH) | 3 h | `░░░░░░░░░░` 0 % |
@@ -66,15 +66,18 @@ Le pourcentage global est pondéré par le temps estimé de chaque phase (34 h a
 ### Phase 3 — Site public
 - [x] **Schéma de la base de données — validé + écrit (14 déc.)** : fichier `supabase/migrations/0001_schema_initial.sql` (tables recipes, categories, recipe_categories, profiles, favorites, shopping_items, recipe_notes). Décisions validées par Noam : textes FR+HE en colonnes `_fr/_he`, ingrédients & étapes en **JSONB** (FR/HE alignés), **pas de casher**, nutrition réduite (calories+protéines), statuts publié/privé/brouillon/modération (D1), rôles membre/admin/super_admin, sécurité **RLS** complète, SEO (ancien id/URL). **Reste à Noam : lancer le SQL dans Supabase** (voir `supabase/README.md`).
 - [x] **Page d'accueil — construite + branchée Supabase (15 déc.)** : chrome partagé (en-tête, menu latéral, pied, bouton flottant), i18n **côté serveur** par cookie `hk_lang` (FR + HE RTL natif, zéro flash), sections À la une (slider, mises en avant), dernières recettes, catégories (avec comptes), à propos. Cartes avec vraies photos + badges + temps/difficulté/portions. Styles portés depuis la maquette + RTL, page 404 bilingue. Couche d'accès typée (`src/lib/recipes.ts`). Vérifiée FR+HE, build OK. **Reste : variables d'env. Vercel (voir prochaine action).**
-- [ ] Page recette (portions ajustables, cases à cocher, mode cuisine)
-- [ ] Pages catégories et filtres — **tous les boutons cliquables** (Entrées, Plats, Desserts, fêtes, « Recette au hasard »…) mènent à une page de recettes **déjà filtrée, sans filtre visible**, via une adresse par catégorie (ex. `/categorie/desserts`) → bon pour le SEO. **Décision Noam (14 déc.) : on garde ça pour la Phase 3**, pas de branchement factice dans les maquettes.
-- [ ] Recherche instantanée
-- [ ] Liste de courses (+ export Todoist)
+- [x] **Page recette — construite (15 déc.)** : `/recettes/[slug]`, rendu serveur FR/HE. Héro photo (Next Image) + panneau stats (prépa/cuisson/repos/difficulté/calories/portions), ingrédients par sections avec quantités, étapes numérotées par sections (+ photos d'étape), bouton Partager WhatsApp, carrousel de recos. **SEO : données structurées Recipe (JSON-LD) + métadonnées par recette (title, description, canonical, OpenGraph).** *(Portions ajustables / cases à cocher actives / mode cuisine → avec la connexion, phase ultérieure.)*
+- [x] **Pages catégories — construites (15 déc.)** : `/categories` (index groupé par type de plat / origine / fêtes, avec comptes réels) + `/categories/[slug]` (grille filtrée **sans filtre visible**, adresse par catégorie → bon SEO), fil d'Ariane + métadonnées.
+- [x] **Recherche — construite (15 déc.)** : `/recherche` (formulaire serveur + résultats, SEO). *(Recherche instantanée / autocomplétion dans l'en-tête = amélioration ultérieure.)*
+- [x] **Page à propos — construite (15 déc.)** : `/a-propos` bilingue. + placeholders `/connexion` et `/ajouter` (« bientôt disponible », noindex) pour éviter les liens cassés.
+- [ ] Recherche instantanée (autocomplétion live dans la loupe de l'en-tête)
+- [ ] Liste de courses (+ export Todoist) — nécessite la connexion (Phase 5/6)
 
 ### Phase 4 — Migration
 - [x] **Script d'import des 127 recettes — écrit + validé (14 déc.)** : `supabase/migrations/0002_import_recipes.sql`, généré depuis l'export WordPress (désérialisation des métadonnées Delicious Recipes). 127 recettes (ingrédients qté/unité/nom par sections, étapes titre+texte+photo), 12 catégories FR+HE, 15 mises en avant (« Coup de cœur »), 315 liaisons. Temps → minutes, difficultés mappées, unités traduites, JSON tous validés. **Reste à Noam : lancer ce SQL dans Supabase** (après 0001).
-- [ ] Import et compression des photos — ré-héberger dans Supabase Storage (dossier photos de Noam + ancien site), puis bascule de la base d'URL. 24 recettes ont encore une image « à venir ».
-- [ ] Vérification recette par recette (titres bruts à corriger en admin, ex. « Saumon,soja,sylan »)
+- [x] **Affichage des photos corrigé (15 déc.)** : lien photo↔recette vérifié **correct** (pas d'inversion) ; le vrai souci était le **cadrage** des photos portrait → résolu (Next Image, ratio 4:3, optimisation + alt). Les plats sont nets sur les cartes et la page recette.
+- [ ] Ré-héberger les photos dans Supabase Storage (dossier photos de Noam + ancien site), puis bascule de la base d'URL. 24 recettes ont encore une image « à venir ».
+- [ ] Vérification recette par recette (titres bruts à corriger en admin, ex. « Saumon,soja,sylan » ; 1 recette corbeille `__trashed-3` à masquer)
 
 ### Phase 5 — Espace admin
 - [ ] Connexion admin
