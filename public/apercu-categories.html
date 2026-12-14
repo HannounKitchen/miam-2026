@@ -62,6 +62,49 @@
   .drawer .acct .av{width:40px;height:40px;border-radius:50%;background:var(--accent-soft);color:var(--accent-deep);display:flex;align-items:center;justify-content:center;flex:none}
   .drawer .acct .av svg{width:22px;height:22px}
   .drawer .acct small{display:block;color:var(--muted);font-size:13px;font-weight:400}
+  .drawer .acct .av{font-family:"Fraunces",serif;font-weight:600;font-size:18px}
+  .drawer .acct .logout{margin-left:auto;width:36px;height:36px;padding:0;border-radius:10px;background:transparent;display:flex;align-items:center;justify-content:center;color:var(--muted);flex:none}
+  .drawer .acct .logout:hover{background:var(--accent-soft);color:var(--accent-deep)}
+  .drawer .acct .logout svg{width:19px;height:19px;color:inherit}
+
+  /* recherche rapide (ordi) : panneau sous la loupe */
+  .qsearch{position:relative;display:inline-flex}
+  .qsearch-panel{position:absolute;top:calc(100% + 10px);right:0;width:430px;max-width:92vw;background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:0 26px 64px -22px rgba(70,45,20,.5);padding:10px;opacity:0;transform:translateY(-6px);pointer-events:none;transition:opacity .16s,transform .16s;z-index:90}
+  .qsearch-panel.open{opacity:1;transform:translateY(0);pointer-events:auto}
+  .qsearch-panel .qfield{display:flex;align-items:center;gap:10px;background:var(--cream);border:1px solid var(--line);border-radius:11px;padding:11px 13px}
+  .qsearch-panel .qfield svg{width:18px;height:18px;color:var(--muted);flex:none}
+  .qsearch-panel input{border:0;background:none;outline:none;font:inherit;font-size:15px;color:var(--ink);width:100%}
+  .qsearch-panel .qres{margin-top:6px;max-height:330px;overflow:auto}
+  .qsearch-panel .qgroup{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:600;padding:11px 10px 4px}
+  .qsearch-panel .qitem{display:flex;align-items:center;gap:11px;padding:9px 10px;border-radius:10px;cursor:pointer;font-size:14.5px}
+  .qsearch-panel .qitem:hover,.qsearch-panel .qitem.hl{background:var(--accent-soft);color:var(--accent-deep)}
+  .qsearch-panel .qitem .qic{width:30px;height:30px;border-radius:8px;background:var(--accent-soft);color:var(--accent-deep);display:flex;align-items:center;justify-content:center;flex:none}
+  .qsearch-panel .qitem .qic svg{width:16px;height:16px}
+  .qsearch-panel .qitem mark{background:transparent;color:var(--accent-deep);font-weight:700}
+  .qsearch-panel .qempty{padding:18px 10px;color:var(--muted);font-size:14px;text-align:center}
+  .qsearch-panel .qfoot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:4px;padding:11px 10px 6px;border-top:1px solid var(--line)}
+  .qsearch-panel .qfoot .adv{display:inline-flex;align-items:center;gap:8px;color:var(--accent-deep);font-weight:600;font-size:13.5px;cursor:pointer}
+  .qsearch-panel .qfoot .adv svg{width:15px;height:15px}
+  .qsearch-panel .qfoot kbd{font:inherit;font-size:11px;color:var(--muted);border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;padding:2px 7px;background:var(--cream)}
+
+  /* avatar en-tete : invite / connecte */
+  .avatar .av-ini{display:none;font-family:"Fraunces",serif;font-weight:600;font-size:16px}
+  body.logged-in .avatar{background:var(--accent);border-color:var(--accent);color:#fff}
+  body.logged-in .avatar .av-guest{display:none}
+  body.logged-in .avatar .av-ini{display:block}
+
+  /* etats invite / connecte dans le tiroir */
+  .drawer a.member-only{display:none}
+  body.logged-in .drawer a.member-only{display:flex}
+  .drawer .acct.member-only{display:none}
+  body.logged-in .drawer .acct.member-only{display:flex}
+  body.logged-in .drawer .acct.guest-only{display:none}
+
+  /* bouton apercu (maquette uniquement) */
+  .preview-toggle{margin-top:12px;display:flex;align-items:center;justify-content:center;gap:9px;width:100%;padding:11px;border:1px dashed var(--line);border-radius:12px;background:transparent;color:var(--muted);font:inherit;font-size:12.5px;cursor:pointer;transition:border-color .15s,color .15s}
+  .preview-toggle:hover{border-color:var(--accent);color:var(--accent-deep)}
+  .preview-toggle svg{width:15px;height:15px}
+  .preview-toggle b{color:var(--accent-deep);font-weight:600}
 
   .wrap{max-width:1120px;margin:0 auto;padding:0 24px}
 
@@ -146,14 +189,14 @@
 <header>
   <div class="bar">
     <a class="logo" href="/apercu-accueil.html" title="Retour à l'accueil">Hannoun's <b>Kitchen</b></a>
-    <nav class="links"><a href="/apercu-accueil.html">Recettes</a><a class="active">Catégories</a><a>À propos</a></nav>
+    <nav class="links"><a href="/apercu-accueil.html">Recettes</a><a class="active">Catégories</a><a href="/apercu-apropos.html">À propos</a></nav>
     <div class="right">
-      <button class="searchbtn" onclick="location.href='/apercu-recherche.html'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.5" y2="16.5"/></svg><span>Rechercher une recette, un ingrédient…</span></button>
+      <div class="qsearch"><button class="searchbtn" id="qsBtn" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.5" y2="16.5"/></svg><span>Rechercher une recette, un ingrédient…</span></button><div class="qsearch-panel" id="qsPanel"><div class="qfield"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.5" y2="16.5"/></svg><input id="qsInput" type="text" placeholder="Rechercher une recette, un ingrédient…" autocomplete="off"></div><div class="qres" id="qsRes"></div><div class="qfoot"><a class="adv" href="/apercu-recherche.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="7" y1="12" x2="17" y2="12"/><line x1="10" y1="18" x2="14" y2="18"/></svg>Recherche avancée</a><span><kbd>Entrée ↵</kbd></span></div></div></div>
       <div class="langtog">
         <a class="on" title="Français"><svg viewBox="0 0 3 2" width="24" height="16"><rect width="3" height="2" fill="#fff"/><rect width="1" height="2" fill="#0055A4"/><rect x="2" width="1" height="2" fill="#EF4135"/></svg></a>
         <a title="עברית"><svg viewBox="0 0 220 160" width="24" height="16"><rect width="220" height="160" fill="#fff"/><rect y="22" width="220" height="26" fill="#1e40af"/><rect y="112" width="220" height="26" fill="#1e40af"/><g fill="none" stroke="#1e40af" stroke-width="8"><path d="M110 52 L134 94 L86 94 Z"/><path d="M110 108 L134 66 L86 66 Z"/></g></svg></a>
       </div>
-      <button class="avatar" title="Mon compte"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 4-6 8-6s8 2 8 6"/></svg></button>
+      <button class="avatar" title="Mon compte" onclick="openDrawer()"><span class="av-guest"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 4-6 8-6s8 2 8 6"/></svg></span><span class="av-ini">N</span></button>
       <button class="burger" aria-label="Menu" onclick="openDrawer()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg></button>
     </div>
   </div>
@@ -163,13 +206,18 @@
 <aside class="drawer" id="drawer">
   <div class="dh"><div class="logo">Menu</div><div class="dclose" onclick="closeDrawer()">×</div></div>
   <nav class="dnav">
-    <a href="/apercu-accueil.html">Recettes</a><a class="active">Catégories</a><a>À propos</a>
+    <a href="/apercu-recherche.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.5" y2="16.5"/></svg>Recherche avancée</a>
+    <a href="/apercu-categories.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Catégories</a>
+    <a href="/apercu-apropos.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="12" y1="11" x2="12" y2="16"/><circle cx="12" cy="8" r=".6" fill="currentColor"/></svg>À propos</a>
     <div class="sep"></div>
   </nav>
-  <a><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3l2.7 5.8 6.3.8-4.7 4.3 1.3 6.3L12 17.8 6.1 20.6l1.3-6.3L2.7 9.6l6.3-.8z"/></svg>Mes favoris</a>
-  <a><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h12v18H6a2 2 0 0 1-2-2z"/><path d="M8 3v18"/></svg>Mes recettes</a>
-  <a><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1"/><circle cx="18" cy="20" r="1"/><path d="M2 3h3l2.4 12.4a1 1 0 0 0 1 .8h8.6a1 1 0 0 0 1-.8L21 7H6"/></svg>Liste de courses</a>
-  <div class="acct"><div class="av"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 4-6 8-6s8 2 8 6"/></svg></div><div><b>Se connecter</b><small>Accéder à mon compte</small></div></div>
+  <a class="member-only" href="/apercu-recherche.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h12v18H6a2 2 0 0 1-2-2z"/><path d="M8 3v18"/></svg>Mes recettes</a>
+  <a class="member-only"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3l2.7 5.8 6.3.8-4.7 4.3 1.3 6.3L12 17.8 6.1 20.6l1.3-6.3L2.7 9.6l6.3-.8z"/></svg>Mes favoris</a>
+  <a class="member-only"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1"/><circle cx="18" cy="20" r="1"/><path d="M2 3h3l2.4 12.4a1 1 0 0 0 1 .8h8.6a1 1 0 0 0 1-.8L21 7H6"/></svg>Liste de courses</a>
+  <a class="member-only"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-2.7 1.1V21a2 2 0 0 1-4 0v-.1A1.6 1.6 0 0 0 6.7 19.4l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.6 1.6 0 0 0 3 15a2 2 0 0 1 0-4h.1A1.6 1.6 0 0 0 4.6 8.3l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.6 1.6 0 0 0 9 4.6V4a2 2 0 0 1 4 0v.1a1.6 1.6 0 0 0 2.7 1.1l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8 1.6 1.6 0 0 0 1.5 1H21a2 2 0 0 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z"/></svg>Gestion du compte</a>
+  <div class="acct guest-only"><div class="av"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 4-6 8-6s8 2 8 6"/></svg></div><div><b>Se connecter</b><small>Accéder à mon compte</small></div></div>
+  <div class="acct member-only"><div class="av">N</div><div><b>Noam Hannoun</b><small>Connecté</small></div><a class="logout" title="Se déconnecter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><line x1="21" y1="12" x2="9" y2="12"/></svg></a></div>
+  <button class="preview-toggle" onclick="togglePreview()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>Aperçu maquette : <b id="pvState">visiteur</b></button>
 </aside>
 
 <div class="wrap">
@@ -234,7 +282,7 @@
       </div>
       <div class="foot-col">
         <h4>Le site</h4>
-        <a>À propos</a><a href="/apercu-recherche.html">Rechercher une recette</a><a>Français / עברית</a><a>Mentions légales</a>
+        <a href="/apercu-apropos.html">À propos</a><a href="/apercu-recherche.html">Rechercher une recette</a><a>Français / עברית</a><a>Mentions légales</a>
       </div>
     </div>
     <div class="foot-bottom">
@@ -249,6 +297,50 @@
 <script>
 function openDrawer(){document.getElementById('drawer').classList.add('open');document.getElementById('dov').classList.add('open')}
 function closeDrawer(){document.getElementById('drawer').classList.remove('open');document.getElementById('dov').classList.remove('open')}
+// aperçu maquette : bascule visiteur / connecté
+function togglePreview(){var on=document.body.classList.toggle('logged-in');var s=document.getElementById('pvState');if(s)s.textContent=on?'connecté':'visiteur';}
+// recherche rapide (ordi) : panneau déroulant sous la loupe
+(function(){
+  var btn=document.getElementById('qsBtn'),panel=document.getElementById('qsPanel'),
+      input=document.getElementById('qsInput'),res=document.getElementById('qsRes');
+  if(!btn||!panel)return;
+  var RECIPES=['Poulet au citron','Tarte aux citrons','Feuilleté à la viande','Couscous aux légumes','Boulettes sauce tomate','Pain challah tressé',"Oreilles d'Haman",'Salade d\'oranges à la cannelle','Soupe de lentilles corail','Gâteau aux amandes','Bourekas aux épinards','Houmous maison'];
+  var INGR=['Citron','Amandes','Pois chiches','Semoule','Épinards','Lentilles corail','Cannelle'];
+  var FETES=['Pourim','Pessah','Roch Hachana','Hanouka','Chabbat'];
+  var ICON={
+    rec:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h12v18H6a2 2 0 0 1-2-2z"/><path d="M8 3v18"/></svg>',
+    ing:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.5 19 2c1 2 2 4.5 2 8a7 7 0 0 1-10 10z"/><path d="M2 22s2-2 5-7"/></svg>',
+    fete:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3l2.7 5.8 6.3.8-4.7 4.3 1.3 6.3L12 17.8 6.1 20.6l1.3-6.3L2.7 9.6l6.3-.8z"/></svg>'
+  };
+  var DEST={rec:'/apercu-recette.html',ing:'/apercu-recherche.html',fete:'/apercu-recherche.html'};
+  function norm(s){return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')}
+  function esc(s){return s.replace(/[&<>]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;'}[c]})}
+  function mark(label,q){if(!q)return esc(label);var i=norm(label).indexOf(norm(q));if(i<0)return esc(label);return esc(label.slice(0,i))+'<mark>'+esc(label.slice(i,i+q.length))+'</mark>'+esc(label.slice(i+q.length));}
+  function grp(title,list,type,q){if(!list.length)return'';return'<div class="qgroup">'+title+'</div>'+list.map(function(n){return'<div class="qitem" data-dest="'+DEST[type]+'"><span class="qic">'+ICON[type]+'</span><span>'+mark(n,q)+'</span></div>'}).join('');}
+  var hl=-1;
+  function render(){
+    var q=input.value.trim(),nq=norm(q);hl=-1;
+    var fr=q?RECIPES.filter(function(r){return norm(r).indexOf(nq)>=0}):RECIPES.slice(0,5);
+    var fi=q?INGR.filter(function(r){return norm(r).indexOf(nq)>=0}):[];
+    var ff=q?FETES.filter(function(r){return norm(r).indexOf(nq)>=0}):[];
+    if(q&&!fr.length&&!fi.length&&!ff.length){res.innerHTML='<div class="qempty">Aucun résultat pour « '+esc(q)+' »</div>';return;}
+    res.innerHTML=grp(q?'Recettes':'Recettes populaires',fr,'rec',q)+grp('Ingrédients',fi,'ing',q)+grp('Fêtes',ff,'fete',q);
+    Array.prototype.forEach.call(res.querySelectorAll('.qitem'),function(el){el.addEventListener('mousedown',function(e){e.preventDefault();location.href=el.getAttribute('data-dest');});});
+  }
+  function setHl(els){Array.prototype.forEach.call(els,function(el,i){el.classList.toggle('hl',i===hl);if(i===hl)el.scrollIntoView({block:'nearest'});});}
+  function openP(){if(window.matchMedia('(max-width:760px)').matches){location.href='/apercu-recherche.html';return;}panel.classList.add('open');btn.setAttribute('aria-expanded','true');render();setTimeout(function(){input.focus()},40);}
+  function closeP(){panel.classList.remove('open');btn.setAttribute('aria-expanded','false');}
+  btn.addEventListener('click',function(e){e.stopPropagation();panel.classList.contains('open')?closeP():openP();});
+  input.addEventListener('input',render);
+  input.addEventListener('keydown',function(e){
+    var els=res.querySelectorAll('.qitem');
+    if(e.key==='ArrowDown'){e.preventDefault();hl=Math.min(hl+1,els.length-1);setHl(els);}
+    else if(e.key==='ArrowUp'){e.preventDefault();hl=Math.max(hl-1,0);setHl(els);}
+    else if(e.key==='Enter'){e.preventDefault();if(hl>=0&&els[hl])location.href=els[hl].getAttribute('data-dest');else location.href='/apercu-recherche.html';}
+    else if(e.key==='Escape'){closeP();btn.focus();}
+  });
+  document.addEventListener('click',function(e){if(panel.classList.contains('open')&&!panel.contains(e.target)&&!btn.contains(e.target))closeP();});
+})();
 </script>
 </body>
 </html>
