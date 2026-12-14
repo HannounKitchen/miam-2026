@@ -4,11 +4,11 @@
 `████████░░░░░░░░░░░░░░░░` 34 %
 
 > Dernière mise à jour : 14 décembre 2026 (**lot B terminé + décisions D1/D3**, en ligne) : 3 nouvelles pages maquettées — **Gestion du compte**, **Connexion** (Google + e-mail/mot de passe, pas d'Apple), **Ajouter une recette** (recette privée + modération discrète, aperçu rôle membre/admin). Boutons reliés partout (loupe/tiroir → Connexion, « + » → Ajouter une recette). Rappel antérieur : bandeau de nav vidé sur ordinateur à repenser (A11) ; page À propos en paysage.
-> Étape en cours : **Phase 2 — Design** (11 pages maquettées : accueil, recette, catégories, recherche, à propos, mes recettes, mes favoris, liste de courses, gestion du compte, connexion, ajouter une recette ; reste la variante hébreu RTL)
+> Étape en cours : **Phase 2 — Design** (11 pages maquettées + **bascule hébreu RTL** au clic sur le drapeau 🇮🇱, mémorisée ; reste à traduire les longues proses éditoriales — bio À propos, intros/étapes de recettes)
 > Site en ligne : https://miam-2026.vercel.app (page provisoire)
 > Identité validée : crème #FCF9F4, encre #241C17, accent terre cuite #DD6B1F, sauge #6F7D57, taupe #7A6E63 ; titres Fraunces + texte Geist
 > Maquettes accueil + recette itérées — accueil : bouton recherche (loupe), bascule langue par drapeaux 🇫🇷/🇮🇱 (visible mobile inclus), intro soignée en serif italic (sans nombre de recettes), logo agrandi, slider « À la une » (8+ recettes), ordre dernières recettes → catégories, bande « À propos / Une cuisine de famille », logo emblème (logo.png) en grand et centré dans le pied de page (retiré de l'en-tête, qui garde le nom), pied de page entièrement centré, phrase d'intro affinée sur ordinateur (serif droit, taille maîtrisée), bouton « + » flottant redessiné (rond dégradé + étiquette), pied de page pro signé Noam Hannoun — en attente de validation
-> Prochaine action : **lots A, B et C (partie maquettable) terminés et en ligne** — reste du lot C : **C2** (ajouter les ingrédients d'une recette à la liste) en attente de **D4** (quantités de base). Restent aussi : **A11** (bandeau de nav vide sur ordinateur), la **variante hébreu RTL**, les retours **E/F** (améliorations Ajouter une recette), puis Phase 3 (filtres par catégorie / URLs dédiées). Décisions ouvertes : **D4**, **D2** (espace admin complet, Phase 5)
+> Prochaine action : **lots A, B, C (maquettable), A11, D4 et la bascule hébreu RTL (G1) terminés et en ligne**. Restent pour la Phase 2 : traduire les longues proses en hébreu (G1b, plutôt Phase 3), et les retours **E/F** (améliorations Ajouter une recette) + **C3b** (invite écran d'accueil). Décisions/chantiers plus tard : **C2** (dépend du schéma D4, Phase 3), **D2** (espace admin, Phase 5), Phase 3 (filtres par catégorie / URLs dédiées, données structurées SEO)
 
 ---
 
@@ -118,6 +118,10 @@ Le pourcentage global est pondéré par le temps estimé de chaque phase (34 h a
 - [x] B2 — Écran de **connexion** — maquetté : page dédiée 2 volets, « Continuer avec Google » + formulaire e-mail/mot de passe, bascule Se connecter / Créer un compte (pas d'Apple). Relié au bouton « Se connecter » du tiroir sur toutes les pages.
 - [x] B3 — Page **« Ajouter une recette »** — maquettée : éditeur (photo, infos + type casher, ingrédients, étapes, astuce) ; recette privée par défaut + proposition de modération discrète ; aperçu du rôle membre/admin (admin = publication directe). Reliée au bouton +.
 
+**G — Hébreu / RTL**
+- [x] G1 — **Bascule FR / עברית — faite (14 déc.)** : clic sur le drapeau d'Israël → tout le site passe en **hébreu, sens RTL** (en-tête, menus, titres, libellés, badges, métas avec unités, titres de recettes, pied de page, invites). Choix **mémorisé** (localStorage) et conservé en navigant. Moteur partagé `public/i18n.js` (dictionnaire FR→HE) branché sur les 11 pages.
+  - [ ] G1b — traduire les **longues proses éditoriales** restées en FR (bio de la page À propos, intros et étapes des recettes) — se fera avec la **vraie i18n en Phase 3** (contenu en base, pas en dur dans des maquettes jetables).
+
 **C — Interactions maquettables maintenant, vrai moteur en Phase 3+**
 - [x] C1 — **Export liste de courses** — maquetté : sur une recette, « Ajouter aux courses » passe au vert (✓) et révèle **3 apps** (Google Keep, Notes Apple, Todoist) ; sur la page liste de courses, bouton **« Exporter »** → menu déroulant avec les mêmes 3 apps *(intégration réelle des apps = Phase 3/6)*
 - [ ] C2 — Sur la page **liste de courses** : sélectionner une recette et **ajouter tous ses ingrédients** sans ouvrir la recette, en demandant les **quantités** *(suppose des quantités de base dans les recettes → voir D4)*
@@ -128,7 +132,9 @@ Le pourcentage global est pondéré par le temps estimé de chaque phase (34 h a
 - [x] D1 — **Ajout de recette — TRANCHÉ (14 déc.)** : un compte **admin** publie **directement** sur le site ; un compte **normal** crée des recettes **privées (visibles par lui seul)**, avec une option **discrète** de proposer à la modération (volontairement peu visible — Noam préfère que les recettes publiées soient les siennes). **Rôles admin** : Noam = admin principal ; admins secondaires avec un peu moins de droits (détail des droits → Phase 5 / D2).
 - [ ] D2 — **Espace admin complet** (toi + personnes choisies) : gestion des comptes, **tableau de bord de statistiques** clair et automatique, gestion de toutes les recettes, etc. → gros morceau **Phase 5** (maquette possible en Phase 2 une fois D1 tranché)
 - [x] D3 — **Fournisseurs de connexion — TRANCHÉ (14 déc.)** : **Google** + **création de compte e-mail + mot de passe**. **Pas d'Apple** (Noam ne veut pas payer le compte développeur). Téléphone : écarté pour la V1.
-- [ ] D4 — **Quantités de base** dans le modèle de données des recettes (indispensable pour C2 et des courses cohérentes) → à intégrer au schéma Supabase
+- [x] D4 — **TRANCHÉ (14 déc.)** : les ingrédients seront **structurés** dans le schéma Supabase en **quantité / unité / nom** (nombres réels, pas du texte libre), pour permettre les calculs : adapter les portions, additionner les mêmes ingrédients, et alimenter la liste de courses (**débloque C2**). *Mise en œuvre réelle = Phase 3 (création du schéma Supabase) ; décision actée.*
+
+- [x] A11 — **TRANCHÉ + fait (14 déc.)** : dans le bandeau de nav vide sur ordinateur → **rappel de saison éditorial** (pastille « ✦ Spécial Pourim → » menant à la sélection de la fête, destinée à changer selon le calendrier). Choisi plutôt que des raccourcis de catégories.
 
 ---
 
