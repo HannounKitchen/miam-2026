@@ -312,6 +312,9 @@
     "Aucun favori ne correspond.": "אין מועדף תואם.",
     // --- divers ---
     "Rechercher": "חיפוש",
+    "Recettes populaires": "מתכונים פופולריים",
+    "Recettes": "מתכונים",
+    "Fêtes": "חגים",
     "Filtrer": "סינון",
     "Résultats": "תוצאות",
     "Tout voir": "לראות הכול"
@@ -393,42 +396,93 @@
       'html[dir="rtl"] .a2hs{direction:rtl}' +
       'html[dir="rtl"] .kicker{direction:rtl}' +
       'html[dir="rtl"] body{text-align:right}' +
-      'html[dir="rtl"] .foot-bottom,html[dir="rtl"] .foot-brand,html[dir="rtl"] .foot{text-align:center}';
+      'html[dir="rtl"] .foot-bottom,html[dir="rtl"] .foot-brand,html[dir="rtl"] .foot{text-align:center}' +
+      /* En-tête : titre (anglais) toujours lisible « Hannoun's Kitchen », à droite ; contrôles à gauche */
+      'html[dir="rtl"] .logo{direction:ltr}' +
+      'html[dir="rtl"] nav.links{margin-left:0;margin-right:14px}' +
+      'html[dir="rtl"] .right{margin-left:0;margin-right:auto}' +
+      'html[dir="rtl"] .season-arr{display:inline-block;transform:scaleX(-1)}' +
+      /* Menu déroulant de recherche (ordi) : ancré à droite, s'ouvre vers la gauche */
+      'html[dir="rtl"] .qsearch-panel{left:auto;right:0}';
     document.head.appendChild(st);
   }
+
+  // Traduit un seul nœud de texte selon sa valeur française mémorisée.
+  function trText(node, rtl) {
+    var fr = node.__fr, key = fr.trim();
+    if (!rtl) { node.nodeValue = fr; return; }
+    var tr = DICT[key];
+    if (tr === undefined && /\d/.test(key) && key.length <= 16) tr = units(key);
+    if (tr !== undefined && tr !== key) {
+      node.nodeValue = fr.match(/^\s*/)[0] + tr + fr.match(/\s*$/)[0];
+    } else {
+      node.nodeValue = fr;
+    }
+  }
+  function trPh(el, rtl) {
+    var pfr = el.__phfr;
+    el.setAttribute("placeholder", rtl && PH[pfr] !== undefined ? PH[pfr] : pfr);
+  }
+  function trAttr(el, rtl) {
+    var store = el.__attrfr;
+    for (var b = 0; b < ATTRS.length; b++) {
+      if (store[ATTRS[b]] === undefined) continue;
+      var ofr = store[ATTRS[b]], tv = DICT[ofr.trim()];
+      el.setAttribute(ATTRS[b], rtl && tv !== undefined ? tv : ofr);
+    }
+  }
+
+  // Traduit un sous-arbre ajouté dynamiquement (résultats de recherche, bandeaux…).
+  function trSubtree(root, rtl) {
+    if (root.nodeType === 3) {
+      var p = root.parentNode;
+      if (p && /^(SCRIPT|STYLE|NOSCRIPT)$/.test(p.nodeName)) return;
+      if (!root.nodeValue.trim()) return;
+      if (root.__fr === undefined) root.__fr = root.nodeValue;
+      trText(root, rtl);
+      return;
+    }
+    if (root.nodeType !== 1) return;
+    var tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null), n;
+    while ((n = tw.nextNode())) {
+      var pp = n.parentNode;
+      if (pp && /^(SCRIPT|STYLE|NOSCRIPT)$/.test(pp.nodeName)) continue;
+      if (!n.nodeValue.trim()) continue;
+      if (n.__fr === undefined) n.__fr = n.nodeValue;
+      trText(n, rtl);
+    }
+    if (root.querySelectorAll) {
+      var phs = root.querySelectorAll("[placeholder]");
+      for (var i = 0; i < phs.length; i++) {
+        if (phs[i].__phfr === undefined) phs[i].__phfr = phs[i].getAttribute("placeholder");
+        trPh(phs[i], rtl);
+      }
+      var ats = root.querySelectorAll("[title],[aria-label]");
+      for (var j = 0; j < ats.length; j++) {
+        if (ats[j].__attrfr === undefined) {
+          var st = {};
+          for (var b = 0; b < ATTRS.length; b++) { var v = ats[j].getAttribute(ATTRS[b]); if (v !== null) st[ATTRS[b]] = v; }
+          ats[j].__attrfr = st;
+        }
+        trAttr(ats[j], rtl);
+      }
+    }
+  }
+
+  var curRtl = false, observer = null;
 
   function apply(lang) {
     if (!ready) collect();
     var rtl = (lang === "he");
+    curRtl = rtl;
     var h = document.documentElement;
     h.setAttribute("lang", rtl ? "he" : "fr");
     h.setAttribute("dir", rtl ? "rtl" : "ltr");
     document.body.classList.toggle("he", rtl);
 
-    for (var i = 0; i < textNodes.length; i++) {
-      var node = textNodes[i], fr = node.__fr, key = fr.trim();
-      if (!rtl) { node.nodeValue = fr; continue; }
-      var tr = DICT[key];
-      if (tr === undefined && /\d/.test(key) && key.length <= 16) tr = units(key);
-      if (tr !== undefined && tr !== key) {
-        var lead = fr.match(/^\s*/)[0], trail = fr.match(/\s*$/)[0];
-        node.nodeValue = lead + tr + trail;
-      } else {
-        node.nodeValue = fr;
-      }
-    }
-    for (var j = 0; j < phEls.length; j++) {
-      var el = phEls[j], pfr = el.__phfr;
-      el.setAttribute("placeholder", rtl && PH[pfr] !== undefined ? PH[pfr] : pfr);
-    }
-    for (var a = 0; a < attrEls.length; a++) {
-      var ae = attrEls[a], store = ae.__attrfr;
-      for (var b = 0; b < ATTRS.length; b++) {
-        if (store[ATTRS[b]] === undefined) continue;
-        var ofr = store[ATTRS[b]], tv = DICT[ofr.trim()];
-        ae.setAttribute(ATTRS[b], rtl && tv !== undefined ? tv : ofr);
-      }
-    }
+    for (var i = 0; i < textNodes.length; i++) trText(textNodes[i], rtl);
+    for (var j = 0; j < phEls.length; j++) trPh(phEls[j], rtl);
+    for (var a = 0; a < attrEls.length; a++) trAttr(attrEls[a], rtl);
 
     var flags = document.querySelectorAll(".langtog a[data-lang]");
     for (var k = 0; k < flags.length; k++) {
@@ -436,15 +490,30 @@
     }
     try { localStorage.setItem("hk_lang", lang); } catch (e) {}
     injectRTL(rtl);
+    // Traduction terminée : on révèle la page (fin de l'amorce anti-flash)
+    document.documentElement.classList.remove("hk-boot-he");
   }
 
   window.setLang = function (l) { apply(l === "he" ? "he" : "fr"); };
+
+  // Traduit aussi le contenu créé par JavaScript après le chargement.
+  function startObserver() {
+    if (observer || !window.MutationObserver) return;
+    observer = new MutationObserver(function (muts) {
+      for (var m = 0; m < muts.length; m++) {
+        var added = muts[m].addedNodes;
+        for (var x = 0; x < added.length; x++) trSubtree(added[x], curRtl);
+      }
+    });
+    observer.observe(document.body, { childList: true, subtree: true });
+  }
 
   function init() {
     collect();
     var saved = null;
     try { saved = localStorage.getItem("hk_lang"); } catch (e) {}
     apply(saved === "he" ? "he" : "fr");
+    startObserver();
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
   else init();
