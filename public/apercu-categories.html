@@ -42,6 +42,7 @@
   .langtog a.on{opacity:1;background:#00000012}
   .langtog a:hover{opacity:1;background:#00000008}
   .langtog svg{display:block;border-radius:2px;outline:1px solid #0000001a;outline-offset:-1px}
+  .langtog .ilflag{width:27px;height:18px}
   .burger{display:flex;align-items:center;justify-content:center;width:40px;height:40px;border:1px solid var(--line);border-radius:999px;background:var(--panel);cursor:pointer;color:var(--ink)}
   .burger svg{width:22px;height:22px}
   .avatar{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--accent-soft);color:var(--accent-deep);display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none}
@@ -175,6 +176,7 @@
     .bar{gap:6px;padding:14px 18px}
     .langtog a{padding:3px 6px}
     .langtog svg{width:21px;height:14px}
+    .langtog .ilflag{width:24px;height:16px}
     .searchbtn{padding:9px}
     .searchbtn span{display:none}
     .right{gap:6px}
@@ -202,7 +204,7 @@
       <div class="qsearch"><button class="searchbtn" id="qsBtn" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.5" y2="16.5"/></svg><span>Rechercher une recette, un ingrédient…</span></button><div class="qsearch-panel" id="qsPanel"><div class="qfield"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.5" y2="16.5"/></svg><input id="qsInput" type="text" placeholder="Rechercher une recette, un ingrédient…" autocomplete="off"></div><div class="qres" id="qsRes"></div><div class="qfoot"><a class="adv" href="/apercu-recherche.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="7" y1="12" x2="17" y2="12"/><line x1="10" y1="18" x2="14" y2="18"/></svg>Recherche avancée</a><span><kbd>Entrée ↵</kbd></span></div></div></div>
       <div class="langtog">
         <a class="on" title="Français"><svg viewBox="0 0 3 2" width="24" height="16"><rect width="3" height="2" fill="#fff"/><rect width="1" height="2" fill="#0055A4"/><rect x="2" width="1" height="2" fill="#EF4135"/></svg></a>
-        <a title="עברית"><svg viewBox="0 0 220 160" width="24" height="16"><rect width="220" height="160" fill="#fff"/><rect y="22" width="220" height="26" fill="#1e40af"/><rect y="112" width="220" height="26" fill="#1e40af"/><g fill="none" stroke="#1e40af" stroke-width="8"><path d="M110 52 L134 94 L86 94 Z"/><path d="M110 108 L134 66 L86 66 Z"/></g></svg></a>
+        <a title="עברית"><svg class="ilflag" viewBox="0 0 220 160" width="24" height="16"><rect width="220" height="160" fill="#fff"/><rect y="22" width="220" height="26" fill="#1e40af"/><rect y="112" width="220" height="26" fill="#1e40af"/><g fill="none" stroke="#1e40af" stroke-width="8"><path d="M110 52 L134 94 L86 94 Z"/><path d="M110 108 L134 66 L86 66 Z"/></g></svg></a>
       </div>
       <button class="avatar" title="Mon compte" onclick="openDrawer()"><span class="av-guest"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 4-6 8-6s8 2 8 6"/></svg></span><span class="av-ini">N</span></button>
       <button class="burger" aria-label="Menu" onclick="openDrawer()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg></button>
