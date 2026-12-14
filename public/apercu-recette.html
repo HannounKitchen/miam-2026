@@ -22,7 +22,7 @@
   .bar{max-width:1120px;margin:0 auto;padding:14px 24px;display:flex;align-items:center;gap:20px}
   .logo{display:inline-flex;align-items:center;gap:11px;font-family:"Fraunces",serif;font-weight:600;font-size:25px}
   .logomark{height:40px;width:auto;display:block}
-  .fab{position:fixed;right:max(24px,calc((100vw - 1120px)/2 - 36px));bottom:28px;width:62px;height:62px;border-radius:50%;background:linear-gradient(145deg,#e8803a,#c2561a);color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 10px 28px rgba(180,83,26,.45),0 2px 6px rgba(0,0,0,.12);cursor:pointer;z-index:60;transition:transform .22s cubic-bezier(.34,1.56,.64,1),box-shadow .22s}
+  .fab{position:fixed;right:max(16px,calc((100vw - 1120px)/2 - 74px));bottom:28px;width:62px;height:62px;border-radius:50%;background:linear-gradient(145deg,#e8803a,#c2561a);color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 10px 28px rgba(180,83,26,.45),0 2px 6px rgba(0,0,0,.12);cursor:pointer;z-index:60;transition:transform .22s cubic-bezier(.34,1.56,.64,1),box-shadow .22s}
   .fab::after{content:"";position:absolute;inset:4px;border-radius:50%;border:1.5px solid rgba(255,255,255,.35);pointer-events:none}
   .fab svg{width:26px;height:26px;transition:transform .25s}
   .fab:hover{transform:translateY(-3px) scale(1.04);box-shadow:0 16px 38px rgba(180,83,26,.55)}
@@ -221,7 +221,7 @@
   <div class="bar">
     <div class="logo">Hannoun's <b>Kitchen</b></div>
     <nav class="links"><a>Recettes</a><a>Catégories</a><a>À propos</a></nav>
-    <div class="right"><button class="searchbtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.5" y2="16.5"/></svg><span>Rechercher une recette, un ingrédient…</span></button><div class="langtog"><a class="on" title="Français"><svg viewBox="0 0 3 2" width="24" height="16"><rect width="3" height="2" fill="#fff"/><rect width="1" height="2" fill="#0055A4"/><rect x="2" width="1" height="2" fill="#EF4135"/></svg></a><a title="עברית"><svg viewBox="0 0 220 160" width="24" height="16"><rect width="220" height="160" fill="#fff"/><rect y="22" width="220" height="26" fill="#0038b8"/><rect y="112" width="220" height="26" fill="#0038b8"/><g fill="none" stroke="#0038b8" stroke-width="8"><path d="M110 52 L134 94 L86 94 Z"/><path d="M110 108 L134 66 L86 66 Z"/></g></svg></a></div><button class="avatar" title="Mon compte"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 4-6 8-6s8 2 8 6"/></svg></button><button class="burger" aria-label="Menu" onclick="openDrawer()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg></button></div>
+    <div class="right"><button class="searchbtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.5" y2="16.5"/></svg><span>Rechercher une recette, un ingrédient…</span></button><div class="langtog"><a class="on" title="Français"><svg viewBox="0 0 3 2" width="24" height="16"><rect width="3" height="2" fill="#fff"/><rect width="1" height="2" fill="#0055A4"/><rect x="2" width="1" height="2" fill="#EF4135"/></svg></a><a title="עברית"><svg viewBox="0 0 220 160" width="24" height="16"><rect width="220" height="160" fill="#fff"/><rect y="22" width="220" height="26" fill="#1e5ae6"/><rect y="112" width="220" height="26" fill="#1e5ae6"/><g fill="none" stroke="#1e5ae6" stroke-width="8"><path d="M110 52 L134 94 L86 94 Z"/><path d="M110 108 L134 66 L86 66 Z"/></g></svg></a></div><button class="avatar" title="Mon compte"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 4-6 8-6s8 2 8 6"/></svg></button><button class="burger" aria-label="Menu" onclick="openDrawer()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg></button></div>
   </div>
 </header>
 
@@ -392,12 +392,14 @@ function partagerWhatsApp(e){
     rail.addEventListener('touchstart',function(){touchPaused=true;clearTimeout(resumeT);},{passive:true});
     rail.addEventListener('touchend',function(){clearTimeout(resumeT);resumeT=setTimeout(function(){touchPaused=false;},3000);},{passive:true});
     rail.addEventListener('click',function(e){if(moved>6){e.preventDefault();e.stopPropagation();}},true);
+    var pos=rail.scrollLeft;
     function loop(){
       if(!down && !hover && !touchPaused){
         rail.style.scrollSnapType='none';
         var max=rail.scrollWidth-rail.clientWidth;
-        if(rail.scrollLeft>=max-1)rail.scrollLeft=0;else rail.scrollLeft+=0.4;
-      }else if(!down){rail.style.scrollSnapType='';}
+        pos+=0.45;if(pos>=max-1)pos=0;
+        rail.scrollLeft=pos;
+      }else{if(!down)rail.style.scrollSnapType='';pos=rail.scrollLeft;}
       requestAnimationFrame(loop);
     }
     requestAnimationFrame(loop);
