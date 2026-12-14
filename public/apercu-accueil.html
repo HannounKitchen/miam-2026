@@ -90,10 +90,8 @@
   .feat .top h2{font-family:"Fraunces",serif;font-weight:600;font-size:28px}
   .feat .theme{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent-deep);font-weight:700}
   .feat .theme svg{opacity:.85}
-  .feat .nav{display:flex;gap:10px}
-  .feat .nav div{width:38px;height:38px;border-radius:50%;background:var(--panel);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;color:var(--ink);font-size:18px;cursor:pointer}
-  .feat .nav div:hover{border-color:var(--accent);color:var(--accent-deep)}
-  .rail{display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - 44px)/3);gap:22px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:4px;scrollbar-width:none}
+  .rail{display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - 44px)/3);gap:22px;overflow-x:auto;scroll-snap-type:x proximity;padding-bottom:4px;scrollbar-width:none;cursor:grab}
+  .rail.dragging{cursor:grabbing;scroll-snap-type:none}
   .rail::-webkit-scrollbar{display:none}
   .rail .card{scroll-snap-align:start}
   .rail .card .ph{height:190px}
@@ -206,7 +204,7 @@
       <button class="searchbtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.5" y2="16.5"/></svg><span>Rechercher une recette, un ingrédient…</span></button>
       <div class="langtog">
         <a class="on" title="Français"><svg viewBox="0 0 3 2" width="24" height="16"><rect width="3" height="2" fill="#fff"/><rect width="1" height="2" fill="#0055A4"/><rect x="2" width="1" height="2" fill="#EF4135"/></svg></a>
-        <a title="עברית"><svg viewBox="0 0 220 160" width="24" height="16"><rect width="220" height="160" fill="#fff"/><rect y="24" width="220" height="20" fill="#0038b8"/><rect y="116" width="220" height="20" fill="#0038b8"/><g fill="none" stroke="#0038b8" stroke-width="7"><path d="M110 54 L133 94 L87 94 Z"/><path d="M110 106 L133 66 L87 66 Z"/></g></svg></a>
+        <a title="עברית"><svg viewBox="0 0 220 160" width="24" height="16"><rect width="220" height="160" fill="#fff"/><rect y="22" width="220" height="26" fill="#0b4fd6"/><rect y="112" width="220" height="26" fill="#0b4fd6"/><g fill="none" stroke="#0b4fd6" stroke-width="8"><path d="M110 52 L134 94 L86 94 Z"/><path d="M110 108 L134 66 L86 66 Z"/></g></svg></a>
       </div>
       <button class="avatar" title="Mon compte"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 4-6 8-6s8 2 8 6"/></svg></button>
       <button class="burger" aria-label="Menu" onclick="openDrawer()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg></button>
@@ -355,7 +353,7 @@ document.querySelectorAll('.card .ph').forEach(function(ph){
   f.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();f.classList.toggle('on')});
   ph.appendChild(f);
 });
-// puces des sliders (À la une + Les plus appréciées) : interactives + synchronisées au défilement
+// puces des sliders : interactives + synchronisées au défilement
 (function(){
   document.querySelectorAll('.slider-dots').forEach(function(dotsC){
     var rail=dotsC.parentElement.querySelector('.rail');
@@ -364,6 +362,53 @@ document.querySelectorAll('.card .ph').forEach(function(ph){
     function build(){var n=pages();dotsC.innerHTML='';for(var i=0;i<n;i++){(function(i){var d=document.createElement('i');if(i===0)d.className='on';d.addEventListener('click',function(){rail.scrollTo({left:i*rail.clientWidth,behavior:'smooth'})});dotsC.appendChild(d)})(i)}}
     function sync(){var n=pages(),idx=Math.round(rail.scrollLeft/rail.clientWidth);Array.prototype.forEach.call(dotsC.children,function(d,i){d.classList.toggle('on',i===Math.min(idx,n-1))})}
     build();rail.addEventListener('scroll',function(){window.requestAnimationFrame(sync)});window.addEventListener('resize',build);
+  });
+})();
+// sliders : glisser à la souris + défilement auto quand la souris s'approche d'un bord + lecture auto (les plus appréciées)
+(function(){
+  var rails=document.querySelectorAll('.rail');
+  rails.forEach(function(rail,idx){
+    var autoplay=(idx===rails.length-1); // le dernier = « Les plus appréciées »
+    var down=false,sx=0,sl=0,moved=0,edgeV=0,hover=false;
+    // glisser à la souris (le tactile garde le défilement natif)
+    rail.addEventListener('mousedown',function(e){
+      down=true;sx=e.clientX;sl=rail.scrollLeft;moved=0;rail.classList.add('dragging');e.preventDefault();
+    });
+    window.addEventListener('mousemove',function(e){
+      if(!down)return;
+      var dx=e.clientX-sx;moved=Math.max(moved,Math.abs(dx));rail.scrollLeft=sl-dx;
+    });
+    function up(){if(down){down=false;rail.classList.remove('dragging');}}
+    window.addEventListener('mouseup',up);
+    // défilement auto quand la souris approche d'un bord du slider
+    rail.addEventListener('mousemove',function(e){
+      if(down){edgeV=0;return;}
+      var r=rail.getBoundingClientRect(),zone=80;
+      var dl=e.clientX-r.left,dr=r.right-e.clientX;
+      if(dl<zone)edgeV=-(zone-dl)/zone*9;
+      else if(dr<zone)edgeV=(zone-dr)/zone*9;
+      else edgeV=0;
+    });
+    rail.addEventListener('mouseenter',function(){hover=true});
+    rail.addEventListener('mouseleave',function(){hover=false;edgeV=0;});
+    // empêche le clic d'ouvrir une carte après un vrai glisser
+    rail.addEventListener('click',function(e){if(moved>6){e.preventDefault();e.stopPropagation();}},true);
+    function loop(){
+      if(!down){
+        if(edgeV){rail.style.scrollSnapType='none';rail.scrollLeft+=edgeV;}
+        else{rail.style.scrollSnapType='';}
+      }
+      requestAnimationFrame(loop);
+    }
+    requestAnimationFrame(loop);
+    if(autoplay){
+      setInterval(function(){
+        if(hover||down)return;
+        var max=rail.scrollWidth-rail.clientWidth-4;
+        if(rail.scrollLeft>=max)rail.scrollTo({left:0,behavior:'smooth'});
+        else rail.scrollBy({left:rail.clientWidth,behavior:'smooth'});
+      },4500);
+    }
   });
 })();
 </script>
