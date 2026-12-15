@@ -10,29 +10,7 @@ import { getLang, uiStrings, pick } from "@/lib/i18n";
 import RecipeCard from "@/components/RecipeCard";
 import Rail from "@/components/Rail";
 import RandomButton from "@/components/RandomButton";
-
-/** Emoji par fête (repli ✦), d'après le nom français de la catégorie. */
-const HOLIDAY_EMOJI: [string, string][] = [
-  ["roch", "🍏"],
-  ["hachana", "🍏"],
-  ["kippour", "🕯️"],
-  ["souccot", "🌿"],
-  ["soukkot", "🌿"],
-  ["hanouka", "🕎"],
-  ["hanoukka", "🕎"],
-  ["pourim", "🎭"],
-  ["pessah", "🫓"],
-  ["pâque", "🫓"],
-  ["chavouot", "🧀"],
-  ["chavou", "🧀"],
-  ["tou bichvat", "🌳"],
-  ["chabbat", "🕯️"],
-];
-function holidayEmoji(name: string): string {
-  const n = name.toLowerCase();
-  for (const [k, e] of HOLIDAY_EMOJI) if (n.includes(k)) return e;
-  return "✦";
-}
+import { holidayEmoji } from "@/lib/holidays";
 
 export default async function Home() {
   const lang = await getLang();

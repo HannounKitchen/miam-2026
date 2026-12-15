@@ -355,6 +355,34 @@ nav.links .season-link:hover .season-arr{transform:translateX(3px)}
 .prose-actions{margin-top:26px}
 [dir="rtl"] .searchform{padding:8px 16px 8px 10px}
 
+/* Tuiles de la page Catégories (dégradé + pastille de compte) */
+.cat-sec{margin-top:52px}
+.cat-sec .chead{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:22px}
+.cat-sec .chead h2{font-family:"Fraunces",serif;font-weight:600;font-size:26px}
+.cat-sec .chead small{color:var(--muted);font-size:13.5px}
+.ctile-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.ctile{background:var(--panel);border:1px solid var(--line);border-radius:18px;overflow:hidden;transition:transform .18s,box-shadow .18s;display:block}
+.ctile:hover{transform:translateY(-4px);box-shadow:0 16px 32px -20px rgba(70,45,20,.45)}
+.ctile .cph{height:118px;display:flex;align-items:flex-end;padding:12px;position:relative}
+.ctile .cph.a{background:linear-gradient(135deg,#e8a35c,#d05f1c)}
+.ctile .cph.b{background:linear-gradient(135deg,#cbd39f,#7c8a52)}
+.ctile .cph.c{background:linear-gradient(135deg,#e7b58a,#b9671f)}
+.ctile .cph.d{background:linear-gradient(135deg,#dfc7a0,#9c7b45)}
+.ctile .cph.e{background:linear-gradient(135deg,#e6a9a0,#bb5a49)}
+.ctile .cph.f{background:linear-gradient(135deg,#bcc8cf,#6f8a93)}
+.ctile .cph.g{background:linear-gradient(135deg,#d7b2d0,#8a5f86)}
+.ctile .cph.h{background:linear-gradient(135deg,#9fc3c0,#4f7d79)}
+.ctile .count{background:rgba(255,255,255,.92);color:var(--accent-deep);font-size:11px;font-weight:600;padding:4px 10px;border-radius:999px;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.ctile .cbody{padding:14px 16px 17px}
+.ctile h3{font-family:"Fraunces",serif;font-weight:600;font-size:19px;line-height:1.15}
+@media(max-width:760px){
+  .cat-sec{margin-top:34px}
+  .ctile-grid{grid-template-columns:1fr 1fr;gap:12px}
+  .ctile .cph{height:96px}
+  .ctile h3{font-size:16px}
+  .cat-sec .chead h2{font-size:22px}
+}
+
 /* Pages « bientôt disponible » (connexion / ajouter) */
 .soon{max-width:60ch;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:28px 26px;display:flex;flex-direction:column;gap:18px;align-items:flex-start}
 .soon p{color:var(--muted);font-size:16px;line-height:1.7;margin:0}
