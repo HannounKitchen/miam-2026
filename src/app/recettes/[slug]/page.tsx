@@ -7,6 +7,7 @@ import { getRecipeBySlug, getLatestRecipes } from "@/lib/recipes";
 import type { Recipe } from "@/lib/types";
 import RecipeCard from "@/components/RecipeCard";
 import Rail from "@/components/Rail";
+import IngredientsPanel from "@/components/IngredientsPanel";
 
 const SITE = "https://miam-2026.vercel.app";
 
@@ -161,7 +162,22 @@ export default async function RecipePage({
         ? "קלוריות מוערכות אוטומטית, לכל מנה."
         : "Calories estimées automatiquement, par portion.",
     others: lang === "he" ? "עוד מתכונים לגלות" : "D'autres recettes à découvrir",
+    portions: lang === "he" ? "מנות" : "Portions",
+    addToList: lang === "he" ? "הוספה לרשימת הקניות" : "Ajouter aux courses",
+    added: lang === "he" ? "נוסף לרשימת הקניות" : "Ajouté à votre liste de courses",
+    exportTo: lang === "he" ? "ייצוא גם אל" : "Exporter aussi vers",
   };
+
+  // Ingrédients sérialisables pour le panneau interactif (portions, cases, export)
+  const ingrSections = recipe.ingredients.map((sec) => ({
+    name: pick(sec.section_fr, sec.section_he, lang),
+    items: sec.items.map((it) => ({
+      qty: it.quantity || "",
+      unit: it.unit || "",
+      name: pick(it.name_fr, it.name_he, lang),
+      note: pick(it.notes_fr, it.notes_he, lang),
+    })),
+  }));
 
   // Partage WhatsApp (lien direct, sans JS)
   const shareUrl = `${SITE}/recettes/${recipe.slug}`;
@@ -244,39 +260,17 @@ export default async function RecipePage({
 
       <div className="layout">
         <div className="side">
-          <aside className="panel ingr">
-            <h2 className="serif">{L.ingredients}</h2>
-            {recipe.servings ? (
-              <div className="portions">
-                <b>{L.forX(recipe.servings)}</b>
-              </div>
-            ) : null}
-            {recipe.ingredients.map((sec, si) => {
-              const secName = pick(sec.section_fr, sec.section_he, lang);
-              return (
-                <div key={si}>
-                  {secName && <div className="subh">{secName}</div>}
-                  <ul>
-                    {sec.items.map((it, ii) => {
-                      const name = pick(it.name_fr, it.name_he, lang);
-                      const note = pick(it.notes_fr, it.notes_he, lang);
-                      const qty = [it.quantity, it.unit].filter(Boolean).join(" ").trim();
-                      return (
-                        <li key={ii}>
-                          <span className="box" />
-                          <span>
-                            {qty && <span className="qty">{qty} </span>}
-                            {name}
-                            {note && <span className="note-inline"> — {note}</span>}
-                          </span>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                </div>
-              );
-            })}
-          </aside>
+          <IngredientsPanel
+            sections={ingrSections}
+            baseServings={recipe.servings}
+            labels={{
+              title: L.ingredients,
+              portions: L.portions,
+              addToList: L.addToList,
+              added: L.added,
+              exportTo: L.exportTo,
+            }}
+          />
         </div>
 
         <section className="steps">
@@ -293,7 +287,7 @@ export default async function RecipePage({
                     return (
                       <li key={ii}>
                         <div className="sc">
-                          {stTitle && <span className="st">{stTitle}</span>}
+                          {stTitle && <p>{stTitle}</p>}
                           {text && <p>{text}</p>}
                           {it.image && (
                             <figure className="step-photo">
@@ -322,7 +316,7 @@ export default async function RecipePage({
           <div className="head">
             <h2 className="serif">{L.others}</h2>
           </div>
-          <Rail>
+          <Rail drift>
             {latest.map((r, i) => (
               <RecipeCard key={r.id} recipe={r} lang={lang} index={i} />
             ))}

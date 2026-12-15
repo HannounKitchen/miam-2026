@@ -1,0 +1,140 @@
+"use client";
+
+import { useState } from "react";
+
+export type PanelItem = { qty: string; unit: string; name: string; note: string };
+export type PanelSection = { name: string; items: PanelItem[] };
+
+type Labels = {
+  title: string;
+  portions: string;
+  addToList: string;
+  added: string;
+  exportTo: string;
+};
+
+/** Met à l'échelle une quantité numérique (« 300 », « 1/2 », « 1,5 »).
+ *  Laisse le texte tel quel si ce n'est pas un nombre simple (« Un peu », « 1 à 2 »). */
+function scaleQty(qty: string, factor: number): string {
+  const raw = qty.trim();
+  if (!raw || factor === 1) return raw;
+  // fraction simple a/b
+  const frac = raw.match(/^(\d+)\s*\/\s*(\d+)$/);
+  if (frac) {
+    const val = (Number(frac[1]) / Number(frac[2])) * factor;
+    return formatNum(val);
+  }
+  // nombre entier ou décimal (point ou virgule), éventuellement suivi d'un reste de texte
+  const m = raw.match(/^(\d+(?:[.,]\d+)?)(.*)$/);
+  if (m) {
+    const val = Number(m[1].replace(",", ".")) * factor;
+    return formatNum(val) + m[2];
+  }
+  return raw; // non numérique → inchangé
+}
+
+function formatNum(n: number): string {
+  const r = Math.round(n * 100) / 100;
+  return (Number.isInteger(r) ? String(r) : r.toFixed(2).replace(/\.?0+$/, "")).replace(
+    ".",
+    ",",
+  );
+}
+
+export default function IngredientsPanel({
+  sections,
+  baseServings,
+  labels,
+}: {
+  sections: PanelSection[];
+  baseServings: number | null;
+  labels: Labels;
+}) {
+  const [servings, setServings] = useState(baseServings ?? 0);
+  const [checked, setChecked] = useState<Record<string, boolean>>({});
+  const [exported, setExported] = useState(false);
+
+  const factor = baseServings && baseServings > 0 ? servings / baseServings : 1;
+
+  return (
+    <aside className="panel ingr">
+      <h2 className="serif">{labels.title}</h2>
+
+      {baseServings ? (
+        <div className="portions">
+          <span>{labels.portions}</span>
+          <div className="stepper">
+            <button
+              type="button"
+              aria-label="−"
+              onClick={() => setServings((v) => Math.max(1, v - 1))}
+            >
+              −
+            </button>
+            <span>{servings}</span>
+            <button type="button" aria-label="+" onClick={() => setServings((v) => v + 1)}>
+              +
+            </button>
+          </div>
+        </div>
+      ) : null}
+
+      {sections.map((sec, si) => (
+        <div key={si}>
+          {sec.name && <div className="subh">{sec.name}</div>}
+          <ul>
+            {sec.items.map((it, ii) => {
+              const key = `${si}-${ii}`;
+              const qty = [scaleQty(it.qty, factor), it.unit]
+                .filter(Boolean)
+                .join(" ")
+                .trim();
+              return (
+                <li key={ii}>
+                  <button
+                    type="button"
+                    className={checked[key] ? "box on" : "box"}
+                    aria-pressed={!!checked[key]}
+                    aria-label={it.name}
+                    onClick={() => setChecked((c) => ({ ...c, [key]: !c[key] }))}
+                  />
+                  <span className={checked[key] ? "ing-done" : undefined}>
+                    {qty && <span className="qty">{qty} </span>}
+                    {it.name}
+                    {it.note && <span className="note-inline"> — {it.note}</span>}
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      ))}
+
+      <div className={exported ? "export open" : "export"}>
+        <button
+          type="button"
+          className={exported ? "add done" : "add"}
+          onClick={() => setExported(true)}
+        >
+          {exported ? `✓ ${labels.added}` : `＋ ${labels.addToList}`}
+        </button>
+        {exported && (
+          <div className="export-menu">
+            <span className="export-lbl">{labels.exportTo}</span>
+            <div className="export-apps">
+              <span className="xapp">
+                <span className="xico keep" />Google Keep
+              </span>
+              <span className="xapp">
+                <span className="xico notes" />Notes Apple
+              </span>
+              <span className="xapp">
+                <span className="xico todo" />Todoist
+              </span>
+            </div>
+          </div>
+        )}
+      </div>
+    </aside>
+  );
+}

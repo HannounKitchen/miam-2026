@@ -289,6 +289,27 @@ nav.links .season-link:hover .season-arr{transform:translateX(3px)}
 .recipe .box{width:19px;height:19px;border:1.5px solid var(--line);border-radius:6px;flex:none;margin-top:2px}
 .recipe .qty{font-weight:600}
 .recipe .ingr .note-inline{color:var(--muted);font-size:13px}
+.recipe .box{cursor:pointer;background:var(--panel);padding:0;transition:background .15s,border-color .15s}
+.recipe .box.on{background:var(--accent);border-color:var(--accent);position:relative}
+.recipe .box.on::after{content:"";position:absolute;left:5px;top:1.5px;width:5px;height:9px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.recipe .ing-done{color:var(--muted);text-decoration:line-through}
+.recipe .stepper{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--panel)}
+.recipe .stepper button{width:32px;height:32px;border:none;background:none;font-size:19px;line-height:1;cursor:pointer;color:var(--accent-deep);display:flex;align-items:center;justify-content:center}
+.recipe .stepper button:hover{background:var(--accent-soft)}
+.recipe .stepper>span{min-width:30px;text-align:center;font-family:"Fraunces",serif;font-weight:600;font-size:16px;color:var(--ink)}
+.recipe .export{margin-top:18px}
+.recipe .export .add{width:100%;border:1px solid var(--accent);background:var(--accent-soft);color:var(--accent-deep);font:inherit;font-weight:600;font-size:14.5px;padding:12px;border-radius:12px;cursor:pointer;transition:background .15s}
+.recipe .export .add:hover{background:#f7e2c8}
+.recipe .export .add.done{background:var(--sage-soft);border-color:#cdd6b8;color:#4d5938;cursor:default}
+.recipe .export-menu{margin-top:10px;border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--cream)}
+.recipe .export-lbl{display:block;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:600;margin-bottom:8px}
+.recipe .export-apps{display:flex;flex-direction:column;gap:6px}
+.recipe .xapp{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:10px;background:var(--panel);border:1px solid var(--line);font-size:14px;cursor:pointer;transition:border-color .15s}
+.recipe .xapp:hover{border-color:var(--accent)}
+.recipe .xico{width:26px;height:26px;border-radius:7px;flex:none;background:var(--accent-soft)}
+.recipe .xico.keep{background:#fff3c4}
+.recipe .xico.notes{background:#fdeaa8}
+.recipe .xico.todo{background:#fbdcd8}
 .recipe .steps .subh:first-of-type{margin-top:12px}
 .recipe .steps ol{list-style:none;counter-reset:s}
 .recipe .steps li{counter-increment:s;display:flex;gap:18px;padding:18px 0;border-bottom:1px solid var(--line)}
