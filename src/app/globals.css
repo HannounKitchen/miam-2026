@@ -685,3 +685,23 @@ nav.links .season-link:hover .season-arr{transform:translateX(3px)}
 .ed-grid>*{min-width:0}
 .ed-time{width:100%;min-width:0}
 .ed-time input{width:0;flex:1 1 0;min-width:0}
+
+/* ---- portions à droite du titre Ingrédients ---- */
+.ed-ttlrow{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+.ed-ttlrow .ed-ttl{margin-bottom:0}
+.ed-serv{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600}
+.ed-form .ed-serv input{width:64px;text-align:center;padding:8px 6px}
+
+/* ---- lien vers une autre recette (étapes) ---- */
+.ed-lnk.on{border-color:var(--sage);color:var(--sage);background:var(--sage-soft)}
+.ed-linkpick{margin-left:42px;display:flex;flex-direction:column;gap:7px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--cream)}
+.ed-linkphrase{font-size:13px;font-weight:600;color:var(--sage)}
+.ed-form .ed-linkpick input{background:var(--panel)}
+.ed-linklist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+.ed-linklist li.none{font-size:13px;color:var(--muted);padding:6px 4px}
+.ed-linklist button{width:100%;text-align:left;border:0;background:none;padding:9px 10px;border-radius:8px;font:inherit;font-size:14.5px;color:var(--ink);cursor:pointer}
+.ed-linklist button:hover{background:var(--accent-soft);color:var(--accent-deep)}
+.ed-linkchip{margin-left:42px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 12px;border-radius:999px;background:var(--sage-soft);color:#4b5a37;font-size:13.5px}
+.ed-linkchip b{font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.ed-linkchip button{border:0;background:none;color:var(--muted);cursor:pointer;font-size:13px;padding:0 2px}
+.ed-linkchip button:hover{color:#c0553f}

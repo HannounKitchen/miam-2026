@@ -1,7 +1,12 @@
-import Link from "next/link";
+"use client";
 
-/** Bouton flottant « Ajouter une recette ». */
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+
+/** Bouton flottant « Ajouter une recette » (masqué sur la page d'ajout elle-même). */
 export default function Fab({ label }: { label: string }) {
+  const pathname = usePathname();
+  if (pathname === "/ajouter" || pathname?.startsWith("/ajouter/")) return null;
   return (
     <Link className="fab" href="/ajouter" title={label}>
       <span className="tip">{label}</span>

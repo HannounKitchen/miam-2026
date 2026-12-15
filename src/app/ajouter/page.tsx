@@ -44,6 +44,12 @@ export default async function AddRecipePage() {
     addSection: he ? "הוספת פרק (למשל: לקרם)" : "Ajouter une section (ex. Pour la crème)",
     sectionPh: he ? "שם הפרק, למשל: לקרם" : "Nom de la section, ex. Pour la crème",
     removeSection: he ? "מחיקת הפרק" : "Supprimer la section",
+    isHe: he,
+    linkBtn: he ? "קישור למתכון אחר" : "Lier une recette",
+    linkPhrase: he ? "ראו גם את המתכון" : "Voir la recette",
+    linkPh: he ? "שם המתכון…" : "Titre de la recette…",
+    linkNone: he ? "לא נמצא מתכון" : "Aucune recette trouvée",
+    linkRemove: he ? "הסרת הקישור" : "Retirer le lien",
     reorder: he ? "גרירה לשינוי סדר" : "Glisser pour réordonner",
     stepPhoto: he ? "הוספת תמונה לשלב" : "Ajouter une photo à cette étape",
     tip: he ? "טיפ של השף" : "Astuce du chef",
@@ -83,7 +89,7 @@ export default async function AddRecipePage() {
       <header className="pagehead">
         <span className="kicker">{he ? "מתכון חדש" : "Nouvelle recette"}</span>
         <h1 className="serif">{he ? "הוספת מתכון" : "Ajouter une recette"}</h1>
-        <p className="sub">
+        <p className="pagehead-sub">
           {he
             ? "מלאו את השדות, הוסיפו מצרכים ושלבים, ואז שמרו."
             : "Remplissez les champs, ajoutez vos ingrédients et vos étapes, puis enregistrez."}

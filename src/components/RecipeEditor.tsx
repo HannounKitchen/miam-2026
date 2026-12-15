@@ -34,6 +34,12 @@ export type EditorLabels = {
   removeSection: string;
   stepPhoto: string;
   reorder: string;
+  isHe: boolean;
+  linkBtn: string;
+  linkPhrase: string;
+  linkPh: string;
+  linkNone: string;
+  linkRemove: string;
   tip: string;
   tipOpt: string;
   tipPh: string;
@@ -55,7 +61,11 @@ export type EditorLabels = {
   categories: { value: string; label: string }[];
 };
 
-type Row = { id: number; text: string; photo?: string | null };
+type RLink = { slug: string; title: string };
+type Row = { id: number; text: string; photo?: string | null; link?: RLink | null };
+type IndexItem = { slug: string; fr: string; he: string | null };
+const norm = (t: string) =>
+  t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 type Group = { id: number; name: string; rows: Row[] };
 type Time = { h: string; m: string };
 type Role = "member" | "admin";
@@ -162,9 +172,32 @@ export default function RecipeEditor({ labels: L }: { labels: EditorLabels }) {
   const [over, setOver] = useState<{ id: number; after: boolean } | null>(null);
   const [role, setRole] = useState<Role>("member");
   const [pub, setPub] = useState<Pub>(null);
+  const [linkOpen, setLinkOpen] = useState<number | null>(null);
+  const [linkQ, setLinkQ] = useState("");
+  const [index, setIndex] = useState<IndexItem[] | null>(null);
 
   type SetG = React.Dispatch<React.SetStateAction<Group[]>>;
   const newId = () => nextId.current++;
+
+  // ---- lien vers une autre recette (index chargé à la première ouverture)
+  const openLink = (id: number) => {
+    setLinkOpen((cur) => (cur === id ? null : id));
+    setLinkQ("");
+    if (index === null) {
+      fetch("/api/search-index")
+        .then((r) => r.json())
+        .then((d: IndexItem[]) => setIndex(d))
+        .catch(() => setIndex([]));
+    }
+  };
+  const suggestions = (() => {
+    const q = norm(linkQ.trim());
+    if (!index || !q) return [];
+    return index
+      .map((it) => ({ slug: it.slug, title: (L.isHe && it.he ? it.he : it.fr) || it.fr }))
+      .filter((it) => norm(it.title).includes(q))
+      .slice(0, 6);
+  })();
 
   // ---- photo principale
   useEffect(() => {
@@ -283,7 +316,7 @@ export default function RecipeEditor({ labels: L }: { labels: EditorLabels }) {
         DRAFT_KEY,
         JSON.stringify({
           title, desc, prep, cook, rest, servings, difficulty, category, ings, tip,
-          steps: steps.map((g) => ({ ...g, rows: g.rows.map((r) => ({ id: r.id, text: r.text })) })),
+          steps: steps.map((g) => ({ ...g, rows: g.rows.map((r) => ({ id: r.id, text: r.text, link: r.link ?? null })) })),
         }),
       );
     } catch {}
@@ -405,16 +438,6 @@ export default function RecipeEditor({ labels: L }: { labels: EditorLabels }) {
           <TimeField label={L.cook} val={cook} set={setCook} min={L.min} hour={L.hour} />
           <TimeField label={L.rest} val={rest} set={setRest} min={L.min} hour={L.hour} />
           <label className="fld">
-            <span>{L.servings}</span>
-            <input
-              type="text"
-              inputMode="numeric"
-              placeholder={L.servingsPh}
-              value={servings}
-              onChange={(e) => setServings(numOnly(e.target.value))}
-            />
-          </label>
-          <label className="fld">
             <span>{L.difficulty}</span>
             <select value={difficulty} onChange={(e) => setDifficulty(e.target.value)}>
               <option value="easy">{L.easy}</option>
@@ -436,7 +459,19 @@ export default function RecipeEditor({ labels: L }: { labels: EditorLabels }) {
       </section>
 
       <section className="ed-card">
-        <h2 className="ed-ttl">{L.ingredients}</h2>
+        <div className="ed-ttlrow">
+          <h2 className="ed-ttl">{L.ingredients}</h2>
+          <label className="ed-serv">
+            <span>{L.servings}</span>
+            <input
+              type="text"
+              inputMode="numeric"
+              placeholder={L.servingsPh}
+              value={servings}
+              onChange={(e) => setServings(numOnly(e.target.value))}
+            />
+          </label>
+        </div>
         {ings.map((g) => (
           <div className={cls(g.id, "ed-group")} key={g.id} data-dk="ingG" data-did={g.id}>
             {ings.length > 1 && renderHead(setIngs, g)}
@@ -525,8 +560,60 @@ export default function RecipeEditor({ labels: L }: { labels: EditorLabels }) {
                             }}
                           />
                         </label>
+                        <button
+                          type="button"
+                          className={r.link || linkOpen === r.id ? "ed-del ed-lnk on" : "ed-del ed-lnk"}
+                          title={L.linkBtn}
+                          aria-label={L.linkBtn}
+                          onClick={() => openLink(r.id)}
+                        >
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+                            <path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1" />
+                            <path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1" />
+                          </svg>
+                        </button>
                       </div>
                     </div>
+                    {linkOpen === r.id && (
+                      <div className="ed-linkpick">
+                        <span className="ed-linkphrase">{L.linkPhrase}</span>
+                        <input
+                          type="text"
+                          autoFocus
+                          placeholder={L.linkPh}
+                          value={linkQ}
+                          onChange={(e) => setLinkQ(e.target.value)}
+                        />
+                        {linkQ.trim() && index !== null && (
+                          <ul className="ed-linklist">
+                            {suggestions.length === 0 && <li className="none">{L.linkNone}</li>}
+                            {suggestions.map((sg) => (
+                              <li key={sg.slug}>
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    editRow(setSteps, g.id, r.id, { link: { slug: sg.slug, title: sg.title } });
+                                    setLinkOpen(null);
+                                  }}
+                                >
+                                  {sg.title}
+                                </button>
+                              </li>
+                            ))}
+                          </ul>
+                        )}
+                      </div>
+                    )}
+                    {r.link && (
+                      <div className="ed-linkchip">
+                        <span>
+                          {L.linkPhrase} <b>«&nbsp;{r.link.title}&nbsp;»</b>
+                        </span>
+                        <button type="button" aria-label={L.linkRemove} title={L.linkRemove} onClick={() => editRow(setSteps, g.id, r.id, { link: null })}>
+                          ✕
+                        </button>
+                      </div>
+                    )}
                     {r.photo && (
                       <div className="ed-stepimg">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
