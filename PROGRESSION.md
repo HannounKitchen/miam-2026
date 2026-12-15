@@ -8,7 +8,7 @@
 > Étape en cours : **fin de Phase 3** (site public). Il reste surtout : liste de courses + recherche instantanée (autocomplétion) = phases ultérieures.
 > Site en ligne : https://miam-2026.vercel.app (variables d'env. Vercel ajoutées par Noam ✅ — la vraie version s'affiche).
 > Identité validée : crème #FCF9F4, encre #241C17, accent terre cuite #DD6B1F, sauge #6F7D57, taupe #7A6E63 ; titres Fraunces + texte Geist.
-> Prochaine action : **photos** — 97 photos rattachées + compressées + SQL prêt (voir Phase 4). **En attente de Noam** : `supabase login` + bucket public `recipes`, puis Claude finit l'upload. **Ensuite** : passe de vérification page par page vs maquettes (voir « Lot du 15 déc. »).
+> Prochaine action : **corrections page par page** — les pages codées ont dérivé des maquettes validées. Attaquer les manques un par un (voir « Lot du 15 déc. »), en commençant probablement par la **page recette** (nutrition, ingrédients cliquables, portions, liste de courses, zéro gras, renvois entre recettes, slider recos). ✅ Photos ré-hébergées sur Supabase Storage (97 recettes, vérifié en ligne).
 
 ---
 
@@ -76,7 +76,7 @@ Le pourcentage global est pondéré par le temps estimé de chaque phase (34 h a
 ### Phase 4 — Migration
 - [x] **Script d'import des 127 recettes — écrit + validé (14 déc.)** : `supabase/migrations/0002_import_recipes.sql`, généré depuis l'export WordPress (désérialisation des métadonnées Delicious Recipes). 127 recettes (ingrédients qté/unité/nom par sections, étapes titre+texte+photo), 12 catégories FR+HE, 15 mises en avant (« Coup de cœur »), 315 liaisons. Temps → minutes, difficultés mappées, unités traduites, JSON tous validés. **Reste à Noam : lancer ce SQL dans Supabase** (après 0001).
 - [x] **Affichage des photos corrigé (15 déc.)** : lien photo↔recette vérifié **correct** (pas d'inversion) ; le vrai souci était le **cadrage** des photos portrait → résolu (Next Image, ratio 4:3, optimisation + alt). Les plats sont nets sur les cartes et la page recette.
-- [~] **Ré-hébergement des photos — préparé (15 déc.)** : dossier `Photos/` (184 fichiers) rattaché automatiquement aux recettes par nom → **72 exactes + 25 approchées = 97 photos** compressées (sips, ~1600px/JPEG, 73 Mo), **nommées par id (UUID)** pour être URL-safe et stables. Migration `supabase/migrations/0003_cover_images.sql` prête (97 `update`). **Reste à Noam** : `supabase login` + créer le bucket public `recipes` ; Claude fait ensuite l'upload. 24 recettes sans photo + 6 covers encore sur OVH (voir lot du 15 déc.).
+- [x] **Ré-hébergement des photos — FAIT (15 déc.)** : dossier `Photos/` (184 fichiers) rattaché automatiquement par nom → **72 exactes + 25 approchées = 97 photos** compressées (sips, ~1600px/JPEG) et **nommées par id (UUID)**, **uploadées dans Supabase Storage** (bucket public `recipes`), accès public vérifié (HTTP 200). Migration `0003_cover_images.sql` **appliquée** : 97 recettes pointent vers Storage. Rendu **vérifié en direct** sur le site (fini la dépendance OVH pour ces 97). **Restent** : 24 recettes sans photo + 6 covers encore sur OVH + images d'étapes (voir lot du 15 déc.).
 - [ ] Vérification recette par recette (titres bruts à corriger en admin, ex. « Saumon,soja,sylan » ; 1 recette corbeille `__trashed-3` à masquer)
 
 ### Phase 5 — Espace admin
