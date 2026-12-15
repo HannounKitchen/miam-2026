@@ -110,6 +110,80 @@ export async function getCategoryCounts(): Promise<Record<string, number>> {
   return out;
 }
 
+export interface SearchItem {
+  id: string;
+  slug: string;
+  title_fr: string;
+  title_he: string | null;
+  cover_image: string | null;
+  total_min: number | null;
+  difficulty: Recipe["difficulty"];
+  is_featured: boolean;
+  cats: string[]; // slugs de catégories
+  holiday: boolean;
+}
+
+export interface SearchChip {
+  slug: string;
+  label_fr: string;
+  label_he: string | null;
+}
+
+/** Index complet pour la recherche instantanée côté client. */
+export async function getSearchIndex(): Promise<{ items: SearchItem[]; chips: SearchChip[] }> {
+  const sb = await createClient();
+  const [recRes, linkRes] = await Promise.all([
+    sb.from("recipes").select(CARD_COLS).eq("status", "published"),
+    sb
+      .from("recipe_categories")
+      .select("recipe_id, categories!inner(slug,type,name_fr,name_he,display_order)"),
+  ]);
+  if (recRes.error) throw recRes.error;
+  if (linkRes.error) throw linkRes.error;
+
+  type Cat = { slug: string; type: string; name_fr: string; name_he: string | null; display_order: number };
+  const byRecipe = new Map<string, Cat[]>();
+  const courseChips = new Map<string, SearchChip & { order: number }>();
+
+  for (const row of (linkRes.data ?? []) as { recipe_id: string; categories: Cat | Cat[] }[]) {
+    const cat = Array.isArray(row.categories) ? row.categories[0] : row.categories;
+    if (!cat) continue;
+    const list = byRecipe.get(row.recipe_id) ?? [];
+    list.push(cat);
+    byRecipe.set(row.recipe_id, list);
+    if (cat.type === "course" && !courseChips.has(cat.slug)) {
+      courseChips.set(cat.slug, {
+        slug: cat.slug,
+        label_fr: cat.name_fr,
+        label_he: cat.name_he,
+        order: cat.display_order ?? 999,
+      });
+    }
+  }
+
+  const items: SearchItem[] = ((recRes.data ?? []) as RecipeCard[]).map((r) => {
+    const cats = byRecipe.get(r.id) ?? [];
+    return {
+      id: r.id,
+      slug: r.slug,
+      title_fr: r.title_fr,
+      title_he: r.title_he,
+      cover_image: r.cover_image,
+      total_min: (r.prep_time_min ?? 0) + (r.cook_time_min ?? 0) + (r.rest_time_min ?? 0) || null,
+      difficulty: r.difficulty,
+      is_featured: r.is_featured,
+      cats: cats.map((c) => c.slug),
+      holiday: cats.some((c) => c.type === "holiday"),
+    };
+  });
+
+  const chips = [...courseChips.values()]
+    .sort((a, b) => a.order - b.order)
+    .map(({ slug, label_fr, label_he }) => ({ slug, label_fr, label_he }));
+
+  return { items, chips };
+}
+
 /** Recherche plein texte simple sur le titre français. */
 export async function searchRecipes(query: string, limit = 30): Promise<RecipeCard[]> {
   const q = query.trim();

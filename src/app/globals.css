@@ -383,6 +383,66 @@ nav.links .season-link:hover .season-arr{transform:translateX(3px)}
   .cat-sec .chead h2{font-size:22px}
 }
 
+/* Page Recherche (recherche instantanée) */
+.bigsearch{position:relative;max-width:700px;margin-top:20px}
+.bigsearch .field{display:flex;align-items:center;gap:13px;background:var(--panel);border:1.5px solid var(--line);border-radius:16px;padding:15px 18px;transition:border-color .15s,box-shadow .15s}
+.bigsearch .field:focus-within{border-color:var(--accent);box-shadow:0 0 0 4px var(--accent-soft)}
+.bigsearch .field>svg{width:22px;height:22px;color:var(--muted);flex:none}
+.bigsearch input{border:0;background:transparent;font-family:inherit;font-size:17px;color:var(--ink);width:100%;outline:none}
+.bigsearch input::placeholder{color:var(--muted)}
+.bigsearch .clear{border:0;background:var(--cream);color:var(--muted);width:30px;height:30px;border-radius:50%;cursor:pointer;display:none;align-items:center;justify-content:center;flex:none}
+.bigsearch .clear svg{width:16px;height:16px}
+.bigsearch .clear.show{display:flex}
+.filters{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px;align-items:center}
+.filters .flabel{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:600;margin-right:2px}
+.chip{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:8px 15px;font-size:13.5px;color:var(--muted);cursor:pointer;font-family:inherit;transition:background .15s,border-color .15s,color .15s}
+.chip:hover{border-color:var(--accent);color:var(--accent-deep)}
+.chip.active{background:var(--accent);border-color:var(--accent);color:#fff}
+.resbar{display:flex;align-items:baseline;justify-content:space-between;gap:16px;margin:40px 0 20px;flex-wrap:wrap}
+.resbar b{font-family:"Fraunces",serif;font-weight:600;font-size:22px}
+.resbar .sort{color:var(--muted);font-size:13.5px;display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+.resbar .sort svg{width:15px;height:15px}
+@media(max-width:760px){
+  .filters{gap:8px}
+  .chip{padding:7px 13px;font-size:12.5px}
+  .filters .flabel{width:100%;margin-bottom:-4px}
+}
+
+/* Page À propos */
+.ap-banner{height:clamp(240px,34vw,400px);margin-top:40px;border-radius:22px;background:linear-gradient(135deg,#e7b07a,#c2702f);border:1px solid var(--line);position:relative;overflow:hidden;box-shadow:0 26px 54px -30px rgba(120,70,25,.6)}
+.ap-banner img{object-fit:cover}
+.ap-banner .ph-label{position:absolute;left:0;right:0;bottom:0;padding:20px 24px;color:#fff;font-size:14px;font-weight:500;background:linear-gradient(transparent,rgba(60,30,10,.6));z-index:1}
+.ap-body{max-width:760px;margin:38px auto 0}
+.ap-body h1{font-family:"Fraunces",serif;font-weight:600;font-size:clamp(34px,4vw,50px);line-height:1.05;letter-spacing:-.015em;margin:14px 0 16px}
+.ap-body .lead{font-family:"Fraunces",serif;font-weight:500;font-size:clamp(18px,1.5vw,21px);line-height:1.5;color:var(--ink);max-width:48ch}
+.ap-prose{max-width:none;margin:26px 0 0}
+.ap-prose p{font-size:17px;line-height:1.95;color:#3a2f27;margin-bottom:20px}
+.ap-prose p b{font-weight:600;color:var(--ink)}
+.ap-sign{font-family:"Fraunces",serif;font-style:italic;font-size:20px;color:var(--ink);margin-top:2px}
+.ap-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin:56px auto 8px;max-width:760px}
+.ap-c{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:24px 20px;text-align:center}
+.ap-c .ico{width:48px;height:48px;border-radius:13px;background:var(--accent-soft);color:var(--accent-deep);display:flex;align-items:center;justify-content:center;margin:0 auto 13px}
+.ap-c .ico svg{width:25px;height:25px}
+.ap-c b{font-family:"Fraunces",serif;font-weight:600;font-size:20px;display:block}
+.ap-c small{color:var(--muted);font-size:13px;display:block;margin-top:5px;line-height:1.5}
+.ap-contact{margin:48px auto 0;max-width:760px;background:linear-gradient(160deg,#fbeede,#f7e6d2);border:1px solid #f0d9bd;border-radius:24px;padding:40px 30px;text-align:center}
+.ap-contact h2{font-family:"Fraunces",serif;font-weight:600;font-size:27px;margin-bottom:8px}
+.ap-contact p{color:var(--muted);font-size:15px;max-width:48ch;margin:0 auto 20px;line-height:1.7}
+.ap-contact .btn{display:inline-flex;align-items:center;gap:9px;background:var(--accent);color:#fff;border-radius:999px;padding:13px 24px;font-weight:600;font-size:15px;border:1px solid var(--accent);box-shadow:0 10px 24px -12px var(--accent);transition:transform .15s,background .15s}
+.ap-contact .btn:hover{background:var(--accent-deep);border-color:var(--accent-deep);transform:translateY(-2px)}
+.ap-contact .btn svg{width:18px;height:18px}
+@media(max-width:760px){
+  .ap-banner{height:clamp(190px,52vw,300px);margin-top:22px;border-radius:16px}
+  .ap-body{margin-top:24px}
+  .ap-body h1 br{display:none}
+  .ap-prose{max-width:none;margin-top:4px}
+  .ap-prose p{font-size:15.5px;line-height:1.85}
+  .ap-cards{grid-template-columns:1fr;gap:12px;margin-top:34px}
+  .ap-c{display:flex;align-items:center;gap:14px;text-align:left;padding:16px}
+  .ap-c .ico{margin:0;flex:none}
+  .ap-contact{padding:26px 20px;margin-top:40px}
+}
+
 /* Pages « bientôt disponible » (connexion / ajouter) */
 .soon{max-width:60ch;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:28px 26px;display:flex;flex-direction:column;gap:18px;align-items:flex-start}
 .soon p{color:var(--muted);font-size:16px;line-height:1.7;margin:0}
