@@ -128,7 +128,8 @@ nav.links a:hover{color:var(--ink)}
 .cats{display:flex;gap:12px;flex-wrap:wrap}
 .cat{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 20px;display:flex;align-items:center;gap:12px;font-weight:500;flex:1;min-width:150px}
 .cat:hover{border-color:var(--accent)}
-.cat .ic{width:40px;height:40px;border-radius:12px;background:var(--accent-soft);display:flex;align-items:center;justify-content:center;color:var(--accent-deep);font-family:"Fraunces",serif;font-size:18px}
+.cat .ic{width:40px;height:40px;border-radius:12px;background:var(--accent-soft);display:flex;align-items:center;justify-content:center;color:var(--accent-deep);font-family:"Fraunces",serif;font-size:18px;flex:none}
+.cat .ic svg{width:23px;height:23px}
 .cat small{display:block;color:var(--muted);font-weight:400;font-size:13px}
 
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
@@ -372,6 +373,8 @@ nav.links .season-link:hover .season-arr{transform:translateX(3px)}
 .ctile .cph.g{background:linear-gradient(135deg,#d7b2d0,#8a5f86)}
 .ctile .cph.h{background:linear-gradient(135deg,#9fc3c0,#4f7d79)}
 .ctile .count{background:rgba(255,255,255,.92);color:var(--accent-deep);font-size:11px;font-weight:600;padding:4px 10px;border-radius:999px;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.ctile .cicon{position:absolute;top:12px;right:12px;width:40px;height:40px;border-radius:12px;background:rgba(255,255,255,.9);color:var(--accent-deep);display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,.1)}
+.ctile .cicon svg{width:23px;height:23px}
 .ctile .cbody{padding:14px 16px 17px}
 .ctile h3{font-family:"Fraunces",serif;font-weight:600;font-size:19px;line-height:1.15}
 @media(max-width:760px){

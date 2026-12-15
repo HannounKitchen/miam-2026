@@ -10,7 +10,8 @@ import { getLang, uiStrings, pick } from "@/lib/i18n";
 import RecipeCard from "@/components/RecipeCard";
 import Rail from "@/components/Rail";
 import RandomButton from "@/components/RandomButton";
-import { holidayEmoji } from "@/lib/holidays";
+import { mergeHolidays } from "@/lib/holidays";
+import { categoryIcon } from "@/lib/categoryIcons";
 
 export default async function Home() {
   const lang = await getLang();
@@ -24,7 +25,10 @@ export default async function Home() {
   ]);
 
   const courses = categories.filter((c) => c.type === "course");
-  const holidays = categories.filter((c) => c.type === "holiday");
+  const holidayTiles = mergeHolidays(
+    categories.filter((c) => c.type === "holiday"),
+    counts,
+  );
 
   // slugs pour le bouton « au hasard »
   const randomSlugs = Array.from(
@@ -101,7 +105,7 @@ export default async function Home() {
               const n = counts[c.id] ?? 0;
               return (
                 <Link className="cat" key={c.id} href={`/categories/${c.slug}`}>
-                  <div className="ic">{name.charAt(0)}</div>
+                  <div className="ic">{categoryIcon(c.slug, c.name_fr)}</div>
                   <div>
                     {name}
                     <small>
@@ -128,29 +132,23 @@ export default async function Home() {
         <div className="about-photo" />
       </div>
 
-      {/* Cuisiner pour les fêtes */}
-      {holidays.length > 0 && (
-        <div className="sec fetes">
-          <div className="head">
-            <h2 className="serif">{s["home.holidays"]}</h2>
-          </div>
-          <div className="fete-row">
-            {holidays.map((c) => {
-              const name = pick(c.name_fr, c.name_he, lang);
-              const n = counts[c.id] ?? 0;
-              return (
-                <Link className="fete" key={c.id} href={`/categories/${c.slug}`}>
-                  <span className="femoji">{holidayEmoji(c.name_fr || name)}</span>
-                  <span className="fname">{name}</span>
-                  <small>
-                    {n} {s["unit.recipesCount"]}
-                  </small>
-                </Link>
-              );
-            })}
-          </div>
+      {/* Cuisiner pour les fêtes — toutes les fêtes, même sans recette */}
+      <div className="sec fetes">
+        <div className="head">
+          <h2 className="serif">{s["home.holidays"]}</h2>
         </div>
-      )}
+        <div className="fete-row">
+          {holidayTiles.map((h) => (
+            <Link className="fete" key={h.slug} href={`/categories/${h.slug}`}>
+              <span className="femoji">{h.emoji}</span>
+              <span className="fname">{lang === "he" ? h.name_he : h.name_fr}</span>
+              <small>
+                {h.count} {s["unit.recipesCount"]}
+              </small>
+            </Link>
+          ))}
+        </div>
+      </div>
 
       {/* Les plus appréciées — lecture auto */}
       {popular.length > 0 && (

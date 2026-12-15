@@ -3,11 +3,17 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { getCategories, getRecipesByCategory } from "@/lib/recipes";
 import { getLang, pick, t } from "@/lib/i18n";
+import { CANONICAL_HOLIDAYS } from "@/lib/holidays";
 import RecipeCard from "@/components/RecipeCard";
 
 async function findCategory(slug: string) {
   const cats = await getCategories();
-  return cats.find((c) => c.slug === slug) ?? null;
+  const db = cats.find((c) => c.slug === slug);
+  if (db) return { name_fr: db.name_fr, name_he: db.name_he as string | null };
+  // Fête canonique pas encore en base → page vide gracieuse (recettes taguées plus tard)
+  const h = CANONICAL_HOLIDAYS.find((x) => x.slug === slug);
+  if (h) return { name_fr: h.name_fr, name_he: h.name_he };
+  return null;
 }
 
 export async function generateMetadata({
