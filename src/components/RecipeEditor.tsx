@@ -33,26 +33,50 @@ export type EditorLabels = {
   sectionPh: string;
   removeSection: string;
   stepPhoto: string;
+  reorder: string;
   tip: string;
   tipOpt: string;
   tipPh: string;
   remove: string;
   saveTitle: string;
-  saveInfo: string;
+  infoMember: string;
+  infoAdmin: string;
   draft: string;
-  publish: string;
   saved: string;
-  soon: string;
+  publishMine: string;
+  publishedMine: string;
+  publishAll: string;
+  publishedAll: string;
+  toModeration: string;
+  sentModeration: string;
+  roleLabel: string;
+  roleMember: string;
+  roleAdmin: string;
   categories: { value: string; label: string }[];
 };
 
 type Row = { id: number; text: string; photo?: string | null };
 type Group = { id: number; name: string; rows: Row[] };
-const DRAFT_KEY = "hk_recipe_draft_v2";
 type Time = { v: string; u: string };
+type Role = "member" | "admin";
+type Pub = null | "mine" | "all" | "mod";
+
+const DRAFT_KEY = "hk_recipe_draft_v2";
+const ROLE_KEY = "hk_role_preview";
 const numOnly = (s: string) => s.replace(/[^\d]/g, "");
 
-/** Défini HORS du composant : sinon il est recréé à chaque frappe et le champ perd le focus (clavier qui se ferme). */
+/** Déplace l'élément `from` à la place de l'élément `to`. */
+function reorderBy<T extends { id: number }>(arr: T[], from: number, to: number): T[] {
+  const i = arr.findIndex((x) => x.id === from);
+  const j = arr.findIndex((x) => x.id === to);
+  if (i < 0 || j < 0 || i === j) return arr;
+  const c = [...arr];
+  const [m] = c.splice(i, 1);
+  c.splice(j, 0, m);
+  return c;
+}
+
+/** Défini HORS du composant : sinon il est recréé à chaque frappe et le champ perd le focus. */
 function TimeField({
   label,
   val,
@@ -87,17 +111,34 @@ function TimeField({
   );
 }
 
-/** Éditeur de recette (interface active ; l'enregistrement en base arrive avec la connexion).
- *  Photo : clic sur la case → ouvre la galerie de l'appareil. Brouillon : sauvegardé sur l'appareil. */
+const GRIP = (
+  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+    <circle cx="9" cy="6" r="1.7" />
+    <circle cx="15" cy="6" r="1.7" />
+    <circle cx="9" cy="12" r="1.7" />
+    <circle cx="15" cy="12" r="1.7" />
+    <circle cx="9" cy="18" r="1.7" />
+    <circle cx="15" cy="18" r="1.7" />
+  </svg>
+);
+
+const CHECK = (
+  <svg className="ed-check" viewBox="0 0 52 52" aria-hidden="true">
+    <circle className="ed-check-c" cx="26" cy="26" r="23" fill="none" />
+    <path className="ed-check-p" fill="none" d="M15 27l8 8 15-17" />
+  </svg>
+);
+
+/** Éditeur de recette (interface active ; l'enregistrement en base arrive avec la connexion). */
 export default function RecipeEditor({ labels: L }: { labels: EditorLabels }) {
   const fileRef = useRef<HTMLInputElement>(null);
   const nextId = useRef(10);
   const [photo, setPhoto] = useState<string | null>(null);
   const [title, setTitle] = useState("");
   const [desc, setDesc] = useState("");
-  const [prep, setPrep] = useState({ v: "", u: "min" });
-  const [cook, setCook] = useState({ v: "", u: "min" });
-  const [rest, setRest] = useState({ v: "", u: "min" });
+  const [prep, setPrep] = useState<Time>({ v: "", u: "min" });
+  const [cook, setCook] = useState<Time>({ v: "", u: "min" });
+  const [rest, setRest] = useState<Time>({ v: "", u: "min" });
   const [servings, setServings] = useState("");
   const [difficulty, setDifficulty] = useState("easy");
   const [category, setCategory] = useState(L.categories[0]?.value ?? "");
@@ -109,14 +150,19 @@ export default function RecipeEditor({ labels: L }: { labels: EditorLabels }) {
   ]);
   const [tip, setTip] = useState("");
   const [flash, setFlash] = useState("");
+  const [dragId, setDragId] = useState<number | null>(null);
+  const [role, setRole] = useState<Role>("member");
+  const [pub, setPub] = useState<Pub>(null);
 
-  // Libère l'aperçu de la photo
+  type SetG = React.Dispatch<React.SetStateAction<Group[]>>;
+  const newId = () => nextId.current++;
+
+  // ---- photo principale
   useEffect(() => {
     return () => {
       if (photo) URL.revokeObjectURL(photo);
     };
   }, [photo]);
-
   const onFile = (e: React.ChangeEvent<HTMLInputElement>) => {
     const f = e.target.files?.[0];
     if (!f) return;
@@ -124,8 +170,7 @@ export default function RecipeEditor({ labels: L }: { labels: EditorLabels }) {
     setPhoto(URL.createObjectURL(f));
   };
 
-  type SetG = React.Dispatch<React.SetStateAction<Group[]>>;
-  const newId = () => nextId.current++;
+  // ---- lignes / sections
   const addRow = (set: SetG, gid: number) =>
     set((g) => g.map((x) => (x.id === gid ? { ...x, rows: [...x.rows, { id: newId(), text: "" }] } : x)));
   const delRow = (set: SetG, gid: number, id: number) =>
@@ -142,20 +187,59 @@ export default function RecipeEditor({ labels: L }: { labels: EditorLabels }) {
     );
   const addGroup = (set: SetG) =>
     set((g) => [...g, { id: newId(), name: "", rows: [{ id: newId(), text: "" }] }]);
-  const delGroup = (set: SetG, gid: number) => set((g) => (g.length > 1 ? g.filter((x) => x.id !== gid) : g));
+  const delGroup = (set: SetG, gid: number) =>
+    set((g) => (g.length > 1 ? g.filter((x) => x.id !== gid) : g));
   const nameGroup = (set: SetG, gid: number, name: string) =>
     set((g) => g.map((x) => (x.id === gid ? { ...x, name } : x)));
   const pickStepPhoto = (gid: number, id: number, f?: File) => {
-    if (!f) return;
-    editRow(setSteps, gid, id, { photo: URL.createObjectURL(f) });
+    if (f) editRow(setSteps, gid, id, { photo: URL.createObjectURL(f) });
   };
 
+  // ---- glisser-déposer (souris + tactile) via une poignée
+  const startDrag = (
+    e: React.PointerEvent,
+    key: string,
+    id: number,
+    move: (from: number, to: number) => void,
+  ) => {
+    e.preventDefault();
+    setDragId(id);
+    const onMove = (ev: PointerEvent) => {
+      if (ev.clientY < 90) window.scrollBy(0, -14);
+      else if (ev.clientY > window.innerHeight - 90) window.scrollBy(0, 14);
+      const els = Array.from(document.querySelectorAll<HTMLElement>(`[data-dk="${key}"]`));
+      const cur = els.findIndex((el) => Number(el.dataset.did) === id);
+      const over = els.findIndex((el) => {
+        const r = el.getBoundingClientRect();
+        return ev.clientY >= r.top && ev.clientY <= r.bottom;
+      });
+      if (over < 0 || over === cur) return;
+      const r = els[over].getBoundingClientRect();
+      const mid = r.top + r.height / 2;
+      // ne bascule qu'après avoir franchi le milieu de la cible (évite le va-et-vient)
+      if ((over > cur && ev.clientY > mid) || (over < cur && ev.clientY < mid)) {
+        move(id, Number(els[over].dataset.did));
+      }
+    };
+    const end = () => {
+      setDragId(null);
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", end);
+      window.removeEventListener("pointercancel", end);
+    };
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("pointerup", end);
+    window.addEventListener("pointercancel", end);
+  };
+  const moveRow = (set: SetG, gid: number) => (from: number, to: number) =>
+    set((g) => g.map((x) => (x.id === gid ? { ...x, rows: reorderBy(x.rows, from, to) } : x)));
+  const moveGroup = (set: SetG) => (from: number, to: number) => set((g) => reorderBy(g, from, to));
+
+  // ---- brouillon local
   const say = (m: string) => {
     setFlash(m);
     setTimeout(() => setFlash(""), 3500);
   };
-
-  // Brouillon local (texte seulement : la photo sera envoyée avec la connexion)
   const saveDraft = () => {
     try {
       localStorage.setItem(
@@ -165,15 +249,13 @@ export default function RecipeEditor({ labels: L }: { labels: EditorLabels }) {
           steps: steps.map((g) => ({ ...g, rows: g.rows.map((r) => ({ id: r.id, text: r.text })) })),
         }),
       );
-      say(L.saved);
-    } catch {
-      say(L.saved);
-    }
+    } catch {}
+    say(L.saved);
   };
-
-  // Restaure le brouillon
   useEffect(() => {
     try {
+      const r = localStorage.getItem(ROLE_KEY);
+      if (r === "admin" || r === "member") setRole(r);
       const raw = localStorage.getItem(DRAFT_KEY);
       if (!raw) return;
       const d = JSON.parse(raw);
@@ -192,11 +274,46 @@ export default function RecipeEditor({ labels: L }: { labels: EditorLabels }) {
     } catch {}
   }, []);
 
+  const toggleRole = () => {
+    const n: Role = role === "member" ? "admin" : "member";
+    setRole(n);
+    setPub(null);
+    try {
+      localStorage.setItem(ROLE_KEY, n);
+    } catch {}
+  };
+
+  // ---- blocs réutilisables
+  const renderHead = (set: SetG, g: Group) => (
+    <div className="ed-ghead" key="head">
+      <button
+        type="button"
+        className="ed-grip"
+        aria-label={L.reorder}
+        title={L.reorder}
+        onPointerDown={(e) => startDrag(e, set === setIngs ? "ingG" : "stepG", g.id, moveGroup(set))}
+      >
+        {GRIP}
+      </button>
+      <input
+        type="text"
+        className="ed-gname"
+        placeholder={L.sectionPh}
+        value={g.name}
+        onChange={(e) => nameGroup(set, g.id, e.target.value)}
+      />
+      <button type="button" className="ed-del" aria-label={L.removeSection} onClick={() => delGroup(set, g.id)}>
+        ✕
+      </button>
+    </div>
+  );
+
+  const cls = (id: number, base: string) => (dragId === id ? `${base} dragging` : base);
+
   return (
-    <form className="ed-form" onSubmit={(e) => e.preventDefault()}>
+    <form className={dragId ? "ed-form is-dragging" : "ed-form"} onSubmit={(e) => e.preventDefault()}>
       <section className="ed-card">
         <div className="ed-top">
-          {/* Clic → galerie de l'appareil */}
           <button
             type="button"
             className={photo ? "ed-photo has" : "ed-photo"}
@@ -217,13 +334,7 @@ export default function RecipeEditor({ labels: L }: { labels: EditorLabels }) {
             )}
             {photo && <span className="ed-photo-chg">{L.photoChange}</span>}
           </button>
-          <input
-            ref={fileRef}
-            type="file"
-            accept="image/*"
-            hidden
-            onChange={onFile}
-          />
+          <input ref={fileRef} type="file" accept="image/*" hidden onChange={onFile} />
           <div className="ed-top-fields">
             <label className="fld">
               <span>{L.title}</span>
@@ -281,25 +392,21 @@ export default function RecipeEditor({ labels: L }: { labels: EditorLabels }) {
 
       <section className="ed-card">
         <h2 className="ed-ttl">{L.ingredients}</h2>
-        {ings.map((g, gi) => (
-          <div className="ed-group" key={g.id}>
-            {gi > 0 && (
-              <div className="ed-ghead">
-                <input
-                  type="text"
-                  className="ed-gname"
-                  placeholder={L.sectionPh}
-                  value={g.name}
-                  onChange={(e) => nameGroup(setIngs, g.id, e.target.value)}
-                />
-                <button type="button" className="ed-del" aria-label={L.removeSection} onClick={() => delGroup(setIngs, g.id)}>
-                  ✕
-                </button>
-              </div>
-            )}
+        {ings.map((g) => (
+          <div className={cls(g.id, "ed-group")} key={g.id} data-dk="ingG" data-did={g.id}>
+            {ings.length > 1 && renderHead(setIngs, g)}
             <div className="ed-list">
               {g.rows.map((r) => (
-                <div className="ed-row" key={r.id}>
+                <div className={cls(r.id, "ed-row")} key={r.id} data-dk={`ing${g.id}`} data-did={r.id}>
+                  <button
+                    type="button"
+                    className="ed-grip"
+                    aria-label={L.reorder}
+                    title={L.reorder}
+                    onPointerDown={(e) => startDrag(e, `ing${g.id}`, r.id, moveRow(setIngs, g.id))}
+                  >
+                    {GRIP}
+                  </button>
                   <input
                     type="text"
                     placeholder={L.ingPh}
@@ -327,51 +434,51 @@ export default function RecipeEditor({ labels: L }: { labels: EditorLabels }) {
         {steps.map((g, gi) => {
           const before = steps.slice(0, gi).reduce((n, x) => n + x.rows.length, 0);
           return (
-            <div className="ed-group" key={g.id}>
-              {gi > 0 && (
-                <div className="ed-ghead">
-                  <input
-                    type="text"
-                    className="ed-gname"
-                    placeholder={L.sectionPh}
-                    value={g.name}
-                    onChange={(e) => nameGroup(setSteps, g.id, e.target.value)}
-                  />
-                  <button type="button" className="ed-del" aria-label={L.removeSection} onClick={() => delGroup(setSteps, g.id)}>
-                    ✕
-                  </button>
-                </div>
-              )}
+            <div className={cls(g.id, "ed-group")} key={g.id} data-dk="stepG" data-did={g.id}>
+              {steps.length > 1 && renderHead(setSteps, g)}
               <div className="ed-list">
                 {g.rows.map((r, i) => (
-                  <div className="ed-stepwrap" key={r.id}>
+                  <div className={cls(r.id, "ed-stepwrap")} key={r.id} data-dk={`step${g.id}`} data-did={r.id}>
                     <div className="ed-step">
-                      <span className="ed-num">{before + i + 1}</span>
+                      <div className="ed-lcol">
+                        <span className="ed-num">{before + i + 1}</span>
+                        <button
+                          type="button"
+                          className="ed-grip"
+                          aria-label={L.reorder}
+                          title={L.reorder}
+                          onPointerDown={(e) => startDrag(e, `step${g.id}`, r.id, moveRow(setSteps, g.id))}
+                        >
+                          {GRIP}
+                        </button>
+                      </div>
                       <textarea
-                        rows={2}
+                        rows={3}
                         placeholder={L.stepPh}
                         value={r.text}
                         onChange={(e) => editRow(setSteps, g.id, r.id, { text: e.target.value })}
                       />
-                      <label className="ed-del ed-gal" title={L.stepPhoto} aria-label={L.stepPhoto}>
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                          <rect x="3" y="4" width="18" height="16" rx="2.5" />
-                          <circle cx="9" cy="10" r="1.7" />
-                          <path d="M21 16l-5-5-8 8" />
-                        </svg>
-                        <input
-                          type="file"
-                          accept="image/*"
-                          hidden
-                          onChange={(e) => {
-                            pickStepPhoto(g.id, r.id, e.target.files?.[0]);
-                            e.target.value = "";
-                          }}
-                        />
-                      </label>
-                      <button type="button" className="ed-del" aria-label={L.remove} onClick={() => delRow(setSteps, g.id, r.id)}>
-                        ✕
-                      </button>
+                      <div className="ed-rcol">
+                        <button type="button" className="ed-del" aria-label={L.remove} onClick={() => delRow(setSteps, g.id, r.id)}>
+                          ✕
+                        </button>
+                        <label className="ed-del ed-gal" title={L.stepPhoto} aria-label={L.stepPhoto}>
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                            <rect x="3" y="4" width="18" height="16" rx="2.5" />
+                            <circle cx="9" cy="10" r="1.7" />
+                            <path d="M21 16l-5-5-8 8" />
+                          </svg>
+                          <input
+                            type="file"
+                            accept="image/*"
+                            hidden
+                            onChange={(e) => {
+                              pickStepPhoto(g.id, r.id, e.target.files?.[0]);
+                              e.target.value = "";
+                            }}
+                          />
+                        </label>
+                      </div>
                     </div>
                     {r.photo && (
                       <div className="ed-stepimg">
@@ -404,19 +511,42 @@ export default function RecipeEditor({ labels: L }: { labels: EditorLabels }) {
       </section>
 
       <section className="ed-publish">
-        <div className="ed-pub-info">
-          <b>{L.saveTitle}</b>
-          <small>{L.saveInfo}</small>
-        </div>
-        <div className="ed-pub-actions">
-          <button type="button" className="pbtn" onClick={saveDraft}>
-            {L.draft}
-          </button>
-          <button type="button" className="pbtn primary" onClick={() => say(L.soon)}>
-            {L.publish}
-          </button>
-        </div>
+        {pub === null ? (
+          <>
+            <div className="ed-pub-info">
+              <b>{L.saveTitle}</b>
+              <small>{role === "admin" ? L.infoAdmin : L.infoMember}</small>
+            </div>
+            <div className="ed-pub-actions">
+              <button type="button" className="pbtn" onClick={saveDraft}>
+                {L.draft}
+              </button>
+              <button type="button" className="pbtn primary" onClick={() => setPub("mine")}>
+                {L.publishMine}
+              </button>
+            </div>
+          </>
+        ) : (
+          <div className="ed-done" role="status" aria-live="polite" key={pub}>
+            {CHECK}
+            <div>
+              <b>{pub === "mine" ? L.publishedMine : pub === "all" ? L.publishedAll : L.sentModeration}</b>
+              {pub === "mine" && (
+                <button
+                  type="button"
+                  className="ed-moderation"
+                  onClick={() => setPub(role === "admin" ? "all" : "mod")}
+                >
+                  {role === "admin" ? L.publishAll : L.toModeration}
+                </button>
+              )}
+            </div>
+          </div>
+        )}
         {flash && <p className="ed-flash">{flash}</p>}
+        <button type="button" className="ed-roletoggle" onClick={toggleRole}>
+          {L.roleLabel} <b>{role === "admin" ? L.roleAdmin : L.roleMember}</b>
+        </button>
       </section>
     </form>
   );

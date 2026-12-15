@@ -26,8 +26,8 @@ export default async function AddRecipePage() {
     prep: he ? "הכנה" : "Préparation",
     cook: he ? "בישול" : "Cuisson",
     rest: he ? "מנוחה" : "Repos",
-    min: he ? "דקות" : "minutes",
-    hour: he ? "שעות" : "heures",
+    min: he ? "דק׳" : "min",
+    hour: he ? "שע׳" : "h",
     servings: he ? "מנות" : "Portions",
     servingsPh: "4",
     difficulty: he ? "רמת קושי" : "Difficulté",
@@ -44,19 +44,30 @@ export default async function AddRecipePage() {
     addSection: he ? "הוספת פרק (למשל: לקרם)" : "Ajouter une section (ex. Pour la crème)",
     sectionPh: he ? "שם הפרק, למשל: לקרם" : "Nom de la section, ex. Pour la crème",
     removeSection: he ? "מחיקת הפרק" : "Supprimer la section",
+    reorder: he ? "גרירה לשינוי סדר" : "Glisser pour réordonner",
     stepPhoto: he ? "הוספת תמונה לשלב" : "Ajouter une photo à cette étape",
     tip: he ? "טיפ של השף" : "Astuce du chef",
     tipOpt: he ? "לא חובה" : "facultatif",
     tipPh: he ? "עצה, וריאציה, תוספת…" : "Un conseil, une variante, un accord…",
     remove: he ? "מחיקה" : "Supprimer",
     saveTitle: he ? "שמירת המתכון" : "Enregistrer la recette",
-    saveInfo: he
-      ? "הטיוטה נשמרת במכשיר. הפרסום באתר יופעל עם ההתחברות."
-      : "Le brouillon est gardé sur cet appareil. La publication sur le site s'activera avec la connexion.",
+    infoMember: he
+      ? "המתכון יישמר אצלך בלבד, ב״המתכונים שלי״."
+      : "La recette sera enregistrée pour vous seul, dans « Mes recettes ».",
+    infoAdmin: he
+      ? "תחילה נשמר אצלך. אחר כך אפשר לפרסם באתר לכולם."
+      : "Elle est d'abord enregistrée pour vous. Vous pourrez ensuite la publier sur le site.",
     draft: he ? "טיוטה" : "Brouillon",
-    publish: he ? "פרסום באתר" : "Publier sur le site",
     saved: he ? "✓ הטיוטה נשמרה במכשיר" : "✓ Brouillon enregistré sur cet appareil",
-    soon: he ? "הפרסום יופעל עם ההתחברות." : "La publication sera active avec la connexion (étape suivante).",
+    publishMine: he ? "פרסום עבורי" : "Publier pour moi",
+    publishedMine: he ? "המתכון פורסם עבורך" : "Recette publiée pour vous",
+    publishAll: he ? "פרסום באתר לכולם" : "Publier sur le site pour tout le monde",
+    publishedAll: he ? "המתכון פורסם באתר" : "Recette publiée sur le site",
+    toModeration: he ? "שליחה לאישור לפרסום באתר" : "Envoyer à la modération pour le site",
+    sentModeration: he ? "נשלח לאישור. תקבלו עדכון." : "Envoyée à la modération, en attente d'approbation",
+    roleLabel: he ? "תצוגה מקדימה של תפקיד:" : "Aperçu du rôle :",
+    roleMember: he ? "חבר" : "membre",
+    roleAdmin: he ? "מנהל" : "admin",
     categories: [
       { value: "entrees", label: he ? "ראשונות" : "Entrées" },
       { value: "plats", label: he ? "עיקריות" : "Plats" },

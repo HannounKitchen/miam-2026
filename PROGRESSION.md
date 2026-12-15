@@ -232,9 +232,9 @@ Le pourcentage global est pondéré par le temps estimé de chaque phase (34 h a
 - ~~Temps nombres + min/h ; case Repos~~ ✅ fait
 - ~~Retirer « Type (casher) »~~ ✅ fait
 - ~~Sections d'ingrédients/d'étapes (« Pour la crème »)~~ ✅ fait (15 déc.)
-- **Réordonner par glisser-déposer** ingrédients et étapes
+- ~~Réordonner par glisser-déposer ingrédients, étapes, sections~~ ✅ fait (poignée, souris + tactile)
 - ~~« Ajouter une photo » → galerie~~ ✅ fait (recette ; étapes à venir)
-- Boutons **Brouillon / Enregistrer** plus lisibles ; « Proposer à Hannoun's Kitchen » **après** enregistrement, en petit, avec ✓
+- ~~Publication selon le rôle~~ ✅ interface faite (15 déc.) : « Publier pour moi » → ✓ vert animé → option discrète (membre : « Envoyer à la modération » ; admin : « Publier sur le site pour tout le monde »). **Reste** : lier au vrai rôle (connexion) + file de modération côté admin pour approuver
 - **R7** — option « **lier une recette** » dans l'éditeur (renvois entre recettes)
 
 **Compte / Connexion (Phase 5)**
