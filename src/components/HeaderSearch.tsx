@@ -92,8 +92,14 @@ export default function HeaderSearch({
     setHl(0);
   }, [q]);
 
-  const goto = (slug: string) => {
+  // Ferme le panneau ET retire le focus du champ → le clavier du téléphone se replie
+  const dismiss = () => {
+    inputRef.current?.blur();
     setOpen(false);
+  };
+
+  const goto = (slug: string) => {
+    dismiss();
     setQ("");
     router.push(`/recettes/${slug}`);
   };
@@ -108,7 +114,10 @@ export default function HeaderSearch({
     } else if (e.key === "Enter") {
       e.preventDefault();
       if (results[hl]) goto(results[hl].it.slug);
-      else if (q.trim()) router.push(`/recherche?q=${encodeURIComponent(q.trim())}`);
+      else if (q.trim()) {
+        dismiss();
+        router.push(`/recherche?q=${encodeURIComponent(q.trim())}`);
+      }
     }
   };
 
@@ -179,7 +188,7 @@ export default function HeaderSearch({
         </div>
 
         <div className="qfoot">
-          <a className="adv" href="/recherche">
+          <a className="adv" href="/recherche" onClick={dismiss}>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <line x1="4" y1="6" x2="20" y2="6" />
               <line x1="7" y1="12" x2="17" y2="12" />
