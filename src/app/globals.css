@@ -112,10 +112,9 @@ nav.links a:hover{color:var(--ink)}
 .feat .top h2{font-family:"Fraunces",serif;font-weight:600;font-size:28px}
 .feat .theme{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent-deep);font-weight:700}
 .feat .theme svg{opacity:.85}
-.rail{display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - 44px)/3);gap:22px;overflow-x:auto;scroll-snap-type:x proximity;padding-bottom:4px;scrollbar-width:none;cursor:grab}
-.rail.dragging{cursor:grabbing;scroll-snap-type:none}
-.rail::-webkit-scrollbar{display:none}
-.rail .card{scroll-snap-align:start}
+.rail{overflow:hidden;position:relative;padding-bottom:4px;cursor:grab;touch-action:pan-y}
+.rail.dragging{cursor:grabbing}
+.rail-track{display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - 44px)/3);gap:22px;width:100%;will-change:transform}
 .slider-dots{display:flex;gap:8px;margin-top:18px;justify-content:center}
 .slider-dots i{width:8px;height:8px;border-radius:50%;background:#e2cdb2;display:block;cursor:pointer;transition:width .28s ease,background .28s ease}
 .slider-dots i.on{width:26px;border-radius:999px;background:var(--accent)}
@@ -209,7 +208,7 @@ nav.links .season-link:hover .season-arr{transform:translateX(3px)}
   .welcome{padding:30px 0 2px;flex-direction:column;align-items:flex-start;gap:0}
   .welcome-actions{display:none}
   .welcome p{font-size:15px;font-style:italic;font-weight:400;line-height:1.32}
-  .rail{grid-auto-columns:89%;gap:15px}
+  .rail-track{grid-auto-columns:89%;gap:15px}
   .right{gap:6px}
   .sec .secsub{margin:-10px 0 16px;font-size:13.5px}
   .grid{grid-template-columns:1fr 1fr;gap:14px}

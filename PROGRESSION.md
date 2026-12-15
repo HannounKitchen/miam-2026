@@ -201,6 +201,27 @@ Le pourcentage global est pondéré par le temps estimé de chaque phase (34 h a
 
 ---
 
+## Lot du 15 déc. 2026 (soir, Noam depuis le téléphone) — en cours
+
+**Ordinateur**
+- [ ] O1 — Bouton **« Ajouter aux favoris »** manquant sur la **page recette** (à côté de Partager)
+- [ ] O2 — **Boutons des apps** (liste de courses) à rendre **cliquables**
+- [ ] O3 — **Pop-up « Ajouter à l'écran d'accueil »** manquant (et cliquable)
+- [ ] O4 — **Icônes dessinées stylées** sur les catégories (Entrées, Plats, Desserts, Pains & pâtisseries, Sauces) + **ajouter la catégorie Boisson** — sur l'accueil ET la page catégories
+- [ ] O5 — **Toutes les fêtes** dans « Cuisiner pour les fêtes » même sans recette (recettes ajoutées plus tard)
+- [ ] O6 — **Pages compte non visibles** (pas connecté, connexion impossible) → les rendre visibles
+- [ ] O7 — **Slider d'accueil saccadé** → fluidifier
+
+**Page recette**
+- [ ] O8 — **Notes personnelles** manquantes (panneau « Mes notes », état verrouillé)
+- [ ] O9 — **Données nutritionnelles** (calories + protéines **seulement**) — ⚠️ **n'existent pas dans l'ancien site** (vérifié : `recipeDescription` vide, `calories`/`protein` = 0 recette). → décision : générer par IA (Opus/Haiku) ou saisir à la main ?
+- [ ] O10 — **Slider du bas** pas comme la maquette (moins beau + saccadé) → refaire façon `.reco-rail`/`.rcard`
+- [ ] O11 — **Petite phrase** sous « D'autres recettes à découvrir » manquante
+- [ ] O12 — **Descriptions des recettes** manquantes — ⚠️ **n'existent pas dans l'ancien site** non plus. → même décision que O9 (IA ou manuel)
+- [ ] O13 — **Champ de recherche (ordi)** : au clic, ouvrir **clavier + recherche instantanée sur place**, sans renvoyer vers une autre page
+
+---
+
 ## 📌 À FAIRE PLUS TARD — liste consolidée (tout ce que tu m'as dit de noter depuis le début)
 
 **Espace admin / Ajouter une recette (Phase 5)**

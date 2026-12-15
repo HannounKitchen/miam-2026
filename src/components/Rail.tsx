@@ -3,11 +3,13 @@
 import { useEffect, useRef, useState } from "react";
 
 /**
- * Carrousel horizontal porté depuis la maquette.
- * - `drift`   : défilement doux et continu tout seul (ex. « À la une »).
- * - `autoplay`: avance d'une carte toutes les 4,5 s (ex. « Les plus appréciées »).
- * Dans les deux cas : glisser à la souris, défilement près des bords (ordi),
- * pause au survol / toucher, puces de pagination cliquables et synchronisées.
+ * Carrousel horizontal animé en `transform` (sous-pixel, GPU) → défilement
+ * parfaitement fluide, sans l'effet saccadé du `scrollLeft` (qui s'arrondit au
+ * pixel sur les écrans non-rétina).
+ * - `drift`    : défilement doux et continu tout seul (ex. « À la une », recos).
+ * - `autoplay` : avance d'une carte toutes les 4,5 s (ex. « Les plus appréciées »).
+ * Toujours : glisser (souris + tactile), défilement près des bords (ordi),
+ * pause au survol / toucher, puces de pagination.
  */
 export default function Rail({
   children,
@@ -18,74 +20,97 @@ export default function Rail({
   drift?: boolean;
   autoplay?: boolean;
 }) {
-  const railRef = useRef<HTMLDivElement>(null);
+  const viewRef = useRef<HTMLDivElement>(null);
+  const trackRef = useRef<HTMLDivElement>(null);
+  const offsetRef = useRef(0);
+  const maxRef = useRef(0);
   const [pages, setPages] = useState(1);
   const [active, setActive] = useState(0);
 
+  const EASE = "transform .55s cubic-bezier(.22,.61,.36,1)";
+
   useEffect(() => {
-    const rail = railRef.current;
-    if (!rail) return;
+    const view = viewRef.current;
+    const track = trackRef.current;
+    if (!view || !track) return;
 
-    const rtl = () =>
-      rail.dir === "rtl" || document.documentElement.dir === "rtl";
-    const pageCount = () =>
-      Math.max(1, Math.round(rail.scrollWidth / rail.clientWidth));
+    const rtl = () => document.documentElement.dir === "rtl";
+    const clamp = (v: number) => Math.max(0, Math.min(maxRef.current, v));
+    const apply = () => {
+      const s = rtl() ? 1 : -1;
+      track.style.transform = `translate3d(${s * offsetRef.current}px,0,0)`;
+    };
+    const measure = () => {
+      maxRef.current = Math.max(0, track.scrollWidth - view.clientWidth);
+      setPages(Math.max(1, Math.round(track.scrollWidth / view.clientWidth)));
+      offsetRef.current = clamp(offsetRef.current);
+      apply();
+    };
+    const syncActive = () => {
+      const p = view.clientWidth ? Math.round(offsetRef.current / view.clientWidth) : 0;
+      setActive((a) => (a === p ? a : p));
+    };
 
-    const recalc = () => setPages(pageCount());
-    const onScroll = () =>
-      setActive(Math.round(Math.abs(rail.scrollLeft) / rail.clientWidth));
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(track);
 
-    recalc();
-
-    // --- état d'interaction ---
     let down = false,
-      sx = 0,
-      sl = 0,
       moved = 0,
-      edgeV = 0,
+      startX = 0,
+      startOffset = 0,
       hover = false,
       touchPaused = false,
-      pos = rail.scrollLeft,
-      resumeT: ReturnType<typeof setTimeout>;
+      edgeV = 0;
+    let resumeT: ReturnType<typeof setTimeout>;
+    const noTrans = () => (track.style.transition = "none");
 
-    const onMouseDown = (e: MouseEvent) => {
+    const onDown = (e: PointerEvent) => {
+      if (e.button !== 0 && e.pointerType === "mouse") return;
       down = true;
-      sx = e.clientX;
-      sl = rail.scrollLeft;
       moved = 0;
-      rail.classList.add("dragging");
-      e.preventDefault();
+      startX = e.clientX;
+      startOffset = offsetRef.current;
+      noTrans();
+      view.classList.add("dragging");
     };
-    const onMouseMoveWin = (e: MouseEvent) => {
+    const onMove = (e: PointerEvent) => {
       if (!down) return;
-      const dx = e.clientX - sx;
+      const dx = e.clientX - startX;
       moved = Math.max(moved, Math.abs(dx));
-      rail.scrollLeft = sl - dx;
+      const s = rtl() ? -1 : 1;
+      offsetRef.current = clamp(startOffset - s * dx);
+      apply();
     };
-    const onMouseUp = () => {
-      if (down) {
-        down = false;
-        rail.classList.remove("dragging");
-      }
+    const onUp = () => {
+      if (!down) return;
+      down = false;
+      view.classList.remove("dragging");
+      syncActive();
     };
-    // défilement auto quand la souris approche d'un bord (ordi)
-    const onMouseMoveRail = (e: MouseEvent) => {
-      if (down) {
-        edgeV = 0;
-        return;
+    const onClickCap = (e: MouseEvent) => {
+      if (moved > 6) {
+        e.preventDefault();
+        e.stopPropagation();
       }
-      const r = rail.getBoundingClientRect();
-      const zone = 80;
-      const dl = e.clientX - r.left;
-      const dr = r.right - e.clientX;
-      if (dl < zone) edgeV = (-(zone - dl) / zone) * 9;
-      else if (dr < zone) edgeV = ((zone - dr) / zone) * 9;
-      else edgeV = 0;
     };
     const onEnter = () => (hover = true);
     const onLeave = () => {
       hover = false;
       edgeV = 0;
+    };
+    const onHoverMove = (e: PointerEvent) => {
+      if (down || e.pointerType !== "mouse") {
+        edgeV = 0;
+        return;
+      }
+      const r = view.getBoundingClientRect();
+      const zone = 80;
+      const dl = e.clientX - r.left;
+      const dr = r.right - e.clientX;
+      if (dl < zone) edgeV = (-(zone - dl) / zone) * 7;
+      else if (dr < zone) edgeV = ((zone - dr) / zone) * 7;
+      else edgeV = 0;
     };
     const onTouchStart = () => {
       touchPaused = true;
@@ -95,68 +120,50 @@ export default function Rail({
       clearTimeout(resumeT);
       resumeT = setTimeout(() => (touchPaused = false), 3500);
     };
-    // empêche le clic d'ouvrir une carte après un vrai glisser
-    const onClickCapture = (e: MouseEvent) => {
-      if (moved > 6) {
-        e.preventDefault();
-        e.stopPropagation();
-      }
-    };
 
-    rail.addEventListener("mousedown", onMouseDown);
-    window.addEventListener("mousemove", onMouseMoveWin);
-    window.addEventListener("mouseup", onMouseUp);
-    rail.addEventListener("mousemove", onMouseMoveRail);
-    rail.addEventListener("mouseenter", onEnter);
-    rail.addEventListener("mouseleave", onLeave);
-    rail.addEventListener("touchstart", onTouchStart, { passive: true });
-    rail.addEventListener("touchend", onTouchEnd, { passive: true });
-    rail.addEventListener("click", onClickCapture, true);
-    rail.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", recalc);
+    view.addEventListener("pointerdown", onDown);
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("pointerup", onUp);
+    view.addEventListener("click", onClickCap, true);
+    view.addEventListener("pointerenter", onEnter);
+    view.addEventListener("pointerleave", onLeave);
+    view.addEventListener("pointermove", onHoverMove);
+    view.addEventListener("touchstart", onTouchStart, { passive: true });
+    view.addEventListener("touchend", onTouchEnd, { passive: true });
 
-    // --- boucle d'animation (drift + bords) ---
     let raf = 0;
     const loop = () => {
       if (!down) {
         if (edgeV) {
-          rail.style.scrollSnapType = "none";
-          rail.scrollLeft += edgeV;
-          pos = rail.scrollLeft;
-        } else if (drift && !touchPaused && !hover) {
-          rail.style.scrollSnapType = "none";
-          const max = rail.scrollWidth - rail.clientWidth;
-          const dir = rtl() ? -1 : 1;
-          pos += 0.45 * dir;
-          if (dir > 0 && pos >= max - 1) pos = 0;
-          if (dir < 0 && pos <= -(max - 1)) pos = 0;
-          rail.scrollLeft = pos;
-        } else {
-          rail.style.scrollSnapType = "";
-          pos = rail.scrollLeft;
+          noTrans();
+          offsetRef.current = clamp(offsetRef.current + edgeV);
+          apply();
+          syncActive();
+        } else if (drift && !hover && !touchPaused && maxRef.current > 1) {
+          noTrans();
+          let o = offsetRef.current + 0.5;
+          if (o >= maxRef.current - 0.5) o = 0;
+          offsetRef.current = o;
+          apply();
+          syncActive();
         }
-      } else {
-        pos = rail.scrollLeft;
       }
       raf = requestAnimationFrame(loop);
     };
     raf = requestAnimationFrame(loop);
 
-    // --- lecture auto (pas d'une carte) ---
     let auto: ReturnType<typeof setInterval> | undefined;
     if (autoplay) {
       auto = setInterval(() => {
         if (hover || down || touchPaused) return;
-        const first = rail.querySelector<HTMLElement>(":scope > *");
-        const gap = parseFloat(getComputedStyle(rail).columnGap) || 0;
-        const step = first
-          ? Math.round(first.getBoundingClientRect().width + gap)
-          : rail.clientWidth;
-        const max = rail.scrollWidth - rail.clientWidth - 4;
-        const dir = rtl() ? -1 : 1;
-        if (Math.abs(rail.scrollLeft) >= max - 2)
-          rail.scrollTo({ left: 0, behavior: "smooth" });
-        else rail.scrollBy({ left: step * dir, behavior: "smooth" });
+        const first = track.firstElementChild as HTMLElement | null;
+        const gap = parseFloat(getComputedStyle(track).columnGap) || 0;
+        const step = first ? Math.round(first.getBoundingClientRect().width + gap) : view.clientWidth;
+        track.style.transition = EASE;
+        offsetRef.current =
+          offsetRef.current >= maxRef.current - 2 ? 0 : clamp(offsetRef.current + step);
+        apply();
+        syncActive();
       }, 4500);
     }
 
@@ -164,32 +171,37 @@ export default function Rail({
       cancelAnimationFrame(raf);
       if (auto) clearInterval(auto);
       clearTimeout(resumeT);
-      rail.removeEventListener("mousedown", onMouseDown);
-      window.removeEventListener("mousemove", onMouseMoveWin);
-      window.removeEventListener("mouseup", onMouseUp);
-      rail.removeEventListener("mousemove", onMouseMoveRail);
-      rail.removeEventListener("mouseenter", onEnter);
-      rail.removeEventListener("mouseleave", onLeave);
-      rail.removeEventListener("touchstart", onTouchStart);
-      rail.removeEventListener("touchend", onTouchEnd);
-      rail.removeEventListener("click", onClickCapture, true);
-      rail.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", recalc);
+      ro.disconnect();
+      view.removeEventListener("pointerdown", onDown);
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", onUp);
+      view.removeEventListener("click", onClickCap, true);
+      view.removeEventListener("pointerenter", onEnter);
+      view.removeEventListener("pointerleave", onLeave);
+      view.removeEventListener("pointermove", onHoverMove);
+      view.removeEventListener("touchstart", onTouchStart);
+      view.removeEventListener("touchend", onTouchEnd);
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [drift, autoplay]);
 
   const go = (i: number) => {
-    const rail = railRef.current;
-    if (!rail) return;
-    const dir =
-      rail.dir === "rtl" || document.documentElement.dir === "rtl" ? -1 : 1;
-    rail.scrollTo({ left: dir * i * rail.clientWidth, behavior: "smooth" });
+    const view = viewRef.current;
+    const track = trackRef.current;
+    if (!view || !track) return;
+    track.style.transition = EASE;
+    offsetRef.current = Math.max(0, Math.min(maxRef.current, i * view.clientWidth));
+    const s = document.documentElement.dir === "rtl" ? 1 : -1;
+    track.style.transform = `translate3d(${s * offsetRef.current}px,0,0)`;
+    setActive(i);
   };
 
   return (
     <>
-      <div className="rail" ref={railRef}>
-        {children}
+      <div className="rail" ref={viewRef}>
+        <div className="rail-track" ref={trackRef}>
+          {children}
+        </div>
       </div>
       {pages > 1 && (
         <div className="slider-dots">
