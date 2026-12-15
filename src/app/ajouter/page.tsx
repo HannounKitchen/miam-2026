@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { getLang } from "@/lib/i18n";
+import { getCategories } from "@/lib/recipes";
 import { CANONICAL_HOLIDAYS } from "@/lib/holidays";
 import RecipeEditor, { type EditorLabels } from "@/components/RecipeEditor";
 
@@ -14,6 +15,22 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function AddRecipePage() {
   const lang = await getLang();
   const he = lang === "he";
+
+  // Origines = celles du site (table categories, type « origin »), avec liste de secours identique
+  const FALLBACK_ORIGINS = [
+    { slug: "francaise", name_fr: "Française", name_he: "צרפתי" },
+    { slug: "sefarade", name_fr: "Séfarade", name_he: "ספרדי" },
+    { slug: "ashkenaze", name_fr: "Ashkénaze", name_he: "אשכנזי" },
+    { slug: "moyen-orient", name_fr: "Moyen-Orient", name_he: "המזרח התיכון" },
+    { slug: "asiatique", name_fr: "Asiatique", name_he: "אסייתי" },
+    { slug: "professionnelle", name_fr: "Professionnelle", name_he: "מקצועי" },
+    { slug: "autre", name_fr: "Autre", name_he: "אחר" },
+  ];
+  let origins: { slug: string; name_fr: string; name_he: string | null }[] = FALLBACK_ORIGINS;
+  try {
+    const fromDb = (await getCategories()).filter((c) => c.type === "origin");
+    if (fromDb.length) origins = fromDb;
+  } catch {}
 
   const labels: EditorLabels = {
     photo: he ? "הוספת תמונה" : "Ajouter une photo",
@@ -57,11 +74,7 @@ export default async function AddRecipePage() {
     originLbl: he ? "מקור" : "Origine",
     chooseMany: he ? "בחרו (אפשר כמה)" : "Choisir (plusieurs possibles)",
     holidays: CANONICAL_HOLIDAYS.map((h) => ({ value: h.slug, label: he ? h.name_he : h.name_fr })),
-    origins: [
-      { value: "ashkenaze", label: he ? "אשכנזי" : "Ashkénaze" },
-      { value: "sefarade", label: he ? "ספרדי" : "Séfarade" },
-      { value: "francaise", label: he ? "צרפתי" : "Française" },
-    ],
+    origins: origins.map((o) => ({ value: o.slug, label: (he && o.name_he) || o.name_fr })),
     reorder: he ? "גרירה לשינוי סדר" : "Glisser pour réordonner",
     stepPhoto: he ? "הוספת תמונה לשלב" : "Ajouter une photo à cette étape",
     tip: he ? "טיפ של השף" : "Astuce du chef",

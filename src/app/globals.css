@@ -754,3 +754,13 @@ nav.links .season-link:hover .season-arr{transform:translateX(3px)}
   .ed-seg{display:flex}
   .ed-seg button{flex:1;padding:10px 6px}
 }
+
+/* ---- ajustements : croix plus petites, espacements inversés ---- */
+.ed-del svg{width:20px;height:20px}
+.ed-rcol .ed-del:not(.ed-gal):not(.ed-lnk) svg{width:21px;height:21px}
+.ed-rcol .ed-gal svg{width:17px;height:17px}
+.ed-rcol .ed-lnk svg{width:17px;height:17px}
+/* liste → « Ajouter un ingrédient » : plus grand ; « Ajouter » → « Ajouter une section » : plus petit */
+.ed-group{margin-bottom:0}
+.ed-list{margin-bottom:24px}
+.ed-add-sec{margin-top:14px}

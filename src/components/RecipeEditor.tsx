@@ -262,6 +262,7 @@ export default function RecipeEditor({ labels: L }: { labels: EditorLabels }) {
   const [over, setOver] = useState<{ id: number; after: boolean } | null>(null);
   const [role, setRole] = useState<Role>("member");
   const [pub, setPub] = useState<Pub>(null);
+  const [focusId, setFocusId] = useState<number | null>(null);
   const [linkOpen, setLinkOpen] = useState<number | null>(null);
   const [linkQ, setLinkQ] = useState("");
   const [index, setIndex] = useState<IndexItem[] | null>(null);
@@ -288,6 +289,34 @@ export default function RecipeEditor({ labels: L }: { labels: EditorLabels }) {
       .filter((it) => norm(it.title).includes(q))
       .slice(0, 6);
   })();
+
+  // Entrée : passe à la case suivante ; s'il n'y en a plus, crée une nouvelle case.
+  // (Étapes : Maj+Entrée = retour à la ligne.)
+  useEffect(() => {
+    if (focusId === null) return;
+    document.querySelector<HTMLElement>(`[data-rid="${focusId}"]`)?.focus();
+    setFocusId(null);
+  }, [focusId, ings, steps]);
+  const onRowEnter = (
+    e: React.KeyboardEvent<HTMLElement>,
+    kind: "ing" | "step",
+    set: React.Dispatch<React.SetStateAction<Group[]>>,
+    groups: Group[],
+  ) => {
+    if (e.key !== "Enter" || e.nativeEvent.isComposing) return;
+    if (kind === "step" && e.shiftKey) return;
+    e.preventDefault();
+    const all = Array.from(document.querySelectorAll<HTMLElement>(`[data-nav="${kind}"]`));
+    const i = all.indexOf(e.currentTarget);
+    if (i >= 0 && i < all.length - 1) {
+      all[i + 1].focus();
+      return;
+    }
+    const last = groups[groups.length - 1];
+    const id = nextId.current++;
+    set((g) => g.map((x) => (x.id === last.id ? { ...x, rows: [...x.rows, { id, text: "" }] } : x)));
+    setFocusId(id);
+  };
 
   // ---- photo principale
   useEffect(() => {
@@ -621,6 +650,10 @@ export default function RecipeEditor({ labels: L }: { labels: EditorLabels }) {
                   </button>
                   <input
                     type="text"
+                    data-nav="ing"
+                    data-rid={r.id}
+                    enterKeyHint="next"
+                    onKeyDown={(e) => onRowEnter(e, "ing", setIngs, ings)}
                     placeholder={L.ingPh}
                     value={r.text}
                     onChange={(e) => editRow(setIngs, g.id, r.id, { text: e.target.value })}
@@ -667,6 +700,10 @@ export default function RecipeEditor({ labels: L }: { labels: EditorLabels }) {
                       </div>
                       <textarea
                         rows={3}
+                        data-nav="step"
+                        data-rid={r.id}
+                        enterKeyHint="next"
+                        onKeyDown={(e) => onRowEnter(e, "step", setSteps, steps)}
                         placeholder={L.stepPh}
                         value={r.text}
                         onChange={(e) => editRow(setSteps, g.id, r.id, { text: e.target.value })}
