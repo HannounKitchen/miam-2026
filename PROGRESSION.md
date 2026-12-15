@@ -240,7 +240,7 @@ Le pourcentage global est pondéré par le temps estimé de chaque phase (34 h a
 
 **Compte / Connexion (Phase 5)**
 - Vraie authentification (**Google** + e-mail/mot de passe), avatar, se déconnecter
-- **Favoris** persistants (étoile) ; **Notes personnelles** privées sur chaque recette
+- **Favoris** persistants (étoile) ; **Notes personnelles** privées sur chaque recette — ✅ **démo faite (15 déc.)** : `/recettes/<slug>?demo=notes` (zone de saisie, puces Astuce/Variante/Temps réel, enregistrement automatique, étiquette « Privé »). Note gardée sur l'appareil ; **reste** : l'enregistrer dans le compte (Supabase `recipe_notes`, déjà prévue au schéma) avec la connexion, puis retirer le bouton d'aperçu
 - **Liste de courses** réelle + ajout des ingrédients d'une recette sans l'ouvrir + **export Todoist** (Keep/Notes/Todoist réels)
 - **Todoist — vraie intégration (reporté, Noam 15 déc.)** : connexion OAuth du compte Todoist (jeton stocké sur l'appareil, pas besoin du login du site) → récupérer la **liste des projets** (« où veux-tu le mettre ? ») + créer **une tâche par article**. L'URL publique `todoist.com/add` ne crée qu'une seule tâche → insuffisant. Champ « projet » saisi sur le site retiré (Noam n'en veut pas). Nécessite que Noam crée une **app Todoist** gratuite (identifiant OAuth).
 - **« Ajouter à l'écran d'accueil » — limite plateforme (noté 15 déc.)** : Android = ajout en **un tap** (dialogue natif, déjà en place). **iOS = impossible** d'ajouter automatiquement (Apple n'expose aucune API) → seules des **instructions** Partager → « Sur l'écran d'accueil » sont possibles.

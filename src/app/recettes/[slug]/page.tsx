@@ -9,6 +9,8 @@ import Rail from "@/components/Rail";
 import IngredientsPanel from "@/components/IngredientsPanel";
 import HeroImage from "@/components/HeroImage";
 import FavButton from "@/components/FavButton";
+import ShareWhatsApp from "@/components/ShareWhatsApp";
+import NotesPanel, { type NotesLabels } from "@/components/NotesPanel";
 import { estimateNutrition, type NutritionEstimate } from "@/lib/nutrition";
 
 const RB = ["a", "b", "c", "d", "e", "f"];
@@ -142,10 +144,13 @@ function Stat({ icon, k, v }: { icon: React.ReactNode; k: string; v: string }) {
 
 export default async function RecipePage({
   params,
+  searchParams,
 }: {
   params: Promise<{ slug: string }>;
+  searchParams: Promise<{ demo?: string }>;
 }) {
   const { slug } = await params;
+  const demoNotes = (await searchParams).demo === "notes";
   const lang = await getLang();
   const recipe = await getRecipeBySlug(slug);
   if (!recipe) notFound();
@@ -215,28 +220,37 @@ export default async function RecipePage({
   // Partage WhatsApp (lien direct, sans JS)
   const shareUrl = `${SITE}/recettes/${recipe.slug}`;
   const shareText = encodeURIComponent(`${title} — Hannoun's Kitchen\n${shareUrl}`);
-  const waHref = `https://wa.me/?text=${shareText}`;
 
   // Recos : dernières recettes hors recette courante
   const latest = (await getLatestRecipes(8)).filter((r) => r.slug !== recipe.slug).slice(0, 6);
 
-  // Panneau « Mes notes » (verrouillé tant que la connexion n'est pas branchée)
+  // Panneau « Mes notes » : verrouillé pour les visiteurs ; démo connectée via ?demo=notes
+  const he = lang === "he";
+  const notesLabels: NotesLabels = {
+    title: L.notesTitle,
+    area: L.notesArea,
+    lockA: L.notesLockA,
+    lockB: L.notesLockB,
+    connect: L.connect,
+    privateTag: he ? "פרטי, רק את/ה רואה" : "Privé, vous seul·e le voyez",
+    placeholder: he
+      ? "למשל: פחות סוכר, 5 דקות נוספות בתנור…"
+      : "Ex. : un peu moins de sucre, 5 min de plus au four…",
+    saving: he ? "שומר…" : "Enregistrement…",
+    saved: he ? "נשמר" : "Enregistré",
+    chipTip: he ? "טיפ" : "Astuce",
+    chipVariant: he ? "וריאציה" : "Variante",
+    chipTime: he ? "זמן אמיתי" : "Temps réel",
+    demoNote: he
+      ? "הדגמה: ההערה נשמרת כרגע במכשיר. עם ההתחברות היא תישמר בחשבון שלך."
+      : "Démo : la note est gardée sur cet appareil. Avec la connexion, elle sera enregistrée dans votre compte.",
+    previewLabel: he ? "תצוגה מקדימה:" : "Aperçu :",
+    asVisitor: he ? "אורח" : "visiteur",
+    asMember: he ? "מחובר" : "connecté",
+    locale: he ? "he-IL" : "fr-FR",
+  };
   const notesPanel = (variant: string) => (
-    <div className={`notes ${variant} locked`}>
-      <div className="nt serif">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="4" y="11" width="16" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>
-        {L.notesTitle}
-      </div>
-      <div className="area">{L.notesArea}</div>
-      <div className="lock">
-        <span>
-          🔒 <b>{L.notesLockA}</b> {L.notesLockB}
-        </span>
-        <Link className="cbtn" href="/connexion">
-          {L.connect}
-        </Link>
-      </div>
-    </div>
+    <NotesPanel variant={variant} slug={recipe.slug} labels={notesLabels} demo={demoNotes} />
   );
 
   return (
@@ -260,10 +274,9 @@ export default async function RecipePage({
       <div className="titlerow">
         <h1 className="title serif">{title}</h1>
         <div className="tactions">
-          <a className="sharebtn" href={waHref} target="_blank" rel="noopener" title={L.share}>
+          <ShareWhatsApp text={shareText} title={L.share} label={L.share}>
             {IC.whatsapp}
-            <span>{L.share}</span>
-          </a>
+          </ShareWhatsApp>
           <FavButton recipeId={recipe.id} label={L.fav} labelOn={L.favOn} title={L.fav} />
         </div>
       </div>
@@ -293,9 +306,6 @@ export default async function RecipePage({
             ) : null}
             {nutri ? (
               <Stat icon={IC.prot} k={L.prot} v={`≈ ${nutri.protein} g`} />
-            ) : null}
-            {recipe.servings ? (
-              <Stat icon={IC.serv} k={L.serv} v={`${recipe.servings}`} />
             ) : null}
           </div>
           {nutri || recipe.calories ? (
