@@ -1,0 +1,55 @@
+# Hannoun's Kitchen — À faire plus tard
+
+_Liste complète de tout ce que tu m'as demandé de noter depuis le début du projet (au 15 déc. 2026). Le site public est terminé et vérifié ; voici ce qui reste pour les phases suivantes._
+
+## 📌 À FAIRE PLUS TARD — liste consolidée (tout ce que tu m'as dit de noter depuis le début)
+
+**Espace admin / Ajouter une recette (Phase 5)**
+- Éditeur de recettes (mobile + ordinateur), connexion admin, brouillon / aperçu / publication
+- Envoi de photos avec compression automatique ; « Ajouter une photo » dans les étapes aussi
+- Temps : cases **nombres uniquement** + menu déroulant minute/heure ; ajouter une case **Repos**
+- **Retirer le « Type (casher) »** (Parve/Viande/Lait) de l'éditeur
+- Ajouter une **section** d'ingrédients/d'étapes (ex. « Pour la crème ») sous le bouton d'ajout
+- **Réordonner par glisser-déposer** ingrédients et étapes
+- « Ajouter une photo » ouvre **directement la galerie** du téléphone
+- Boutons **Brouillon / Enregistrer** plus lisibles ; « Proposer à Hannoun's Kitchen » **après** enregistrement, en petit, avec ✓
+- **R7** — option « **lier une recette** » dans l'éditeur (renvois entre recettes)
+
+**Compte / Connexion (Phase 5)**
+- Vraie authentification (**Google** + e-mail/mot de passe), avatar, se déconnecter
+- **Favoris** persistants (étoile) ; **Notes personnelles** privées sur chaque recette
+- **Liste de courses** réelle + ajout des ingrédients d'une recette sans l'ouvrir + **export Todoist** (Keep/Notes/Todoist réels)
+- Contenu réel des pages compte (Mes recettes / Mes favoris / Liste de courses / Gestion du compte)
+
+**Contenu / recettes**
+- **TXT1** — repasser **chaque recette** : améliorer l'écriture, raccourcir, corriger les fautes
+- **R7** — rendre **cliquables les renvois entre recettes** dans les étapes (ex. tarte au citron → pâte à tarte)
+- **DAT1** — masquer/supprimer la recette corbeille `__trashed-3` « Sauce barbecue »
+- **DAT2** — nettoyer titres/slugs bruts (ex. « Saumon,soja,sylan », slug hébreu encodé)
+- **Tagger les recettes aux fêtes juives** (seul **Pourim** existe en base ; 7–8 fêtes prévues dans la maquette)
+- **« Les plus appréciées »** : choisir la vraie sélection depuis l'admin (actuellement au hasard)
+- **« À la une »** (mises en avant) : ajuster la sélection depuis l'admin
+
+**Photos**
+- **24 recettes sans photo** → à photographier / fournir : anchoiade, coleslaw, salade de thon cuit, soupe de tomates, briques à la viande, boulettes frites, veau mijoté aux épices, poêlée de légumes, appareil à quiche, quiche, viande hachée tomate/courgettes, gâteau au fromage blanc, gâteau au chocolat, flan aux œufs, crème au beurre, génoise, gâteau aux pommes, gâteau aux poires, tarte au chocolat, bestels/boregs, pâte brisée, makroud, harosset
+- **bouillon-de-poisson** : photo seulement sur OVH (IMG_0825 absente du dossier local) → à fournir
+- **Revalider à l'œil** les 25 rattachements « approchés » + les attributions automatiques
+- **Images d'étapes** encore sur OVH → à ré-héberger
+
+**Hébreu / traduction**
+- Relire/traduire les **longues proses** (bio À propos — traduite par Claude à relire, intros + étapes des recettes)
+- Traduction des recettes **par IA** + relecture
+- Clore la **maquette hébreu (RTL)** + validation des maquettes
+
+**UX / technique**
+- **E1** — pas de **zoom au clic** sur les champs de saisie (mobile)
+- **C3b** — invite « Ajouter à l'écran d'accueil » : se ferme toute seule + moyen de la retrouver
+- **A11** — que mettre dans le **bandeau principal ordinateur** (actuellement pastille « Spécial Pourim »)
+- **Nutrition calculée automatiquement** (calories/protéines par portion)
+
+**SEO / mise en ligne (Phase 7)**
+- Search Console, **sitemap**, redirections des anciennes adresses OVH
+- Tests de **vitesse + accessibilité**
+- Bascule du **domaine miam.hannoun.net** (DNS OVH, sans toucher aux e-mails)
+
+---

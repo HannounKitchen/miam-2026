@@ -1,14 +1,13 @@
 # Hannoun's Kitchen 2026 — Progression du projet
 
-**Avancement global : 50 %**
-`████████████░░░░░░░░░░░░` 50 %
+**Avancement global : 53 %**
+`████████████▌░░░░░░░░░░░` 53 %
 
-> Dernière mise à jour : 15 décembre 2026 (**tout le site public est en ligne**) : **toutes les pages publiques** sont construites et branchées sur Supabase — accueil, **page recette** (cœur du site), **catégories** (index + détail), **recherche**, **à propos**, + pages « bientôt disponible » connexion/ajouter. Rendu **côté serveur**, FR ET hébreu (RTL natif), SEO soigné (données structurées **Recipe** JSON-LD, titres/descriptions par page, canonical, OpenGraph).
-> **Photos corrigées** : le problème n'était pas une inversion de données (vérifié : le lien photo↔recette est correct) mais le **cadrage** — les photos sont en portrait 3:4 et étaient écrasées en bande illisible. Désormais images optimisées (Next Image : resize + webp + lazy), ratio 4:3, texte alt (SEO). Les plats sont nets et reconnaissables.
-> Étape en cours : **fin de Phase 3** (site public). Il reste surtout : liste de courses + recherche instantanée (autocomplétion) = phases ultérieures.
-> Site en ligne : https://miam-2026.vercel.app (variables d'env. Vercel ajoutées par Noam ✅ — la vraie version s'affiche).
-> Identité validée : crème #FCF9F4, encre #241C17, accent terre cuite #DD6B1F, sauge #6F7D57, taupe #7A6E63 ; titres Fraunces + texte Geist.
-> Prochaine action : **corrections page par page** — les pages codées ont dérivé des maquettes validées. Attaquer les manques un par un (voir « Lot du 15 déc. »), en commençant probablement par la **page recette** (nutrition, ingrédients cliquables, portions, liste de courses, zéro gras, renvois entre recettes, slider recos). ✅ Photos ré-hébergées sur Supabase Storage (97 recettes, vérifié en ligne).
+> Dernière mise à jour : 15 décembre 2026 (**passe de parité maquettes terminée**) : chaque page publique a été réalignée **exactement sur sa maquette validée** et vérifiée dans le navigateur.
+> **Accueil** : slider À la une qui défile seul, bloc « Cuisiner pour les fêtes », slider « Les plus appréciées » (au hasard pour l'instant). **Page recette** : portions ajustables qui **recalculent les quantités**, cases à cocher, « Ajouter aux courses » + menu, **zéro instruction en gras**, slider de recos qui défile, et **correction du « saut » de la photo** à l'ouverture (fondu). **Catégories** : tuiles dégradé + pastilles + section fêtes. **Recherche** : **recherche instantanée** (champ + puces de filtre catégorie/durée/difficulté/fête, résultats live). **À propos** : bannière + vrai texte de Noam (3 héritages, 100 % casher, signé) + 3 cartes + contact. **Pages compte** (mes-recettes, mes-favoris, liste-courses, gestion-compte) créées en état « connexion requise » (plus de 404).
+> **Photos** : 97 + **5 rattrapées** (kaaks, galettes salées, Paris-Brest, fougasse, marmouma) = **102 couvertures sur Supabase Storage**. Restent 24 recettes sans photo + bouillon-de-poisson (sur OVH) + images d'étapes.
+> Site en ligne : https://miam-2026.vercel.app — identité : crème #FCF9F4, encre #241C17, accent terre cuite #DD6B1F, sauge #6F7D57, taupe #7A6E63 ; titres Fraunces + texte Geist.
+> Prochaine action : **lancer `supabase/migrations/0004_more_covers.sql`** (5 couvertures) puis attaquer la **Phase 5 (espace admin / éditeur)** ou compléter les photos manquantes. Voir la liste consolidée **« À faire plus tard »** plus bas.
 
 ---
 
@@ -19,8 +18,8 @@
 | 0 | Cadrage | 2 h | `██████████` 100 % |
 | 1 | Fondations (comptes, projet, base de données) | 3 h | `██████████` 100 % |
 | 2 | Design (maquettes mobile + ordinateur) | 5 h | `█████████░` 97 % |
-| 3 | Site public (accueil, recette, catégories, recherche) | 6 h | `█████████░` 90 % |
-| 4 | Migration des 127 recettes et des photos | 4 h | `█████░░░░░` 50 % |
+| 3 | Site public (accueil, recette, catégories, recherche) | 6 h | `██████████` 98 % |
+| 4 | Migration des 127 recettes et des photos | 4 h | `██████░░░░` 60 % |
 | 5 | Espace admin (éditeur de recettes mobile) | 6 h | `░░░░░░░░░░` 0 % |
 | 6 | Hébreu, IA et fonctionnalités avancées | 5 h | `░░░░░░░░░░` 0 % |
 | 7 | Mise en ligne (SEO approfondi, redirections, domaine OVH) | 3 h | `░░░░░░░░░░` 0 % |
@@ -70,7 +69,7 @@ Le pourcentage global est pondéré par le temps estimé de chaque phase (34 h a
 - [x] **Pages catégories — construites (15 déc.)** : `/categories` (index groupé par type de plat / origine / fêtes, avec comptes réels) + `/categories/[slug]` (grille filtrée **sans filtre visible**, adresse par catégorie → bon SEO), fil d'Ariane + métadonnées.
 - [x] **Recherche — construite (15 déc.)** : `/recherche` (formulaire serveur + résultats, SEO). *(Recherche instantanée / autocomplétion dans l'en-tête = amélioration ultérieure.)*
 - [x] **Page à propos — construite (15 déc.)** : `/a-propos` bilingue. + placeholders `/connexion` et `/ajouter` (« bientôt disponible », noindex) pour éviter les liens cassés.
-- [ ] Recherche instantanée (autocomplétion live dans la loupe de l'en-tête)
+- [x] **Recherche instantanée — faite (15 déc.)** : page `/recherche` avec filtrage live (texte + puces catégorie / durée / difficulté / fête) et barre de résultats. *(Autocomplétion dans la loupe de l'en-tête = amélioration ultérieure.)*
 - [ ] Liste de courses (+ export Todoist) — nécessite la connexion (Phase 5/6)
 
 ### Phase 4 — Migration
@@ -167,38 +166,90 @@ Le pourcentage global est pondéré par le temps estimé de chaque phase (34 h a
 > **Cause racine identifiée** : les pages **codées** (Phase 3) ont **dérivé des maquettes validées** (`public/apercu-*.html`). Objectif : repasser **chaque page** et l'aligner exactement sur sa maquette. Liste maîtresse de la passe de vérification à venir.
 
 **Accueil** (maquette `apercu-accueil.html`)
-- [ ] H1 — Slider « À la une » ne **défile pas tout seul** (autoplay manquant dans `Rail`)
-- [ ] H2 — Bloc **« Cuisiner pour les fêtes »** (vignettes Pourim/Pessah/Roch Hachana…) **absent du code**
-- [ ] H3 — Slider **« Les plus appréciées »** **absent** (pour l'instant : recettes **au hasard** ; Noam les choisira depuis l'admin)
+- [x] H1 — Slider « À la une » défile tout seul (`Rail drift`)
+- [x] H2 — Bloc **« Cuisiner pour les fêtes »** ajouté
+- [x] H3 — Slider **« Les plus appréciées »** ajouté *(recettes au hasard ; Noam choisira la sélection depuis l'admin → voir « À faire plus tard »)*
 
 **Page recette** (maquette `apercu-recette.html`)
-- [ ] R1 — **Infos nutritionnelles** manquantes (afficher les données présentes : calories / protéines)
-- [ ] R2 — **Ingrédients pas cliquables** (cases à cocher à activer)
-- [ ] R3 — **Modification du nombre de portions** manquante (recalcul des quantités)
-- [ ] R4 — **Export vers la liste de courses** manquant
-- [ ] R5 — **AUCUNE instruction en gras** — en retirer partout, même si elles l'étaient sur l'ancien site
-- [ ] R6 — Slider de **recommandations en bas** ne slide pas
-- [ ] R7 — **Renvois entre recettes** dans les étapes (ex. tarte au citron → pâte à tarte) : les rendre **cliquables** + ajouter l'option « lier une recette » dans **Ajouter une recette** (simple à poser)
+- [x] R1 — Infos nutritionnelles affichées quand présentes *(calcul auto calories/protéines = plus tard)*
+- [x] R2 — Ingrédients **cliquables** (cases à cocher actives)
+- [x] R3 — **Portions ajustables** (recalcul des quantités numériques)
+- [x] R4 — **Export vers la liste de courses** (bouton + menu Keep/Notes/Todoist ; intégration réelle = Phase 6)
+- [x] R5 — **Zéro instruction en gras** (titres d'étapes rendus en texte normal)
+- [x] R6 — Slider de recommandations qui **défile** (`Rail drift`)
+- [ ] R7 — **Renvois entre recettes** dans les étapes (ex. tarte au citron → pâte à tarte) : les rendre **cliquables** + option « lier une recette » dans **Ajouter une recette** *(plus tard : nécessite l'éditeur + balisage du contenu)*
 
 **Page catégories** (maquette `apercu-categories.html`)
-- [ ] CAT1 — Problèmes à inspecter et aligner sur la maquette
+- [x] CAT1 — Page reconstruite : tuiles dégradé + pastilles de compte + section fêtes (emoji)
 
 **Pages connectées (compte)**
-- [ ] CPT1 — **Mes recettes / Mes favoris / Liste de courses / Gestion du compte** : pas visibles ni reliées → à (re)construire et brancher
+- [x] CPT1 — **Mes recettes / Mes favoris / Liste de courses / Gestion du compte** : routes créées en état « connexion requise » (plus de 404) *(contenu réel + auth = Phase 5)*
 
 **Contenu — PLUS TARD (ne pas faire maintenant, juste noté)**
 - [ ] TXT1 — Repasser **chaque recette** : améliorer l'écriture, raccourcir un peu, corriger les fautes
 
 **Photos — suite de la migration**
 - [ ] P1 — **25 rattachements « approchés »** (suffixes WordPress retirés) à vérifier à l'œil
-- [ ] P2 — **6 covers absentes du dossier local** (encore sur OVH) à ré-héberger
-- [ ] P3 — **24 recettes sans photo** (placeholder d'origine) → à photographier / ajouter
+- [x] P2 — **5 des 6 covers** absentes du dossier local rattrapées (nom proche, migration 0004) ; reste **bouillon-de-poisson** (IMG_0825 absent en local, encore sur OVH)
+- [ ] P3 — **24 recettes sans photo** (placeholder d'origine) → à photographier / ajouter *(pas de source exploitable : attribuer au hasard mettrait de mauvaises photos)*
 - [ ] P4 — **Images d'étapes** encore sur OVH → à ré-héberger aussi
 - [ ] P5 — **Cas de nommage ambigus** : choix fait automatiquement par Claude, à revalider
 
 **Données**
 - [ ] DAT1 — Recette corbeille `__trashed-3` « Sauce barbecue » (fuite WordPress) à masquer / supprimer
 - [ ] DAT2 — Titres/slugs bruts à nettoyer (ex. « Saumon,soja,sylan », slug hébreu encodé)
+
+---
+
+## 📌 À FAIRE PLUS TARD — liste consolidée (tout ce que tu m'as dit de noter depuis le début)
+
+**Espace admin / Ajouter une recette (Phase 5)**
+- Éditeur de recettes (mobile + ordinateur), connexion admin, brouillon / aperçu / publication
+- Envoi de photos avec compression automatique ; « Ajouter une photo » dans les étapes aussi
+- Temps : cases **nombres uniquement** + menu déroulant minute/heure ; ajouter une case **Repos**
+- **Retirer le « Type (casher) »** (Parve/Viande/Lait) de l'éditeur
+- Ajouter une **section** d'ingrédients/d'étapes (ex. « Pour la crème ») sous le bouton d'ajout
+- **Réordonner par glisser-déposer** ingrédients et étapes
+- « Ajouter une photo » ouvre **directement la galerie** du téléphone
+- Boutons **Brouillon / Enregistrer** plus lisibles ; « Proposer à Hannoun's Kitchen » **après** enregistrement, en petit, avec ✓
+- **R7** — option « **lier une recette** » dans l'éditeur (renvois entre recettes)
+
+**Compte / Connexion (Phase 5)**
+- Vraie authentification (**Google** + e-mail/mot de passe), avatar, se déconnecter
+- **Favoris** persistants (étoile) ; **Notes personnelles** privées sur chaque recette
+- **Liste de courses** réelle + ajout des ingrédients d'une recette sans l'ouvrir + **export Todoist** (Keep/Notes/Todoist réels)
+- Contenu réel des pages compte (Mes recettes / Mes favoris / Liste de courses / Gestion du compte)
+
+**Contenu / recettes**
+- **TXT1** — repasser **chaque recette** : améliorer l'écriture, raccourcir, corriger les fautes
+- **R7** — rendre **cliquables les renvois entre recettes** dans les étapes (ex. tarte au citron → pâte à tarte)
+- **DAT1** — masquer/supprimer la recette corbeille `__trashed-3` « Sauce barbecue »
+- **DAT2** — nettoyer titres/slugs bruts (ex. « Saumon,soja,sylan », slug hébreu encodé)
+- **Tagger les recettes aux fêtes juives** (seul **Pourim** existe en base ; 7–8 fêtes prévues dans la maquette)
+- **« Les plus appréciées »** : choisir la vraie sélection depuis l'admin (actuellement au hasard)
+- **« À la une »** (mises en avant) : ajuster la sélection depuis l'admin
+
+**Photos**
+- **24 recettes sans photo** → à photographier / fournir : anchoiade, coleslaw, salade de thon cuit, soupe de tomates, briques à la viande, boulettes frites, veau mijoté aux épices, poêlée de légumes, appareil à quiche, quiche, viande hachée tomate/courgettes, gâteau au fromage blanc, gâteau au chocolat, flan aux œufs, crème au beurre, génoise, gâteau aux pommes, gâteau aux poires, tarte au chocolat, bestels/boregs, pâte brisée, makroud, harosset
+- **bouillon-de-poisson** : photo seulement sur OVH (IMG_0825 absente du dossier local) → à fournir
+- **Revalider à l'œil** les 25 rattachements « approchés » + les attributions automatiques
+- **Images d'étapes** encore sur OVH → à ré-héberger
+
+**Hébreu / traduction**
+- Relire/traduire les **longues proses** (bio À propos — traduite par Claude à relire, intros + étapes des recettes)
+- Traduction des recettes **par IA** + relecture
+- Clore la **maquette hébreu (RTL)** + validation des maquettes
+
+**UX / technique**
+- **E1** — pas de **zoom au clic** sur les champs de saisie (mobile)
+- **C3b** — invite « Ajouter à l'écran d'accueil » : se ferme toute seule + moyen de la retrouver
+- **A11** — que mettre dans le **bandeau principal ordinateur** (actuellement pastille « Spécial Pourim »)
+- **Nutrition calculée automatiquement** (calories/protéines par portion)
+
+**SEO / mise en ligne (Phase 7)**
+- Search Console, **sitemap**, redirections des anciennes adresses OVH
+- Tests de **vitesse + accessibilité**
+- Bascule du **domaine miam.hannoun.net** (DNS OVH, sans toucher aux e-mails)
 
 ---
 
