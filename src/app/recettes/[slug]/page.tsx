@@ -9,6 +9,7 @@ import Rail from "@/components/Rail";
 import IngredientsPanel from "@/components/IngredientsPanel";
 import HeroImage from "@/components/HeroImage";
 import FavButton from "@/components/FavButton";
+import { estimateNutrition, type NutritionEstimate } from "@/lib/nutrition";
 
 const RB = ["a", "b", "c", "d", "e", "f"];
 
@@ -58,7 +59,7 @@ function totalMin(r: Recipe): number | null {
 }
 
 // ---------- Données structurées Recipe (JSON-LD) ----------
-function buildJsonLd(r: Recipe, lang: "fr" | "he") {
+function buildJsonLd(r: Recipe, lang: "fr" | "he", nutri: NutritionEstimate | null) {
   const title = pick(r.title_fr, r.title_he, lang);
   const ingredients = r.ingredients.flatMap((sec) =>
     sec.items.map((it) =>
@@ -87,9 +88,15 @@ function buildJsonLd(r: Recipe, lang: "fr" | "he") {
     recipeYield: r.servings ? `${r.servings}` : undefined,
     recipeIngredient: ingredients.length ? ingredients : undefined,
     recipeInstructions: steps.length ? steps : undefined,
-    nutrition: r.calories
-      ? { "@type": "NutritionInformation", calories: `${r.calories} kcal` }
-      : undefined,
+    nutrition: nutri
+      ? {
+          "@type": "NutritionInformation",
+          calories: `${nutri.kcal} kcal`,
+          proteinContent: `${nutri.protein} g`,
+        }
+      : r.calories
+        ? { "@type": "NutritionInformation", calories: `${r.calories} kcal` }
+        : undefined,
   };
 }
 
@@ -109,6 +116,9 @@ const IC = {
   ),
   cal: (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d="M13 2 4 13h6l-1 9 9-12h-6z" /></svg>
+  ),
+  prot: (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M6.5 7v10M17.5 7v10M4 9v6M20 9v6M6.5 12h11" /></svg>
   ),
   serv: (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3a6 6 0 0 0-6 6c0 2 1 3.5 2 4.5V20h8v-6.5c1-1 2-2.5 2-4.5a6 6 0 0 0-6-6z" /></svg>
@@ -143,7 +153,8 @@ export default async function RecipePage({
   const title = pick(recipe.title_fr, recipe.title_he, lang);
   const description = pick(recipe.description_fr, recipe.description_he, lang);
   const diff = difficultyLabel(recipe.difficulty, lang);
-  const jsonLd = buildJsonLd(recipe, lang);
+  const nutri = estimateNutrition(recipe.ingredients, recipe.servings);
+  const jsonLd = buildJsonLd(recipe, lang, nutri);
 
   // Labels bilingues locaux
   const L = {
@@ -153,6 +164,7 @@ export default async function RecipePage({
     rest: lang === "he" ? "מנוחה" : "Repos",
     diff: lang === "he" ? "רמת קושי" : "Difficulté",
     cal: lang === "he" ? "קלוריות" : "Calories",
+    prot: lang === "he" ? "חלבונים" : "Protéines",
     serv: lang === "he" ? "מנות" : "Portions",
     featured: lang === "he" ? "מומלץ" : "Coup de cœur",
     ingredients: lang === "he" ? "מרכיבים" : "Ingrédients",
@@ -162,8 +174,8 @@ export default async function RecipePage({
       lang === "he" ? `ל-${n} ${t("unit.servings", lang)}` : `Pour ${n} ${t("unit.servings", lang)}`,
     nutri:
       lang === "he"
-        ? "קלוריות מוערכות אוטומטית, לכל מנה."
-        : "Calories estimées automatiquement, par portion.",
+        ? "קלוריות וחלבונים מוערכים אוטומטית, לכל מנה."
+        : "Calories et protéines estimées automatiquement, par portion.",
     others: lang === "he" ? "עוד מתכונים לגלות" : "D'autres recettes à découvrir",
     othersSub:
       lang === "he"
@@ -273,14 +285,19 @@ export default async function RecipePage({
               <Stat icon={IC.rest} k={L.rest} v={formatTime(recipe.rest_time_min, lang)!} />
             )}
             {diff && <Stat icon={IC.diff} k={L.diff} v={diff} />}
-            {recipe.calories ? (
+            {nutri ? (
+              <Stat icon={IC.cal} k={L.cal} v={`≈ ${nutri.kcal} kcal`} />
+            ) : recipe.calories ? (
               <Stat icon={IC.cal} k={L.cal} v={`≈ ${recipe.calories} kcal`} />
+            ) : null}
+            {nutri ? (
+              <Stat icon={IC.prot} k={L.prot} v={`≈ ${nutri.protein} g`} />
             ) : null}
             {recipe.servings ? (
               <Stat icon={IC.serv} k={L.serv} v={`${recipe.servings}`} />
             ) : null}
           </div>
-          {recipe.calories ? (
+          {nutri || recipe.calories ? (
             <div className="nutri-note">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="9" /><path d="M12 11v5M12 8h.01" /></svg>
               {L.nutri}
