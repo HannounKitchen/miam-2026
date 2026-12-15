@@ -3,6 +3,7 @@ import Link from "next/link";
 import Image from "next/image";
 import type { Lang, RecipeCard as RecipeCardData } from "@/lib/types";
 import { difficultyLabel, formatTime, pick } from "@/lib/i18n";
+import FavStar from "@/components/FavStar";
 
 const FALLBACKS = ["a", "b", "c", "d", "e", "f"];
 
@@ -45,6 +46,7 @@ export default function RecipeCard({
         {recipe.is_featured && (
           <span className="badge">{lang === "he" ? "מומלץ" : "Coup de cœur"}</span>
         )}
+        <FavStar label={lang === "he" ? "הוספה למועדפים" : "Ajouter aux favoris"} />
       </div>
       <div className="body">
         <h3 className="serif">{title}</h3>

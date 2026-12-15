@@ -33,6 +33,26 @@ export async function getLatestRecipes(limit = 8): Promise<RecipeCard[]> {
   return (data ?? []) as RecipeCard[];
 }
 
+/** « Les plus appréciées » : en attendant de vraies stats, un échantillon
+ *  aléatoire de recettes publiées (Noam choisira la sélection depuis l'admin). */
+export async function getPopularRecipes(limit = 8): Promise<RecipeCard[]> {
+  const sb = await createClient();
+  const { data, error } = await sb
+    .from("recipes")
+    .select(CARD_COLS)
+    .eq("status", "published")
+    .not("cover_image", "is", null)
+    .limit(60);
+  if (error) throw error;
+  const pool = (data ?? []) as RecipeCard[];
+  // mélange de Fisher-Yates (côté serveur, pas d'hydratation concernée)
+  for (let i = pool.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [pool[i], pool[j]] = [pool[j], pool[i]];
+  }
+  return pool.slice(0, limit);
+}
+
 /** Une recette complète par son slug (ou null si absente / non publiée). */
 export async function getRecipeBySlug(slug: string): Promise<Recipe | null> {
   const sb = await createClient();

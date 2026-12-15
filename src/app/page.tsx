@@ -2,24 +2,56 @@ import Link from "next/link";
 import {
   getFeaturedRecipes,
   getLatestRecipes,
+  getPopularRecipes,
   getCategories,
   getCategoryCounts,
 } from "@/lib/recipes";
 import { getLang, uiStrings, pick } from "@/lib/i18n";
 import RecipeCard from "@/components/RecipeCard";
 import Rail from "@/components/Rail";
+import RandomButton from "@/components/RandomButton";
+
+/** Emoji par fête (repli ✦), d'après le nom français de la catégorie. */
+const HOLIDAY_EMOJI: [string, string][] = [
+  ["roch", "🍏"],
+  ["hachana", "🍏"],
+  ["kippour", "🕯️"],
+  ["souccot", "🌿"],
+  ["soukkot", "🌿"],
+  ["hanouka", "🕎"],
+  ["hanoukka", "🕎"],
+  ["pourim", "🎭"],
+  ["pessah", "🫓"],
+  ["pâque", "🫓"],
+  ["chavouot", "🧀"],
+  ["chavou", "🧀"],
+  ["tou bichvat", "🌳"],
+  ["chabbat", "🕯️"],
+];
+function holidayEmoji(name: string): string {
+  const n = name.toLowerCase();
+  for (const [k, e] of HOLIDAY_EMOJI) if (n.includes(k)) return e;
+  return "✦";
+}
 
 export default async function Home() {
   const lang = await getLang();
   const s = uiStrings(lang);
-  const [featured, latest, categories, counts] = await Promise.all([
+  const [featured, latest, popular, categories, counts] = await Promise.all([
     getFeaturedRecipes(12),
     getLatestRecipes(6),
+    getPopularRecipes(8),
     getCategories(),
     getCategoryCounts(),
   ]);
 
   const courses = categories.filter((c) => c.type === "course");
+  const holidays = categories.filter((c) => c.type === "holiday");
+
+  // slugs pour le bouton « au hasard »
+  const randomSlugs = Array.from(
+    new Set([...featured, ...popular, ...latest].map((r) => r.slug)),
+  );
 
   return (
     <div className="wrap">
@@ -36,10 +68,13 @@ export default async function Home() {
               <path d="M5 12h14M13 6l6 6-6 6" />
             </svg>
           </Link>
+          {randomSlugs.length > 0 && (
+            <RandomButton slugs={randomSlugs} label={s["home.random"]} />
+          )}
         </div>
       </div>
 
-      {/* À la une */}
+      {/* À la une — slider qui défile tout seul (drift) */}
       {featured.length > 0 && (
         <div className="feat">
           <div className="top">
@@ -53,7 +88,7 @@ export default async function Home() {
               {s["season.pourim"]}
             </span>
           </div>
-          <Rail>
+          <Rail drift>
             {featured.map((r, i) => (
               <RecipeCard key={r.id} recipe={r} lang={lang} index={i} showServings />
             ))}
@@ -114,6 +149,46 @@ export default async function Home() {
         </div>
         <div className="about-photo" />
       </div>
+
+      {/* Cuisiner pour les fêtes */}
+      {holidays.length > 0 && (
+        <div className="sec fetes">
+          <div className="head">
+            <h2 className="serif">{s["home.holidays"]}</h2>
+          </div>
+          <div className="fete-row">
+            {holidays.map((c) => {
+              const name = pick(c.name_fr, c.name_he, lang);
+              const n = counts[c.id] ?? 0;
+              return (
+                <Link className="fete" key={c.id} href={`/categories/${c.slug}`}>
+                  <span className="femoji">{holidayEmoji(c.name_fr || name)}</span>
+                  <span className="fname">{name}</span>
+                  <small>
+                    {n} {s["unit.recipesCount"]}
+                  </small>
+                </Link>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      {/* Les plus appréciées — lecture auto */}
+      {popular.length > 0 && (
+        <div className="sec">
+          <div className="head">
+            <h2 className="serif">{s["home.popular"]}</h2>
+            <Link href="/recherche">{s["home.seeAll"]}</Link>
+          </div>
+          <div className="secsub">{s["home.popularSub"]}</div>
+          <Rail autoplay>
+            {popular.map((r, i) => (
+              <RecipeCard key={r.id} recipe={r} lang={lang} index={i} />
+            ))}
+          </Rail>
+        </div>
+      )}
     </div>
   );
 }

@@ -24,6 +24,12 @@ const UI = {
   "home.latest": { fr: "Dernières recettes", he: "מתכונים אחרונים" },
   "home.byCategory": { fr: "Parcourir par catégorie", he: "עיון לפי קטגוריה" },
   "home.seeAll": { fr: "Tout voir →", he: "← לכל המתכונים" },
+  "home.holidays": { fr: "Cuisiner pour les fêtes", he: "לבשל לחגים" },
+  "home.popular": { fr: "Les plus appréciées", he: "האהובים ביותר" },
+  "home.popularSub": {
+    fr: "Les recettes les plus consultées et aimées par la communauté — un bon point de départ.",
+    he: "המתכונים הנצפים והאהובים ביותר — נקודת פתיחה מצוינת.",
+  },
   "about.kicker": { fr: "À propos", he: "אודות" },
   "about.title": { fr: "Une cuisine de famille", he: "מטבח של משפחה" },
   "about.body": {

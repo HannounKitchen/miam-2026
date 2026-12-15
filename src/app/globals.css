@@ -112,7 +112,8 @@ nav.links a:hover{color:var(--ink)}
 .feat .top h2{font-family:"Fraunces",serif;font-weight:600;font-size:28px}
 .feat .theme{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent-deep);font-weight:700}
 .feat .theme svg{opacity:.85}
-.rail{display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - 44px)/3);gap:22px;overflow-x:auto;scroll-snap-type:x proximity;padding-bottom:4px;scrollbar-width:none}
+.rail{display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - 44px)/3);gap:22px;overflow-x:auto;scroll-snap-type:x proximity;padding-bottom:4px;scrollbar-width:none;cursor:grab}
+.rail.dragging{cursor:grabbing;scroll-snap-type:none}
 .rail::-webkit-scrollbar{display:none}
 .rail .card{scroll-snap-align:start}
 .slider-dots{display:flex;gap:8px;margin-top:18px;justify-content:center}
@@ -148,6 +149,26 @@ nav.links a:hover{color:var(--ink)}
 .card .body{padding:15px 17px 19px}
 .card h3{font-family:"Fraunces",serif;font-weight:600;font-size:20px;line-height:1.15;margin-bottom:7px}
 .card .m{display:flex;gap:13px;color:var(--muted);font-size:13px;align-items:center}
+.card .m .views{display:inline-flex;align-items:center;gap:5px;color:var(--accent-deep);font-weight:600}
+.card .m .views svg{width:14px;height:14px}
+
+/* étoile favori sur les cartes */
+.fav{position:absolute;top:10px;right:10px;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.92);display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--muted);box-shadow:0 2px 8px rgba(0,0,0,.14);transition:transform .15s;z-index:1;border:none}
+.fav:hover{transform:scale(1.1)}
+.fav svg{width:18px;height:18px}
+.fav.on{color:var(--accent)}
+.fav.on svg{fill:var(--accent)}
+[dir="rtl"] .fav{right:auto;left:10px}
+
+/* bloc « Cuisiner pour les fêtes » */
+.fetes{margin-top:58px}
+.fete-row{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.fete{position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;min-height:144px;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;cursor:pointer;transition:transform .15s,border-color .15s,box-shadow .15s}
+.fete:hover{transform:translateY(-3px);border-color:var(--accent);box-shadow:0 16px 32px -20px rgba(0,0,0,.4)}
+.fete .femoji{position:absolute;top:-8px;right:0;font-size:76px;line-height:1;filter:blur(2px);opacity:.3;transform:rotate(-8deg);pointer-events:none}
+.fete .fname{font-family:"Fraunces",serif;font-weight:600;font-size:19px;position:relative;z-index:1}
+.fete small{color:var(--muted);font-weight:400;font-size:13px;position:relative;z-index:1;margin-top:3px}
+[dir="rtl"] .fete .femoji{right:auto;left:0;transform:rotate(8deg)}
 
 footer{margin-top:72px;border-top:1px solid var(--line);background:var(--panel)}
 .foot{max-width:1120px;margin:0 auto;padding:48px 24px 26px}
@@ -199,6 +220,11 @@ nav.links .season-link:hover .season-arr{transform:translateX(3px)}
   .feat .theme{font-size:10.5px}
   .foot-top{gap:52px;padding:24px 0}
   .foot-brand{padding-bottom:24px}
+  .fete-row{gap:9px}
+  .fete{min-height:0;aspect-ratio:1/1;padding:12px;border-radius:14px}
+  .fete .femoji{font-size:50px;top:-4px}
+  .fete .fname{font-size:13.5px;line-height:1.15}
+  .fete small{font-size:10.5px;margin-top:2px}
 }
 
 /* ====================== Hébreu / RTL (rendu serveur) ====================== */
