@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { getLang } from "@/lib/i18n";
+import { CANONICAL_HOLIDAYS } from "@/lib/holidays";
 import RecipeEditor, { type EditorLabels } from "@/components/RecipeEditor";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -50,6 +51,17 @@ export default async function AddRecipePage() {
     linkPh: he ? "שם המתכון…" : "Titre de la recette…",
     linkNone: he ? "לא נמצא מתכון" : "Aucune recette trouvée",
     linkRemove: he ? "הסרת הקישור" : "Retirer le lien",
+    timeTitle: he ? "זמנים" : "Temps",
+    classTitle: he ? "סיווג" : "Classement",
+    holidaysLbl: he ? "חגים" : "Fêtes",
+    originLbl: he ? "מקור" : "Origine",
+    chooseMany: he ? "בחרו (אפשר כמה)" : "Choisir (plusieurs possibles)",
+    holidays: CANONICAL_HOLIDAYS.map((h) => ({ value: h.slug, label: he ? h.name_he : h.name_fr })),
+    origins: [
+      { value: "ashkenaze", label: he ? "אשכנזי" : "Ashkénaze" },
+      { value: "sefarade", label: he ? "ספרדי" : "Séfarade" },
+      { value: "francaise", label: he ? "צרפתי" : "Française" },
+    ],
     reorder: he ? "גרירה לשינוי סדר" : "Glisser pour réordonner",
     stepPhoto: he ? "הוספת תמונה לשלב" : "Ajouter une photo à cette étape",
     tip: he ? "טיפ של השף" : "Astuce du chef",

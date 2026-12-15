@@ -235,6 +235,7 @@ Le pourcentage global est pondéré par le temps estimé de chaque phase (34 h a
 - ~~Réordonner par glisser-déposer ingrédients, étapes, sections~~ ✅ fait (poignée, souris + tactile)
 - ~~« Ajouter une photo » → galerie~~ ✅ fait (recette ; étapes à venir)
 - ~~Publication selon le rôle~~ ✅ interface faite (15 déc.) : « Publier pour moi » → ✓ vert animé → option discrète (membre : « Envoyer à la modération » ; admin : « Publier sur le site pour tout le monde »). **Reste** : lier au vrai rôle (connexion) + file de modération côté admin pour approuver
+- **Éditeur — Fêtes + Origine** : ✅ interface faite (15 déc.) : menus à choix multiples (8 fêtes ; origines Ashkénaze / Séfarade / Française), bloc Informations réorganisé (Temps / Classement / Difficulté). **Reste** : enregistrer ces choix en base (liaison `recipe_categories`) avec la connexion ; ajouter d'autres origines (Moyen-Orient, Asiatique… existent déjà en base) si souhaité
 - **R7** — « **lier une recette** » dans l'éditeur : ✅ interface faite (icône lien dans chaque étape → recherche par titre → puce « Voir la recette « … » » ; phrase fixe pour toutes les recettes). **Reste** : enregistrer le lien en base + l'afficher cliquable sur la page recette (avec la connexion/l'éditeur réel)
 
 **Compte / Connexion (Phase 5)**

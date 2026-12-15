@@ -34,6 +34,13 @@ export type EditorLabels = {
   removeSection: string;
   stepPhoto: string;
   reorder: string;
+  timeTitle: string;
+  classTitle: string;
+  holidaysLbl: string;
+  originLbl: string;
+  chooseMany: string;
+  holidays: { value: string; label: string }[];
+  origins: { value: string; label: string }[];
   isHe: boolean;
   linkBtn: string;
   linkPhrase: string;
@@ -129,6 +136,81 @@ function TimeField({
   );
 }
 
+type Opt = { value: string; label: string };
+
+/** Menu déroulant à choix multiples (autant d'options que l'on veut). Défini hors du composant principal. */
+function MultiSelect({
+  label,
+  placeholder,
+  options,
+  value,
+  onChange,
+}: {
+  label: string;
+  placeholder: string;
+  options: Opt[];
+  value: string[];
+  onChange: (v: string[]) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const down = (e: PointerEvent) => {
+      if (!ref.current?.contains(e.target as Node)) setOpen(false);
+    };
+    const key = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("pointerdown", down);
+    document.addEventListener("keydown", key);
+    return () => {
+      document.removeEventListener("pointerdown", down);
+      document.removeEventListener("keydown", key);
+    };
+  }, [open]);
+  const toggle = (v: string) => onChange(value.includes(v) ? value.filter((x) => x !== v) : [...value, v]);
+  const nameOf = (v: string) => options.find((o) => o.value === v)?.label ?? v;
+  return (
+    <div className="fld ed-ms" ref={ref}>
+      <span>{label}</span>
+      <button
+        type="button"
+        className={open ? "ed-msbtn open" : "ed-msbtn"}
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        onClick={() => setOpen((o) => !o)}
+      >
+        {value.length === 0 ? (
+          <em className="ph">{placeholder}</em>
+        ) : (
+          <span className="ed-chips">
+            {value.map((v) => (
+              <i key={v}>{nameOf(v)}</i>
+            ))}
+          </span>
+        )}
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M6 9l6 6 6-6" />
+        </svg>
+      </button>
+      {open && (
+        <ul className="ed-mspanel" role="listbox" aria-multiselectable="true">
+          {options.map((o) => (
+            <li key={o.value}>
+              <label>
+                <input type="checkbox" checked={value.includes(o.value)} onChange={() => toggle(o.value)} />
+                <span className="cb" aria-hidden="true" />
+                <span>{o.label}</span>
+              </label>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
 const GRIP = (
   <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
     <circle cx="9" cy="6" r="1.7" />
@@ -165,6 +247,8 @@ export default function RecipeEditor({ labels: L }: { labels: EditorLabels }) {
   const [rest, setRest] = useState<Time>({ h: "", m: "" });
   const [servings, setServings] = useState("");
   const [difficulty, setDifficulty] = useState("easy");
+  const [fetes, setFetes] = useState<string[]>([]);
+  const [origins, setOrigins] = useState<string[]>([]);
   const [category, setCategory] = useState(L.categories[0]?.value ?? "");
   const [ings, setIngs] = useState<Group[]>([
     { id: 1, name: "", rows: [{ id: 2, text: "" }, { id: 3, text: "" }, { id: 4, text: "" }] },
@@ -321,7 +405,7 @@ export default function RecipeEditor({ labels: L }: { labels: EditorLabels }) {
       localStorage.setItem(
         DRAFT_KEY,
         JSON.stringify({
-          title, desc, prep, cook, rest, servings, difficulty, category, ings, tip,
+          title, desc, prep, cook, rest, servings, difficulty, category, fetes, origins, ings, tip,
           steps: steps.map((g) => ({ ...g, rows: g.rows.map((r) => ({ id: r.id, text: r.text, link: r.link ?? null })) })),
         }),
       );
@@ -345,6 +429,8 @@ export default function RecipeEditor({ labels: L }: { labels: EditorLabels }) {
       setServings(d.servings ?? "");
       if (d.difficulty) setDifficulty(d.difficulty);
       if (d.category) setCategory(d.category);
+      if (Array.isArray(d.fetes)) setFetes(d.fetes);
+      if (Array.isArray(d.origins)) setOrigins(d.origins);
       if (Array.isArray(d.ings) && d.ings.length) setIngs(d.ings);
       if (Array.isArray(d.steps) && d.steps.length) setSteps(d.steps);
       setTip(d.tip ?? "");
@@ -437,30 +523,69 @@ export default function RecipeEditor({ labels: L }: { labels: EditorLabels }) {
         )}
       </section>
 
-      <section className="ed-card">
+      <section className="ed-card ed-info">
         <h2 className="ed-ttl">{L.info}</h2>
-        <div className="ed-grid">
-          <TimeField label={L.prep} val={prep} set={setPrep} min={L.min} hour={L.hour} />
-          <TimeField label={L.cook} val={cook} set={setCook} min={L.min} hour={L.hour} />
-          <TimeField label={L.rest} val={rest} set={setRest} min={L.min} hour={L.hour} />
-          <label className="fld">
-            <span>{L.difficulty}</span>
-            <select value={difficulty} onChange={(e) => setDifficulty(e.target.value)}>
-              <option value="easy">{L.easy}</option>
-              <option value="medium">{L.medium}</option>
-              <option value="hard">{L.hard}</option>
-            </select>
-          </label>
-          <label className="fld">
-            <span>{L.category}</span>
-            <select value={category} onChange={(e) => setCategory(e.target.value)}>
-              {L.categories.map((c) => (
-                <option key={c.value} value={c.value}>
-                  {c.label}
-                </option>
-              ))}
-            </select>
-          </label>
+
+        <div className="ed-blk">
+          <h3 className="ed-sub">{L.timeTitle}</h3>
+          <div className="ed-times">
+            <TimeField label={L.prep} val={prep} set={setPrep} min={L.min} hour={L.hour} />
+            <TimeField label={L.cook} val={cook} set={setCook} min={L.min} hour={L.hour} />
+            <TimeField label={L.rest} val={rest} set={setRest} min={L.min} hour={L.hour} />
+          </div>
+        </div>
+
+        <div className="ed-blk">
+          <h3 className="ed-sub">{L.classTitle}</h3>
+          <div className="ed-class">
+            <label className="fld">
+              <span>{L.category}</span>
+              <select value={category} onChange={(e) => setCategory(e.target.value)}>
+                {L.categories.map((c) => (
+                  <option key={c.value} value={c.value}>
+                    {c.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <MultiSelect
+              label={L.holidaysLbl}
+              placeholder={L.chooseMany}
+              options={L.holidays}
+              value={fetes}
+              onChange={setFetes}
+            />
+            <MultiSelect
+              label={L.originLbl}
+              placeholder={L.chooseMany}
+              options={L.origins}
+              value={origins}
+              onChange={setOrigins}
+            />
+          </div>
+        </div>
+
+        <div className="ed-blk">
+          <h3 className="ed-sub">{L.difficulty}</h3>
+          <div className="ed-seg" role="group" aria-label={L.difficulty}>
+            {(
+              [
+                ["easy", L.easy],
+                ["medium", L.medium],
+                ["hard", L.hard],
+              ] as const
+            ).map(([v, lbl]) => (
+              <button
+                key={v}
+                type="button"
+                className={difficulty === v ? "on" : undefined}
+                aria-pressed={difficulty === v}
+                onClick={() => setDifficulty(v)}
+              >
+                {lbl}
+              </button>
+            ))}
+          </div>
         </div>
       </section>
 
