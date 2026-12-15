@@ -51,6 +51,21 @@ nav.links a:hover{color:var(--ink)}
 .drawer a{display:flex;align-items:center;gap:13px;padding:13px 12px;border-radius:12px;font-size:16px;font-weight:500;cursor:pointer}
 .drawer a:hover{background:var(--accent-soft);color:var(--accent-deep)}
 .drawer a svg{width:20px;height:20px;color:var(--accent-deep);flex:none}
+.drawer .dnav-btn{display:flex;align-items:center;gap:13px;padding:13px 12px;border-radius:12px;font-size:16px;font-weight:500;cursor:pointer;border:0;background:none;width:100%;font-family:inherit;color:inherit;text-align:left}
+.drawer .dnav-btn:hover{background:var(--accent-soft);color:var(--accent-deep)}
+.drawer .dnav-btn svg{width:20px;height:20px;color:var(--accent-deep);flex:none}
+/* Invite « Ajouter à l'écran d'accueil » */
+.a2hs{position:fixed;left:16px;right:16px;bottom:18px;max-width:440px;margin:0 auto;z-index:95;display:flex;align-items:center;gap:13px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:13px 14px;box-shadow:0 18px 50px -18px rgba(70,45,20,.55);animation:a2hs-in .3s cubic-bezier(.22,.61,.36,1)}
+@keyframes a2hs-in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+.a2hs-ic{flex:none;width:40px;height:40px;border-radius:10px;overflow:hidden}
+.a2hs-ic img{width:100%;height:100%;object-fit:cover}
+.a2hs-tx{flex:1;min-width:0;font-size:13px;color:var(--muted);line-height:1.4}
+.a2hs-tx b{display:block;color:var(--ink);font-weight:600;font-size:14.5px;font-family:"Fraunces",serif;margin-bottom:2px}
+.a2hs-tx span b{display:inline;font-family:inherit;font-size:inherit;color:var(--accent-deep)}
+.a2hs-act{display:flex;align-items:center;gap:6px;flex:none}
+.a2hs-go{background:var(--accent);color:#fff;border:0;border-radius:999px;padding:9px 15px;font-weight:600;font-size:13.5px;font-family:inherit;cursor:pointer;white-space:nowrap}
+.a2hs-go:hover{background:var(--accent-deep)}
+.a2hs-x{background:none;border:0;color:var(--muted);font-size:24px;line-height:1;cursor:pointer;padding:0 4px}
 .drawer .sep{height:1px;background:var(--line);margin:10px 4px}
 .drawer .dnav{display:block}
 .drawer .acct{margin-top:auto;display:flex;align-items:center;gap:12px;padding:13px;border:1px solid var(--line);border-radius:14px;background:var(--panel);cursor:pointer}

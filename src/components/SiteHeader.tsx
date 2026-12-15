@@ -89,6 +89,20 @@ export default function SiteHeader({ lang, s }: { lang: Lang; s: Strings }) {
             </svg>
             {s["nav.about"]}
           </Link>
+          <button
+            type="button"
+            className="dnav-btn"
+            onClick={() => {
+              close();
+              window.dispatchEvent(new Event("hk:install"));
+            }}
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <rect x="5" y="2" width="14" height="20" rx="3" />
+              <path d="M12 7v7M9 11l3 3 3-3" />
+            </svg>
+            {lang === "he" ? "הוספה למסך הבית" : "Ajouter à l'écran d'accueil"}
+          </button>
           <div className="sep" />
         </nav>
         <div className="connect-pitch">

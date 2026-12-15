@@ -1,0 +1,120 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import type { Lang } from "@/lib/types";
+
+const KEY = "hk_a2hs_dismissed";
+
+type BIPEvent = Event & {
+  prompt: () => Promise<void>;
+  userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
+};
+
+/** Invite « Ajouter à l'écran d'accueil » (PWA).
+ *  Android/Chrome : bouton Installer réel. iOS : mode d'emploi (pas d'API).
+ *  Se ferme et retient le choix ; réaffichable via l'évènement « hk:install ». */
+export default function AddToHome({ lang }: { lang: Lang }) {
+  const he = lang === "he";
+  const [deferred, setDeferred] = useState<BIPEvent | null>(null);
+  const [isIOS, setIsIOS] = useState(false);
+  const [show, setShow] = useState(false);
+  const [forced, setForced] = useState(false);
+
+  useEffect(() => {
+    // Déjà installé → ne rien montrer
+    const standalone =
+      window.matchMedia?.("(display-mode: standalone)").matches ||
+      (navigator as Navigator & { standalone?: boolean }).standalone === true;
+    if (standalone) return;
+
+    const ua = navigator.userAgent || "";
+    const ios = /iphone|ipad|ipod/i.test(ua) && !/crios|fxios/i.test(ua);
+    setIsIOS(ios);
+
+    const onBIP = (e: Event) => {
+      e.preventDefault();
+      setDeferred(e as BIPEvent);
+      if (localStorage.getItem(KEY) !== "1") setTimeout(() => setShow(true), 2500);
+    };
+    window.addEventListener("beforeinstallprompt", onBIP);
+
+    // iOS : pas d'évènement → on propose après un délai si non refusé
+    if (ios && localStorage.getItem(KEY) !== "1") {
+      setTimeout(() => setShow(true), 2500);
+    }
+
+    // Réouverture depuis le menu (toujours afficher, instructions génériques au besoin)
+    const onForce = () => {
+      setForced(true);
+      setShow(true);
+    };
+    window.addEventListener("hk:install", onForce);
+
+    return () => {
+      window.removeEventListener("beforeinstallprompt", onBIP);
+      window.removeEventListener("hk:install", onForce);
+    };
+  }, []);
+
+  const dismiss = () => {
+    setShow(false);
+    try {
+      localStorage.setItem(KEY, "1");
+    } catch {}
+  };
+
+  const install = async () => {
+    if (!deferred) return;
+    await deferred.prompt();
+    await deferred.userChoice.catch(() => {});
+    setDeferred(null);
+    dismiss();
+  };
+
+  if (!show || (!deferred && !isIOS && !forced)) return null;
+  const generic = !deferred && !isIOS; // navigateur sans API → mode d'emploi
+
+  return (
+    <div className="a2hs" role="dialog" aria-label={he ? "הוספה למסך הבית" : "Ajouter à l'écran d'accueil"}>
+      <div className="a2hs-ic">
+        <img src="/icon-192.png" alt="" width={40} height={40} />
+      </div>
+      <div className="a2hs-tx">
+        <b>{he ? "הוסיפו למסך הבית" : "Ajouter à l'écran d'accueil"}</b>
+        {isIOS ? (
+          <span>
+            {he ? (
+              <>הקישו על כפתור השיתוף ואז « הוסף למסך הבית ».</>
+            ) : (
+              <>
+                Appuyez sur <b>Partager</b> puis «&nbsp;<b>Sur l'écran d'accueil</b>&nbsp;».
+              </>
+            )}
+          </span>
+        ) : generic ? (
+          <span>
+            {he
+              ? "בתפריט הדפדפן, בחרו « התקנת האפליקציה » או « הוספה למסך הבית »."
+              : "Dans le menu de votre navigateur, choisissez « Installer l'application » ou « Ajouter à l'écran d'accueil »."}
+          </span>
+        ) : (
+          <span>
+            {he
+              ? "גישה מהירה למתכונים, כמו אפליקציה."
+              : "Accès rapide aux recettes, comme une appli."}
+          </span>
+        )}
+      </div>
+      <div className="a2hs-act">
+        {!isIOS && deferred && (
+          <button type="button" className="a2hs-go" onClick={install}>
+            {he ? "התקנה" : "Installer"}
+          </button>
+        )}
+        <button type="button" className="a2hs-x" aria-label={he ? "סגירה" : "Fermer"} onClick={dismiss}>
+          ×
+        </button>
+      </div>
+    </div>
+  );
+}

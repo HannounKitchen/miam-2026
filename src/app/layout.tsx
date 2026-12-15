@@ -4,6 +4,7 @@ import { getLang, isRtl, uiStrings } from "@/lib/i18n";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import Fab from "@/components/Fab";
+import AddToHome from "@/components/AddToHome";
 
 export const metadata: Metadata = {
   title: "Hannoun's Kitchen — Recettes de cuisine familiale",
@@ -22,6 +23,11 @@ export default async function RootLayout({
   return (
     <html lang={lang} dir={rtl ? "rtl" : "ltr"}>
       <head>
+        <link rel="manifest" href="/manifest.webmanifest" />
+        <meta name="theme-color" content="#c2561a" />
+        <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+        <meta name="apple-mobile-web-app-capable" content="yes" />
+        <meta name="apple-mobile-web-app-title" content="Hannoun's" />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link
           rel="preconnect"
@@ -38,6 +44,7 @@ export default async function RootLayout({
         {children}
         <SiteFooter s={s} />
         <Fab label={s["fab.add"]} />
+        <AddToHome lang={lang} />
       </body>
     </html>
   );
