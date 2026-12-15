@@ -1,13 +1,15 @@
 # Hannoun's Kitchen 2026 — Progression du projet
 
-**Avancement global : 53 %**
-`████████████▌░░░░░░░░░░░` 53 %
+**Avancement global : 58 %**
+`█████████████▌░░░░░░░░░░` 58 %
 
-> Dernière mise à jour : 15 décembre 2026 (**passe de parité maquettes terminée**) : chaque page publique a été réalignée **exactement sur sa maquette validée** et vérifiée dans le navigateur.
+> Mise à jour 15 déc. 2026 (soir) — **lot de corrections & finitions** : sliders **fluides** (animation GPU, fini le saccadé) ; **bug corrigé** du titre de page qui recouvrait le bandeau (règle `header` sticky trop large) ; **icônes dessinées** sur les catégories + **toutes les fêtes** affichées même vides ; **nutriments calculés automatiquement** (calories + protéines par portion, sans donnée source, `src/lib/nutrition.ts`) ; page recette : **bouton favori** (icône seule sur mobile), **« Mes notes »** verrouillé, **recos refaites** + sous-titre ; **recherche d'entête instantanée** (clavier + résultats en place, sans changer de page) ; **boutons liste de courses cliquables** (copie + ouverture appli) ; **pop-up « Ajouter à l'écran d'accueil »** (PWA : manifeste + icônes, Android/iOS) ; **4 pages compte rendues visibles** sans connexion (aperçu maquette : favoris, mes recettes, liste de courses, gestion du compte). Tout vérifié au navigateur, en ligne.
+>
+> _Note archive (parité maquettes, 15 déc.)_ : chaque page publique a été réalignée **exactement sur sa maquette validée** et vérifiée dans le navigateur.
 > **Accueil** : slider À la une qui défile seul, bloc « Cuisiner pour les fêtes », slider « Les plus appréciées » (au hasard pour l'instant). **Page recette** : portions ajustables qui **recalculent les quantités**, cases à cocher, « Ajouter aux courses » + menu, **zéro instruction en gras**, slider de recos qui défile, et **correction du « saut » de la photo** à l'ouverture (fondu). **Catégories** : tuiles dégradé + pastilles + section fêtes. **Recherche** : **recherche instantanée** (champ + puces de filtre catégorie/durée/difficulté/fête, résultats live). **À propos** : bannière + vrai texte de Noam (3 héritages, 100 % casher, signé) + 3 cartes + contact. **Pages compte** (mes-recettes, mes-favoris, liste-courses, gestion-compte) créées en état « connexion requise » (plus de 404).
 > **Photos** : 97 + **5 rattrapées** (kaaks, galettes salées, Paris-Brest, fougasse, marmouma) = **102 couvertures sur Supabase Storage**. Restent 24 recettes sans photo + bouillon-de-poisson (sur OVH) + images d'étapes.
 > Site en ligne : https://miam-2026.vercel.app — identité : crème #FCF9F4, encre #241C17, accent terre cuite #DD6B1F, sauge #6F7D57, taupe #7A6E63 ; titres Fraunces + texte Geist.
-> Prochaine action : **lancer `supabase/migrations/0004_more_covers.sql`** (5 couvertures) puis attaquer la **Phase 5 (espace admin / éditeur)** ou compléter les photos manquantes. Voir la liste consolidée **« À faire plus tard »** plus bas.
+> Prochaine action : **Phase 5 — espace admin / éditeur de recettes + vraie connexion**. En attente de Noam : lancer `0004_more_covers.sql` (5 photos) et `0005_categories_boisson_fetes.sql` (catégorie Boissons + fêtes) ; décider pour les descriptions de recettes (générer par IA ou saisir). Voir la liste consolidée **« À faire plus tard »** plus bas.
 
 ---
 
