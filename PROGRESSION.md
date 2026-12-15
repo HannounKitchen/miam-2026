@@ -227,13 +227,13 @@ Le pourcentage global est pondéré par le temps estimé de chaque phase (34 h a
 ## 📌 À FAIRE PLUS TARD — liste consolidée (tout ce que tu m'as dit de noter depuis le début)
 
 **Espace admin / Ajouter une recette (Phase 5)**
-- Éditeur de recettes (mobile + ordinateur), connexion admin, brouillon / aperçu / publication
+- Éditeur de recettes : **interface active depuis le 15 déc.** (`/ajouter` : photo → galerie + aperçu, titre, description, temps nombre + min/h avec Repos, portions, difficulté, catégorie, ingrédients/étapes ajout-suppression, astuce, brouillon local). **Reste** : enregistrement en base + publication (nécessite connexion), sections, glisser-déposer, photo dans les étapes, compression à l'envoi
 - Envoi de photos avec compression automatique ; « Ajouter une photo » dans les étapes aussi
-- Temps : cases **nombres uniquement** + menu déroulant minute/heure ; ajouter une case **Repos**
-- **Retirer le « Type (casher) »** (Parve/Viande/Lait) de l'éditeur
+- ~~Temps nombres + min/h ; case Repos~~ ✅ fait
+- ~~Retirer « Type (casher) »~~ ✅ fait
 - Ajouter une **section** d'ingrédients/d'étapes (ex. « Pour la crème ») sous le bouton d'ajout
 - **Réordonner par glisser-déposer** ingrédients et étapes
-- « Ajouter une photo » ouvre **directement la galerie** du téléphone
+- ~~« Ajouter une photo » → galerie~~ ✅ fait (recette ; étapes à venir)
 - Boutons **Brouillon / Enregistrer** plus lisibles ; « Proposer à Hannoun's Kitchen » **après** enregistrement, en petit, avec ✓
 - **R7** — option « **lier une recette** » dans l'éditeur (renvois entre recettes)
 
