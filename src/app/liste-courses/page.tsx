@@ -68,6 +68,9 @@ export default async function ListeCoursesPage() {
           copy: he ? "ייצוא הרשימה" : "Exporter la liste",
           copied: he ? "הרשימה הועתקה" : "Liste copiée dans le presse-papiers",
           add: he ? "הוספת פריט…" : "Ajouter un article…",
+          todo: "Todoist",
+          todoProject: he ? "פרויקט ב-Todoist (לא חובה)" : "Projet Todoist (facultatif)",
+          todoOpen: he ? "פתיחה ב-Todoist" : "Ouvrir dans Todoist",
         }}
       />
     </div>

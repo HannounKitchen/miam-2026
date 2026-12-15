@@ -89,6 +89,35 @@ export default function SiteHeader({ lang, s }: { lang: Lang; s: Strings }) {
             </svg>
             {s["nav.about"]}
           </Link>
+
+          <div className="sep" />
+          <Link href="/mes-recettes">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M4 5h16M4 12h16M4 19h10" />
+            </svg>
+            {lang === "he" ? "המתכונים שלי" : "Mes recettes"}
+          </Link>
+          <Link href="/mes-favoris">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round">
+              <path d="M12 3l2.7 5.8 6.3.8-4.7 4.3 1.3 6.3L12 17.8 6.1 20.6l1.3-6.3L2.7 9.6l6.3-.8z" />
+            </svg>
+            {lang === "he" ? "המועדפים שלי" : "Mes favoris"}
+          </Link>
+          <Link href="/liste-courses">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <circle cx="9" cy="20" r="1.4" /><circle cx="18" cy="20" r="1.4" />
+              <path d="M2 3h2.2l2.2 12.3a1.5 1.5 0 0 0 1.5 1.2h8.6a1.5 1.5 0 0 0 1.5-1.2L20 7H5.5" />
+            </svg>
+            {lang === "he" ? "רשימת הקניות שלי" : "Ma liste de courses"}
+          </Link>
+          <Link href="/gestion-compte">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <circle cx="12" cy="8" r="4" />
+              <path d="M4 20c0-4 4-6 8-6s8 2 8 6" />
+            </svg>
+            {lang === "he" ? "ניהול החשבון" : "Gestion du compte"}
+          </Link>
+
           <button
             type="button"
             className="dnav-btn"

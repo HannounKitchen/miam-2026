@@ -66,6 +66,11 @@ nav.links a:hover{color:var(--ink)}
 .a2hs-go{background:var(--accent);color:#fff;border:0;border-radius:999px;padding:9px 15px;font-weight:600;font-size:13.5px;font-family:inherit;cursor:pointer;white-space:nowrap}
 .a2hs-go:hover{background:var(--accent-deep)}
 .a2hs-x{background:none;border:0;color:var(--muted);font-size:24px;line-height:1;cursor:pointer;padding:0 4px}
+.a2hs-ios{display:flex;flex-direction:column;gap:5px;margin-top:2px}
+.a2hs-step{display:flex;align-items:center;gap:6px;color:var(--ink);font-size:13px}
+.a2hs-n{flex:none;width:18px;height:18px;border-radius:50%;background:var(--accent);color:#fff;font-size:11px;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
+.a2hs-g{width:17px;height:17px;color:var(--accent-deep);flex:none}
+.a2hs-arrow{position:absolute;left:50%;bottom:-9px;transform:translateX(-50%);width:0;height:0;border-left:10px solid transparent;border-right:10px solid transparent;border-top:10px solid var(--panel);filter:drop-shadow(0 2px 1px rgba(70,45,20,.12))}
 .drawer .sep{height:1px;background:var(--line);margin:10px 4px}
 .drawer .dnav{display:block}
 .drawer .acct{margin-top:auto;display:flex;align-items:center;gap:12px;padding:13px;border:1px solid var(--line);border-radius:14px;background:var(--panel);cursor:pointer}
@@ -82,7 +87,11 @@ nav.links a:hover{color:var(--ink)}
 .qsearch-panel.open{opacity:1;transform:translateY(0);pointer-events:auto}
 .qsearch-panel .qfield{display:flex;align-items:center;gap:10px;background:var(--cream);border:1px solid var(--line);border-radius:11px;padding:11px 13px}
 .qsearch-panel .qfield svg{width:18px;height:18px;color:var(--muted);flex:none}
-.qsearch-panel input{border:0;background:none;outline:none;font:inherit;font-size:15px;color:var(--ink);width:100%}
+.qsearch-panel input{border:0;background:none;outline:none;font:inherit;font-size:16px;color:var(--ink);width:100%}
+/* iOS : un champ sous 16px déclenche un zoom au focus → on garde ≥16px sur mobile */
+@media(max-width:760px){
+  input,textarea,select{font-size:16px}
+}
 .qsearch-panel .qres{margin-top:6px;max-height:330px;overflow:auto}
 .qsearch-panel .qgroup{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:600;padding:11px 10px 4px}
 .qsearch-panel .qitem{display:flex;align-items:center;gap:11px;padding:9px 10px;border-radius:10px;cursor:pointer;font-size:14.5px}
@@ -394,6 +403,12 @@ nav.links .season-link:hover .season-arr{transform:translateX(3px)}
 .recipe .xapp{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:10px;background:var(--panel);border:1px solid var(--line);font-size:14px;font-family:inherit;color:inherit;text-align:left;width:100%;cursor:pointer;transition:border-color .15s}
 .recipe .xapp:hover{border-color:var(--accent)}
 .recipe .export-copied{margin-top:9px;font-size:12.5px;color:var(--accent-deep);font-weight:600}
+/* Champ projet Todoist */
+.todo-proj{display:flex;gap:7px;margin-top:8px}
+.todo-proj input{flex:1;min-width:0;border:1px solid var(--line);border-radius:9px;padding:9px 11px;font:inherit;font-size:14px;background:var(--panel);outline:none}
+.todo-proj input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.todo-proj button{flex:none;border:0;background:var(--accent);color:#fff;border-radius:9px;padding:0 13px;font:inherit;font-weight:600;font-size:13px;cursor:pointer}
+.todo-proj button:hover{background:var(--accent-deep)}
 .recipe .xico{width:26px;height:26px;border-radius:7px;flex:none;background:var(--accent-soft)}
 .recipe .xico.keep{background:#fff3c4}
 .recipe .xico.notes{background:#fdeaa8}

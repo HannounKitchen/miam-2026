@@ -82,14 +82,24 @@ export default function AddToHome({ lang }: { lang: Lang }) {
       <div className="a2hs-tx">
         <b>{he ? "הוסיפו למסך הבית" : "Ajouter à l'écran d'accueil"}</b>
         {isIOS ? (
-          <span>
-            {he ? (
-              <>הקישו על כפתור השיתוף ואז « הוסף למסך הבית ».</>
-            ) : (
-              <>
-                Appuyez sur <b>Partager</b> puis «&nbsp;<b>Sur l'écran d'accueil</b>&nbsp;».
-              </>
-            )}
+          <span className="a2hs-ios">
+            <span className="a2hs-step">
+              <span className="a2hs-n">1</span>
+              {he ? "הקישו על" : "Appuyez sur"}
+              <svg className="a2hs-g" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M12 3v12M8 7l4-4 4 4" />
+                <path d="M6 12H5a2 2 0 0 0-2 2v5a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-5a2 2 0 0 0-2-2h-1" />
+              </svg>
+              {he ? "למטה" : "en bas de Safari"}
+            </span>
+            <span className="a2hs-step">
+              <span className="a2hs-n">2</span>
+              {he ? "בחרו « הוספה למסך הבית »" : "« Sur l'écran d'accueil »"}
+              <svg className="a2hs-g" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <rect x="4" y="4" width="16" height="16" rx="4" />
+                <path d="M12 8v8M8 12h8" />
+              </svg>
+            </span>
           </span>
         ) : generic ? (
           <span>
@@ -115,6 +125,7 @@ export default function AddToHome({ lang }: { lang: Lang }) {
           ×
         </button>
       </div>
+      {isIOS && <span className="a2hs-arrow" aria-hidden="true" />}
     </div>
   );
 }

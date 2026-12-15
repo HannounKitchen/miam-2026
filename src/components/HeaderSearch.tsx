@@ -41,7 +41,7 @@ export default function HeaderSearch({
   const wrapRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
-  // Charge l'index au premier ouverture
+  // Charge l'index à la première ouverture
   useEffect(() => {
     if (open && items === null) {
       fetch("/api/search-index")
@@ -49,8 +49,18 @@ export default function HeaderSearch({
         .then((d: Item[]) => setItems(d))
         .catch(() => setItems([]));
     }
-    if (open) setTimeout(() => inputRef.current?.focus(), 30);
   }, [open, items]);
+
+  // iOS n'ouvre le clavier que si le focus a lieu DANS le geste utilisateur
+  const openPanel = () => {
+    setOpen(true);
+    inputRef.current?.focus();
+  };
+
+  // Secours (desktop) : refocus une fois le panneau affiché
+  useEffect(() => {
+    if (open) inputRef.current?.focus();
+  }, [open]);
 
   // Fermer au clic extérieur / Échap
   useEffect(() => {
@@ -121,7 +131,7 @@ export default function HeaderSearch({
         className="searchbtn"
         aria-haspopup="true"
         aria-expanded={open}
-        onClick={() => setOpen((o) => !o)}
+        onClick={() => (open ? setOpen(false) : openPanel())}
       >
         <SearchSvg />
         <span>{placeholder}</span>

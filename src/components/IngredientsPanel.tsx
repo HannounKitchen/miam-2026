@@ -12,6 +12,8 @@ type Labels = {
   added: string;
   exportTo: string;
   copied: string;
+  todoProject: string;
+  todoOpen: string;
 };
 
 /** Met à l'échelle une quantité numérique (« 300 », « 1/2 », « 1,5 »).
@@ -55,6 +57,8 @@ export default function IngredientsPanel({
   const [checked, setChecked] = useState<Record<string, boolean>>({});
   const [exported, setExported] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [todoOpen, setTodoOpen] = useState(false);
+  const [project, setProject] = useState("");
 
   const factor = baseServings && baseServings > 0 ? servings / baseServings : 1;
 
@@ -94,10 +98,12 @@ export default function IngredientsPanel({
       copyList();
     }
   };
-  const toTodoist = () => {
-    copyList();
+  const openTodoist = () => {
+    const proj = project.trim();
+    // Todoist interprète « #Projet » dans l'ajout rapide → classe la tâche au bon endroit
+    const content = buildList() + (proj ? `\n#${proj.replace(/\s+/g, "-")}` : "");
     window.open(
-      "https://todoist.com/add?content=" + encodeURIComponent(buildList()),
+      "https://todoist.com/add?content=" + encodeURIComponent(content),
       "_blank",
       "noopener",
     );
@@ -175,10 +181,28 @@ export default function IngredientsPanel({
               <button type="button" className="xapp" onClick={toNotes}>
                 <span className="xico notes" />Notes Apple
               </button>
-              <button type="button" className="xapp" onClick={toTodoist}>
+              <button
+                type="button"
+                className="xapp"
+                aria-expanded={todoOpen}
+                onClick={() => setTodoOpen((o) => !o)}
+              >
                 <span className="xico todo" />Todoist
               </button>
             </div>
+            {todoOpen && (
+              <div className="todo-proj">
+                <input
+                  type="text"
+                  value={project}
+                  placeholder={labels.todoProject}
+                  onChange={(e) => setProject(e.target.value)}
+                />
+                <button type="button" onClick={openTodoist}>
+                  {labels.todoOpen}
+                </button>
+              </div>
+            )}
             {copied && <div className="export-copied">✓ {labels.copied}</div>}
           </div>
         )}
