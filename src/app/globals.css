@@ -670,3 +670,18 @@ nav.links .season-link:hover .season-arr{transform:translateX(3px)}
 .ed-moderation:hover{color:var(--accent-deep)}
 .ed-roletoggle{margin-top:16px;display:inline-flex;align-items:center;gap:8px;padding:8px 13px;border:1px dashed #d9bfa0;border-radius:10px;background:transparent;color:#8a6a2a;font:inherit;font-size:12px;cursor:pointer}
 .ed-roletoggle:hover{border-color:var(--accent);color:var(--accent-deep)}
+
+/* ---- temps h + min ---- */
+.ed-time{display:flex;align-items:center;gap:5px}
+.ed-time input{width:auto;flex:1;min-width:0;text-align:center;padding-left:4px;padding-right:4px}
+.ed-time em{font-style:normal;font-size:13px;color:var(--muted);flex:none}
+
+/* ---- glisser : poignée plus grande, suivi du doigt, repère de dépôt ---- */
+.ed-grip{width:34px;height:44px;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:none}
+.ed-grip svg{width:18px;height:18px}
+.ed-form .dragging{position:relative;z-index:30;opacity:.92;will-change:transform;transition:none}
+.ed-form .drop-before{box-shadow:0 -3px 0 0 var(--accent)}
+.ed-form .drop-after{box-shadow:0 3px 0 0 var(--accent)}
+.ed-grid>*{min-width:0}
+.ed-time{width:100%;min-width:0}
+.ed-time input{width:0;flex:1 1 0;min-width:0}

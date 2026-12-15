@@ -57,7 +57,7 @@ export type EditorLabels = {
 
 type Row = { id: number; text: string; photo?: string | null };
 type Group = { id: number; name: string; rows: Row[] };
-type Time = { v: string; u: string };
+type Time = { h: string; m: string };
 type Role = "member" | "admin";
 type Pub = null | "mine" | "all" | "mod";
 
@@ -91,7 +91,7 @@ function TimeField({
   hour: string;
 }) {
   return (
-    <label className="fld">
+    <div className="fld">
       <span>{label}</span>
       <span className="ed-time">
         <input
@@ -99,15 +99,23 @@ function TimeField({
           inputMode="numeric"
           pattern="[0-9]*"
           placeholder="0"
-          value={val.v}
-          onChange={(e) => set({ ...val, v: numOnly(e.target.value) })}
+          aria-label={`${label} ${hour}`}
+          value={val.h}
+          onChange={(e) => set({ ...val, h: numOnly(e.target.value) })}
         />
-        <select value={val.u} onChange={(e) => set({ ...val, u: e.target.value })}>
-          <option value="min">{min}</option>
-          <option value="h">{hour}</option>
-        </select>
+        <em>{hour}</em>
+        <input
+          type="text"
+          inputMode="numeric"
+          pattern="[0-9]*"
+          placeholder="0"
+          aria-label={`${label} ${min}`}
+          value={val.m}
+          onChange={(e) => set({ ...val, m: numOnly(e.target.value) })}
+        />
+        <em>{min}</em>
       </span>
-    </label>
+    </div>
   );
 }
 
@@ -136,9 +144,9 @@ export default function RecipeEditor({ labels: L }: { labels: EditorLabels }) {
   const [photo, setPhoto] = useState<string | null>(null);
   const [title, setTitle] = useState("");
   const [desc, setDesc] = useState("");
-  const [prep, setPrep] = useState<Time>({ v: "", u: "min" });
-  const [cook, setCook] = useState<Time>({ v: "", u: "min" });
-  const [rest, setRest] = useState<Time>({ v: "", u: "min" });
+  const [prep, setPrep] = useState<Time>({ h: "", m: "" });
+  const [cook, setCook] = useState<Time>({ h: "", m: "" });
+  const [rest, setRest] = useState<Time>({ h: "", m: "" });
   const [servings, setServings] = useState("");
   const [difficulty, setDifficulty] = useState("easy");
   const [category, setCategory] = useState(L.categories[0]?.value ?? "");
@@ -151,6 +159,7 @@ export default function RecipeEditor({ labels: L }: { labels: EditorLabels }) {
   const [tip, setTip] = useState("");
   const [flash, setFlash] = useState("");
   const [dragId, setDragId] = useState<number | null>(null);
+  const [over, setOver] = useState<{ id: number; after: boolean } | null>(null);
   const [role, setRole] = useState<Role>("member");
   const [pub, setPub] = useState<Pub>(null);
 
@@ -195,41 +204,69 @@ export default function RecipeEditor({ labels: L }: { labels: EditorLabels }) {
     if (f) editRow(setSteps, gid, id, { photo: URL.createObjectURL(f) });
   };
 
-  // ---- glisser-déposer (souris + tactile) via une poignée
+  // ---- glisser-déposer (souris + tactile) via une poignée.
+  // L'élément suit le doigt par translation (le DOM ne bouge pas pendant le geste, sinon le
+  // navigateur tactile annule le glissement) ; l'ordre n'est changé qu'au relâchement.
   const startDrag = (
-    e: React.PointerEvent,
+    e: React.PointerEvent<HTMLButtonElement>,
     key: string,
     id: number,
-    move: (from: number, to: number) => void,
+    commit: (from: number, to: number) => void,
   ) => {
     e.preventDefault();
+    const handle = e.currentTarget;
+    try {
+      handle.setPointerCapture(e.pointerId);
+    } catch {}
+    const els = Array.from(document.querySelectorAll<HTMLElement>(`[data-dk="${key}"]`));
+    const from = els.findIndex((el) => Number(el.dataset.did) === id);
+    if (from < 0) return;
+    const el = els[from];
+    const sy0 = window.scrollY;
+    const tops = els.map((x) => {
+      const r = x.getBoundingClientRect();
+      return { t: r.top + sy0, b: r.bottom + sy0 };
+    });
+    const startPageY = e.clientY + sy0;
+    let clientY = e.clientY;
+    let overIdx = from;
     setDragId(id);
-    const onMove = (ev: PointerEvent) => {
-      if (ev.clientY < 90) window.scrollBy(0, -14);
-      else if (ev.clientY > window.innerHeight - 90) window.scrollBy(0, 14);
-      const els = Array.from(document.querySelectorAll<HTMLElement>(`[data-dk="${key}"]`));
-      const cur = els.findIndex((el) => Number(el.dataset.did) === id);
-      const over = els.findIndex((el) => {
-        const r = el.getBoundingClientRect();
-        return ev.clientY >= r.top && ev.clientY <= r.bottom;
-      });
-      if (over < 0 || over === cur) return;
-      const r = els[over].getBoundingClientRect();
-      const mid = r.top + r.height / 2;
-      // ne bascule qu'après avoir franchi le milieu de la cible (évite le va-et-vient)
-      if ((over > cur && ev.clientY > mid) || (over < cur && ev.clientY < mid)) {
-        move(id, Number(els[over].dataset.did));
+    setOver(null);
+
+    const update = () => {
+      const pageY = clientY + window.scrollY;
+      el.style.transform = `translateY(${pageY - startPageY}px)`;
+      let idx = tops.findIndex((r) => pageY >= r.t && pageY <= r.b);
+      if (idx < 0) idx = pageY < tops[0].t ? 0 : tops.length - 1;
+      if (idx !== overIdx) {
+        overIdx = idx;
+        setOver(idx === from ? null : { id: Number(els[idx].dataset.did), after: idx > from });
       }
     };
-    const end = () => {
-      setDragId(null);
-      window.removeEventListener("pointermove", onMove);
-      window.removeEventListener("pointerup", end);
-      window.removeEventListener("pointercancel", end);
+    const onMove = (ev: PointerEvent) => {
+      clientY = ev.clientY;
+      update();
     };
-    window.addEventListener("pointermove", onMove);
-    window.addEventListener("pointerup", end);
-    window.addEventListener("pointercancel", end);
+    // défilement automatique près des bords, même doigt immobile
+    const timer = window.setInterval(() => {
+      if (clientY < 100) window.scrollBy(0, -10);
+      else if (clientY > window.innerHeight - 100) window.scrollBy(0, 10);
+      else return;
+      update();
+    }, 16);
+    const end = () => {
+      window.clearInterval(timer);
+      handle.removeEventListener("pointermove", onMove);
+      handle.removeEventListener("pointerup", end);
+      handle.removeEventListener("pointercancel", end);
+      el.style.transform = "";
+      setDragId(null);
+      setOver(null);
+      if (overIdx !== from) commit(id, Number(els[overIdx].dataset.did));
+    };
+    handle.addEventListener("pointermove", onMove);
+    handle.addEventListener("pointerup", end);
+    handle.addEventListener("pointercancel", end);
   };
   const moveRow = (set: SetG, gid: number) => (from: number, to: number) =>
     set((g) => g.map((x) => (x.id === gid ? { ...x, rows: reorderBy(x.rows, from, to) } : x)));
@@ -261,9 +298,11 @@ export default function RecipeEditor({ labels: L }: { labels: EditorLabels }) {
       const d = JSON.parse(raw);
       setTitle(d.title ?? "");
       setDesc(d.desc ?? "");
-      if (d.prep) setPrep(d.prep);
-      if (d.cook) setCook(d.cook);
-      if (d.rest) setRest(d.rest);
+      const conv = (t: { h?: string; m?: string; v?: string; u?: string } | undefined): Time =>
+        !t ? { h: "", m: "" } : "v" in t ? (t.u === "h" ? { h: t.v ?? "", m: "" } : { h: "", m: t.v ?? "" }) : { h: t.h ?? "", m: t.m ?? "" };
+      setPrep(conv(d.prep));
+      setCook(conv(d.cook));
+      setRest(conv(d.rest));
       setServings(d.servings ?? "");
       if (d.difficulty) setDifficulty(d.difficulty);
       if (d.category) setCategory(d.category);
@@ -289,6 +328,7 @@ export default function RecipeEditor({ labels: L }: { labels: EditorLabels }) {
       <button
         type="button"
         className="ed-grip"
+        onContextMenu={(e) => e.preventDefault()}
         aria-label={L.reorder}
         title={L.reorder}
         onPointerDown={(e) => startDrag(e, set === setIngs ? "ingG" : "stepG", g.id, moveGroup(set))}
@@ -308,7 +348,12 @@ export default function RecipeEditor({ labels: L }: { labels: EditorLabels }) {
     </div>
   );
 
-  const cls = (id: number, base: string) => (dragId === id ? `${base} dragging` : base);
+  const cls = (id: number, base: string) =>
+    dragId === id
+      ? `${base} dragging`
+      : over && over.id === id
+        ? `${base} ${over.after ? "drop-after" : "drop-before"}`
+        : base;
 
   return (
     <form className={dragId ? "ed-form is-dragging" : "ed-form"} onSubmit={(e) => e.preventDefault()}>
@@ -401,6 +446,7 @@ export default function RecipeEditor({ labels: L }: { labels: EditorLabels }) {
                   <button
                     type="button"
                     className="ed-grip"
+                    onContextMenu={(e) => e.preventDefault()}
                     aria-label={L.reorder}
                     title={L.reorder}
                     onPointerDown={(e) => startDrag(e, `ing${g.id}`, r.id, moveRow(setIngs, g.id))}
@@ -445,6 +491,7 @@ export default function RecipeEditor({ labels: L }: { labels: EditorLabels }) {
                         <button
                           type="button"
                           className="ed-grip"
+                          onContextMenu={(e) => e.preventDefault()}
                           aria-label={L.reorder}
                           title={L.reorder}
                           onPointerDown={(e) => startDrag(e, `step${g.id}`, r.id, moveRow(setSteps, g.id))}
