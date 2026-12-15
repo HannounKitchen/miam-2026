@@ -443,6 +443,8 @@ nav.links .season-link:hover .season-arr{transform:translateX(3px)}
   .ap-contact{padding:26px 20px;margin-top:40px}
 }
 
+.soon .soon-note{font-size:13.5px;color:var(--muted);margin-top:-6px}
+
 /* Pages « bientôt disponible » (connexion / ajouter) */
 .soon{max-width:60ch;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:28px 26px;display:flex;flex-direction:column;gap:18px;align-items:flex-start}
 .soon p{color:var(--muted);font-size:16px;line-height:1.7;margin:0}
