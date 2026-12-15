@@ -140,6 +140,12 @@ const GRIP = (
   </svg>
 );
 
+const CROSS = (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" aria-hidden="true">
+    <path d="M5 5l14 14M19 5L5 19" />
+  </svg>
+);
+
 const CHECK = (
   <svg className="ed-check" viewBox="0 0 52 52" aria-hidden="true">
     <circle className="ed-check-c" cx="26" cy="26" r="23" fill="none" />
@@ -376,7 +382,7 @@ export default function RecipeEditor({ labels: L }: { labels: EditorLabels }) {
         onChange={(e) => nameGroup(set, g.id, e.target.value)}
       />
       <button type="button" className="ed-del" aria-label={L.removeSection} onClick={() => delGroup(set, g.id)}>
-        ✕
+        {CROSS}
       </button>
     </div>
   );
@@ -495,7 +501,7 @@ export default function RecipeEditor({ labels: L }: { labels: EditorLabels }) {
                     onChange={(e) => editRow(setIngs, g.id, r.id, { text: e.target.value })}
                   />
                   <button type="button" className="ed-del" aria-label={L.remove} onClick={() => delRow(setIngs, g.id, r.id)}>
-                    ✕
+                    {CROSS}
                   </button>
                 </div>
               ))}
@@ -542,7 +548,7 @@ export default function RecipeEditor({ labels: L }: { labels: EditorLabels }) {
                       />
                       <div className="ed-rcol">
                         <button type="button" className="ed-del" aria-label={L.remove} onClick={() => delRow(setSteps, g.id, r.id)}>
-                          ✕
+                          {CROSS}
                         </button>
                         <label className="ed-del ed-gal" title={L.stepPhoto} aria-label={L.stepPhoto}>
                           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
@@ -610,7 +616,7 @@ export default function RecipeEditor({ labels: L }: { labels: EditorLabels }) {
                           {L.linkPhrase} <b>«&nbsp;{r.link.title}&nbsp;»</b>
                         </span>
                         <button type="button" aria-label={L.linkRemove} title={L.linkRemove} onClick={() => editRow(setSteps, g.id, r.id, { link: null })}>
-                          ✕
+                          {CROSS}
                         </button>
                       </div>
                     )}

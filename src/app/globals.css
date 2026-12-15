@@ -705,3 +705,12 @@ nav.links .season-link:hover .season-arr{transform:translateX(3px)}
 .ed-linkchip b{font-weight:600;text-decoration:underline;text-underline-offset:3px}
 .ed-linkchip button{border:0;background:none;color:var(--muted);cursor:pointer;font-size:13px;padding:0 2px}
 .ed-linkchip button:hover{color:#c0553f}
+
+/* ---- icônes des boutons d'étape : même taille visuelle ---- */
+.ed-del svg{display:block}
+.ed-rcol .ed-del:not(.ed-gal):not(.ed-lnk) svg{width:24px;height:24px}
+.ed-rcol .ed-gal svg{width:19px;height:19px}
+.ed-rcol .ed-lnk svg{width:19px;height:19px}
+.ed-rcol .ed-del{display:inline-flex;align-items:center;justify-content:center;padding:0}
+/* zone de texte = hauteur des 3 boutons (3×36 + 2×8) */
+.ed-step textarea{min-height:124px}
