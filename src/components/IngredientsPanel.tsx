@@ -11,6 +11,7 @@ type Labels = {
   addToList: string;
   added: string;
   exportTo: string;
+  copied: string;
 };
 
 /** Met à l'échelle une quantité numérique (« 300 », « 1/2 », « 1,5 »).
@@ -53,8 +54,54 @@ export default function IngredientsPanel({
   const [servings, setServings] = useState(baseServings ?? 0);
   const [checked, setChecked] = useState<Record<string, boolean>>({});
   const [exported, setExported] = useState(false);
+  const [copied, setCopied] = useState(false);
 
   const factor = baseServings && baseServings > 0 ? servings / baseServings : 1;
+
+  // Construit la liste de courses (quantités ajustées aux portions choisies)
+  const buildList = () =>
+    sections
+      .flatMap((sec) =>
+        sec.items.map((it) => {
+          const q = [scaleQty(it.qty, factor), it.unit].filter(Boolean).join(" ").trim();
+          return (q ? q + " " : "") + it.name;
+        }),
+      )
+      .join("\n");
+
+  const flashCopied = () => {
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2600);
+  };
+
+  const copyList = async () => {
+    try {
+      await navigator.clipboard.writeText(buildList());
+    } catch {}
+    flashCopied();
+  };
+
+  const toKeep = () => {
+    copyList();
+    window.open("https://keep.google.com/", "_blank", "noopener");
+  };
+  const toNotes = () => {
+    const text = buildList();
+    const nav = navigator as Navigator & { share?: (d: { title: string; text: string }) => Promise<void> };
+    if (nav.share) {
+      nav.share({ title: labels.title, text }).catch(() => {});
+    } else {
+      copyList();
+    }
+  };
+  const toTodoist = () => {
+    copyList();
+    window.open(
+      "https://todoist.com/add?content=" + encodeURIComponent(buildList()),
+      "_blank",
+      "noopener",
+    );
+  };
 
   return (
     <aside className="panel ingr">
@@ -122,16 +169,17 @@ export default function IngredientsPanel({
           <div className="export-menu">
             <span className="export-lbl">{labels.exportTo}</span>
             <div className="export-apps">
-              <span className="xapp">
+              <button type="button" className="xapp" onClick={toKeep}>
                 <span className="xico keep" />Google Keep
-              </span>
-              <span className="xapp">
+              </button>
+              <button type="button" className="xapp" onClick={toNotes}>
                 <span className="xico notes" />Notes Apple
-              </span>
-              <span className="xapp">
+              </button>
+              <button type="button" className="xapp" onClick={toTodoist}>
                 <span className="xico todo" />Todoist
-              </span>
+              </button>
             </div>
+            {copied && <div className="export-copied">✓ {labels.copied}</div>}
           </div>
         )}
       </div>

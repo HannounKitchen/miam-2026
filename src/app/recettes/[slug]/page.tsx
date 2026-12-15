@@ -198,6 +198,7 @@ export default async function RecipePage({
     addToList: lang === "he" ? "הוספה לרשימת הקניות" : "Ajouter aux courses",
     added: lang === "he" ? "נוסף לרשימת הקניות" : "Ajouté à votre liste de courses",
     exportTo: lang === "he" ? "ייצוא גם אל" : "Exporter aussi vers",
+    copied: lang === "he" ? "הרשימה הועתקה" : "Liste copiée dans le presse-papiers",
   };
 
   // Ingrédients sérialisables pour le panneau interactif (portions, cases, export)
@@ -317,6 +318,7 @@ export default async function RecipePage({
               addToList: L.addToList,
               added: L.added,
               exportTo: L.exportTo,
+              copied: L.copied,
             }}
           />
           {notesPanel("notes-side")}

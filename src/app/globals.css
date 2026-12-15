@@ -304,8 +304,9 @@ nav.links .season-link:hover .season-arr{transform:translateX(3px)}
 .recipe .export-menu{margin-top:10px;border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--cream)}
 .recipe .export-lbl{display:block;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:600;margin-bottom:8px}
 .recipe .export-apps{display:flex;flex-direction:column;gap:6px}
-.recipe .xapp{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:10px;background:var(--panel);border:1px solid var(--line);font-size:14px;cursor:pointer;transition:border-color .15s}
+.recipe .xapp{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:10px;background:var(--panel);border:1px solid var(--line);font-size:14px;font-family:inherit;color:inherit;text-align:left;width:100%;cursor:pointer;transition:border-color .15s}
 .recipe .xapp:hover{border-color:var(--accent)}
+.recipe .export-copied{margin-top:9px;font-size:12.5px;color:var(--accent-deep);font-weight:600}
 .recipe .xico{width:26px;height:26px;border-radius:7px;flex:none;background:var(--accent-soft)}
 .recipe .xico.keep{background:#fff3c4}
 .recipe .xico.notes{background:#fdeaa8}
