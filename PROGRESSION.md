@@ -8,7 +8,7 @@
 > Étape en cours : **fin de Phase 3** (site public). Il reste surtout : liste de courses + recherche instantanée (autocomplétion) = phases ultérieures.
 > Site en ligne : https://miam-2026.vercel.app (variables d'env. Vercel ajoutées par Noam ✅ — la vraie version s'affiche).
 > Identité validée : crème #FCF9F4, encre #241C17, accent terre cuite #DD6B1F, sauge #6F7D57, taupe #7A6E63 ; titres Fraunces + texte Geist.
-> Prochaine action : **au choix de Noam** — (a) ré-héberger les photos dans Supabase Storage (dossier photos de Noam + 24 recettes sans image) ; (b) attaquer l'**espace admin** (Phase 5) pour ajouter/éditer les recettes ; (c) la **traduction hébreu par IA** du contenu (Phase 6). Petit point de données repéré : 1 recette « corbeille » (slug `__trashed-3`, « Sauce barbecue ») importée par erreur → à masquer/supprimer.
+> Prochaine action : **photos** — 97 photos rattachées + compressées + SQL prêt (voir Phase 4). **En attente de Noam** : `supabase login` + bucket public `recipes`, puis Claude finit l'upload. **Ensuite** : passe de vérification page par page vs maquettes (voir « Lot du 15 déc. »).
 
 ---
 
@@ -76,7 +76,7 @@ Le pourcentage global est pondéré par le temps estimé de chaque phase (34 h a
 ### Phase 4 — Migration
 - [x] **Script d'import des 127 recettes — écrit + validé (14 déc.)** : `supabase/migrations/0002_import_recipes.sql`, généré depuis l'export WordPress (désérialisation des métadonnées Delicious Recipes). 127 recettes (ingrédients qté/unité/nom par sections, étapes titre+texte+photo), 12 catégories FR+HE, 15 mises en avant (« Coup de cœur »), 315 liaisons. Temps → minutes, difficultés mappées, unités traduites, JSON tous validés. **Reste à Noam : lancer ce SQL dans Supabase** (après 0001).
 - [x] **Affichage des photos corrigé (15 déc.)** : lien photo↔recette vérifié **correct** (pas d'inversion) ; le vrai souci était le **cadrage** des photos portrait → résolu (Next Image, ratio 4:3, optimisation + alt). Les plats sont nets sur les cartes et la page recette.
-- [ ] Ré-héberger les photos dans Supabase Storage (dossier photos de Noam + ancien site), puis bascule de la base d'URL. 24 recettes ont encore une image « à venir ».
+- [~] **Ré-hébergement des photos — préparé (15 déc.)** : dossier `Photos/` (184 fichiers) rattaché automatiquement aux recettes par nom → **72 exactes + 25 approchées = 97 photos** compressées (sips, ~1600px/JPEG, 73 Mo), **nommées par id (UUID)** pour être URL-safe et stables. Migration `supabase/migrations/0003_cover_images.sql` prête (97 `update`). **Reste à Noam** : `supabase login` + créer le bucket public `recipes` ; Claude fait ensuite l'upload. 24 recettes sans photo + 6 covers encore sur OVH (voir lot du 15 déc.).
 - [ ] Vérification recette par recette (titres bruts à corriger en admin, ex. « Saumon,soja,sylan » ; 1 recette corbeille `__trashed-3` à masquer)
 
 ### Phase 5 — Espace admin
@@ -159,6 +159,46 @@ Le pourcentage global est pondéré par le temps estimé de chaque phase (34 h a
 - [ ] F7 — « Ajouter une photo » (recette et étapes) → ouvre **directement la galerie** de l'appareil (`input type=file accept="image/*"`, `capture` sur mobile).
 - [ ] F8 — Zone **« Publier la recette »** (membre **et** admin) : rendre les boutons **« Brouillon »** et **« Enregistrer dans mes recettes »** un peu **plus lisibles**.
 - [ ] F9 — **« Proposer cette recette à Hannoun's Kitchen »** n'apparaît **qu'après** l'enregistrement dans « Mes recettes » : afficher alors un **✓ de validation** de la recette, et **en petit**, l'option de proposition à la modération.
+
+---
+
+## Lot du 15 déc. 2026 (Noam) — à vérifier / corriger page par page
+
+> **Cause racine identifiée** : les pages **codées** (Phase 3) ont **dérivé des maquettes validées** (`public/apercu-*.html`). Objectif : repasser **chaque page** et l'aligner exactement sur sa maquette. Liste maîtresse de la passe de vérification à venir.
+
+**Accueil** (maquette `apercu-accueil.html`)
+- [ ] H1 — Slider « À la une » ne **défile pas tout seul** (autoplay manquant dans `Rail`)
+- [ ] H2 — Bloc **« Cuisiner pour les fêtes »** (vignettes Pourim/Pessah/Roch Hachana…) **absent du code**
+- [ ] H3 — Slider **« Les plus appréciées »** **absent** (pour l'instant : recettes **au hasard** ; Noam les choisira depuis l'admin)
+
+**Page recette** (maquette `apercu-recette.html`)
+- [ ] R1 — **Infos nutritionnelles** manquantes (afficher les données présentes : calories / protéines)
+- [ ] R2 — **Ingrédients pas cliquables** (cases à cocher à activer)
+- [ ] R3 — **Modification du nombre de portions** manquante (recalcul des quantités)
+- [ ] R4 — **Export vers la liste de courses** manquant
+- [ ] R5 — **AUCUNE instruction en gras** — en retirer partout, même si elles l'étaient sur l'ancien site
+- [ ] R6 — Slider de **recommandations en bas** ne slide pas
+- [ ] R7 — **Renvois entre recettes** dans les étapes (ex. tarte au citron → pâte à tarte) : les rendre **cliquables** + ajouter l'option « lier une recette » dans **Ajouter une recette** (simple à poser)
+
+**Page catégories** (maquette `apercu-categories.html`)
+- [ ] CAT1 — Problèmes à inspecter et aligner sur la maquette
+
+**Pages connectées (compte)**
+- [ ] CPT1 — **Mes recettes / Mes favoris / Liste de courses / Gestion du compte** : pas visibles ni reliées → à (re)construire et brancher
+
+**Contenu — PLUS TARD (ne pas faire maintenant, juste noté)**
+- [ ] TXT1 — Repasser **chaque recette** : améliorer l'écriture, raccourcir un peu, corriger les fautes
+
+**Photos — suite de la migration**
+- [ ] P1 — **25 rattachements « approchés »** (suffixes WordPress retirés) à vérifier à l'œil
+- [ ] P2 — **6 covers absentes du dossier local** (encore sur OVH) à ré-héberger
+- [ ] P3 — **24 recettes sans photo** (placeholder d'origine) → à photographier / ajouter
+- [ ] P4 — **Images d'étapes** encore sur OVH → à ré-héberger aussi
+- [ ] P5 — **Cas de nommage ambigus** : choix fait automatiquement par Claude, à revalider
+
+**Données**
+- [ ] DAT1 — Recette corbeille `__trashed-3` « Sauce barbecue » (fuite WordPress) à masquer / supprimer
+- [ ] DAT2 — Titres/slugs bruts à nettoyer (ex. « Saumon,soja,sylan », slug hébreu encodé)
 
 ---
 

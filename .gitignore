@@ -42,5 +42,9 @@ next-env.d.ts
 
 # Projet Hannoun's Kitchen
 uploads/
+Photos/
 .DS_Store
 .claude/settings.local.json
+
+# Supabase CLI
+supabase/.temp/

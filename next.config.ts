@@ -5,8 +5,10 @@ const nextConfig: NextConfig = {
   // automatiquement dynamiques. (On n'utilise pas les fonctionnalités
   // expérimentales cacheComponents / partialPrefetching, sources d'instabilité.)
   images: {
-    // Photos hébergées pour l'instant sur l'ancien site (migration Storage à venir).
     remotePatterns: [
+      // Photos ré-hébergées sur Supabase Storage (bucket public « recipes »).
+      { protocol: "https", hostname: "ygygjjmvsnusfcuwfegf.supabase.co" },
+      // Fallback : quelques recettes pointent encore vers l'ancien site.
       { protocol: "https", hostname: "miam.hannoun.net" },
     ],
   },
