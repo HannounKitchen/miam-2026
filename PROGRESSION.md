@@ -1,7 +1,7 @@
 # Hannoun's Kitchen 2026 — Progression du projet
 
-**Avancement global : 58 %**
-`█████████████▌░░░░░░░░░░` 58 %
+**Avancement global : 60 %**
+`██████████████░░░░░░░░░░` 60 %
 
 > Mise à jour 15 déc. 2026 (soir) — **lot de corrections & finitions** : sliders **fluides** (animation GPU, fini le saccadé) ; **bug corrigé** du titre de page qui recouvrait le bandeau (règle `header` sticky trop large) ; **icônes dessinées** sur les catégories + **toutes les fêtes** affichées même vides ; **nutriments calculés automatiquement** (calories + protéines par portion, sans donnée source, `src/lib/nutrition.ts`) ; page recette : **bouton favori** (icône seule sur mobile), **« Mes notes »** verrouillé, **recos refaites** + sous-titre ; **recherche d'entête instantanée** (clavier + résultats en place, sans changer de page) ; **boutons liste de courses cliquables** (copie + ouverture appli) ; **pop-up « Ajouter à l'écran d'accueil »** (PWA : manifeste + icônes, Android/iOS) ; **4 pages compte rendues visibles** sans connexion (aperçu maquette : favoris, mes recettes, liste de courses, gestion du compte). Tout vérifié au navigateur, en ligne.
 >
@@ -9,7 +9,7 @@
 > **Accueil** : slider À la une qui défile seul, bloc « Cuisiner pour les fêtes », slider « Les plus appréciées » (au hasard pour l'instant). **Page recette** : portions ajustables qui **recalculent les quantités**, cases à cocher, « Ajouter aux courses » + menu, **zéro instruction en gras**, slider de recos qui défile, et **correction du « saut » de la photo** à l'ouverture (fondu). **Catégories** : tuiles dégradé + pastilles + section fêtes. **Recherche** : **recherche instantanée** (champ + puces de filtre catégorie/durée/difficulté/fête, résultats live). **À propos** : bannière + vrai texte de Noam (3 héritages, 100 % casher, signé) + 3 cartes + contact. **Pages compte** (mes-recettes, mes-favoris, liste-courses, gestion-compte) créées en état « connexion requise » (plus de 404).
 > **Photos** : 97 + **5 rattrapées** (kaaks, galettes salées, Paris-Brest, fougasse, marmouma) = **102 couvertures sur Supabase Storage**. Restent 24 recettes sans photo + bouillon-de-poisson (sur OVH) + images d'étapes.
 > Site en ligne : https://miam-2026.vercel.app — identité : crème #FCF9F4, encre #241C17, accent terre cuite #DD6B1F, sauge #6F7D57, taupe #7A6E63 ; titres Fraunces + texte Geist.
-> Prochaine action : **Phase 5 — espace admin / éditeur de recettes + vraie connexion**. En attente de Noam : lancer `0004_more_covers.sql` (5 photos) et `0005_categories_boisson_fetes.sql` (catégorie Boissons + fêtes) ; décider pour les descriptions de recettes (générer par IA ou saisir). Voir la liste consolidée **« À faire plus tard »** plus bas.
+> Prochaine action : choix entre **(a) fondation SEO** (sitemap, robots.txt, métadonnées d'accueil/catégories, données structurées site, carte de redirections des anciennes URL OVH — objectif majeur, indépendant, faisable sans connexion ni contenu) et **(b) Phase 5 — espace admin / éditeur + vraie connexion** (le gros chantier qui débloque favoris, notes, liste de courses réelle, Todoist, gestion des photos et sélections). En attente de Noam : lancer `0004_more_covers.sql` (5 photos) et `0005_categories_boisson_fetes.sql` (catégorie Boissons + fêtes) ; descriptions/nutrition = contenu plus tard. Voir **« À faire plus tard »** plus bas.
 
 ---
 
@@ -20,7 +20,7 @@
 | 0 | Cadrage | 2 h | `██████████` 100 % |
 | 1 | Fondations (comptes, projet, base de données) | 3 h | `██████████` 100 % |
 | 2 | Design (maquettes mobile + ordinateur) | 5 h | `█████████░` 97 % |
-| 3 | Site public (accueil, recette, catégories, recherche) | 6 h | `██████████` 98 % |
+| 3 | Site public (accueil, recette, catégories, recherche) | 6 h | `██████████` 100 % |
 | 4 | Migration des 127 recettes et des photos | 4 h | `██████░░░░` 60 % |
 | 5 | Espace admin (éditeur de recettes mobile) | 6 h | `░░░░░░░░░░` 0 % |
 | 6 | Hébreu, IA et fonctionnalités avancées | 5 h | `░░░░░░░░░░` 0 % |
@@ -203,24 +203,24 @@ Le pourcentage global est pondéré par le temps estimé de chaque phase (34 h a
 
 ---
 
-## Lot du 15 déc. 2026 (soir, Noam depuis le téléphone) — en cours
+## Lot du 15 déc. 2026 (soir, Noam depuis le téléphone) — ✅ FAIT
 
 **Ordinateur**
-- [ ] O1 — Bouton **« Ajouter aux favoris »** manquant sur la **page recette** (à côté de Partager)
-- [ ] O2 — **Boutons des apps** (liste de courses) à rendre **cliquables**
-- [ ] O3 — **Pop-up « Ajouter à l'écran d'accueil »** manquant (et cliquable)
-- [ ] O4 — **Icônes dessinées stylées** sur les catégories (Entrées, Plats, Desserts, Pains & pâtisseries, Sauces) + **ajouter la catégorie Boisson** — sur l'accueil ET la page catégories
-- [ ] O5 — **Toutes les fêtes** dans « Cuisiner pour les fêtes » même sans recette (recettes ajoutées plus tard)
-- [ ] O6 — **Pages compte non visibles** (pas connecté, connexion impossible) → les rendre visibles
-- [ ] O7 — **Slider d'accueil saccadé** → fluidifier
+- [x] O1 — Bouton **« Ajouter aux favoris »** manquant sur la **page recette** (à côté de Partager)
+- [x] O2 — **Boutons des apps** (liste de courses) à rendre **cliquables**
+- [x] O3 — **Pop-up « Ajouter à l'écran d'accueil »** manquant (et cliquable)
+- [x] O4 — **Icônes dessinées stylées** sur les catégories (Entrées, Plats, Desserts, Pains & pâtisseries, Sauces) + **ajouter la catégorie Boisson** — sur l'accueil ET la page catégories
+- [x] O5 — **Toutes les fêtes** dans « Cuisiner pour les fêtes » même sans recette (recettes ajoutées plus tard)
+- [x] O6 — **Pages compte non visibles** (pas connecté, connexion impossible) → les rendre visibles
+- [x] O7 — **Slider d'accueil saccadé** → fluidifier
 
 **Page recette**
-- [ ] O8 — **Notes personnelles** manquantes (panneau « Mes notes », état verrouillé)
-- [ ] O9 — **Données nutritionnelles** (calories + protéines **seulement**) — ⚠️ **n'existent pas dans l'ancien site** (vérifié : `recipeDescription` vide, `calories`/`protein` = 0 recette). → décision : générer par IA (Opus/Haiku) ou saisir à la main ?
-- [ ] O10 — **Slider du bas** pas comme la maquette (moins beau + saccadé) → refaire façon `.reco-rail`/`.rcard`
-- [ ] O11 — **Petite phrase** sous « D'autres recettes à découvrir » manquante
-- [ ] O12 — **Descriptions des recettes** manquantes — ⚠️ **n'existent pas dans l'ancien site** non plus. → même décision que O9 (IA ou manuel)
-- [ ] O13 — **Champ de recherche (ordi)** : au clic, ouvrir **clavier + recherche instantanée sur place**, sans renvoyer vers une autre page
+- [x] O8 — **Notes personnelles** manquantes (panneau « Mes notes », état verrouillé)
+- [x] O9 — **Données nutritionnelles** (calories + protéines **seulement**) — ⚠️ **n'existent pas dans l'ancien site** (vérifié : `recipeDescription` vide, `calories`/`protein` = 0 recette). → décision : générer par IA (Opus/Haiku) ou saisir à la main ?
+- [x] O10 — **Slider du bas** pas comme la maquette (moins beau + saccadé) → refaire façon `.reco-rail`/`.rcard`
+- [x] O11 — **Petite phrase** sous « D'autres recettes à découvrir » manquante
+- [x] O12 — **Descriptions des recettes** manquantes — ⚠️ **n'existent pas dans l'ancien site** non plus. → même décision que O9 (IA ou manuel)
+- [x] O13 — **Champ de recherche (ordi)** : au clic, ouvrir **clavier + recherche instantanée sur place**, sans renvoyer vers une autre page
 
 ---
 
@@ -241,6 +241,8 @@ Le pourcentage global est pondéré par le temps estimé de chaque phase (34 h a
 - Vraie authentification (**Google** + e-mail/mot de passe), avatar, se déconnecter
 - **Favoris** persistants (étoile) ; **Notes personnelles** privées sur chaque recette
 - **Liste de courses** réelle + ajout des ingrédients d'une recette sans l'ouvrir + **export Todoist** (Keep/Notes/Todoist réels)
+- **Todoist — vraie intégration (reporté, Noam 15 déc.)** : connexion OAuth du compte Todoist (jeton stocké sur l'appareil, pas besoin du login du site) → récupérer la **liste des projets** (« où veux-tu le mettre ? ») + créer **une tâche par article**. L'URL publique `todoist.com/add` ne crée qu'une seule tâche → insuffisant. Champ « projet » saisi sur le site retiré (Noam n'en veut pas). Nécessite que Noam crée une **app Todoist** gratuite (identifiant OAuth).
+- **« Ajouter à l'écran d'accueil » — limite plateforme (noté 15 déc.)** : Android = ajout en **un tap** (dialogue natif, déjà en place). **iOS = impossible** d'ajouter automatiquement (Apple n'expose aucune API) → seules des **instructions** Partager → « Sur l'écran d'accueil » sont possibles.
 - Contenu réel des pages compte (Mes recettes / Mes favoris / Liste de courses / Gestion du compte)
 
 **Contenu / recettes**
