@@ -5,10 +5,12 @@ import type { Metadata } from "next";
 import { getLang, pick, difficultyLabel, formatTime, t } from "@/lib/i18n";
 import { getRecipeBySlug, getLatestRecipes } from "@/lib/recipes";
 import type { Recipe } from "@/lib/types";
-import RecipeCard from "@/components/RecipeCard";
 import Rail from "@/components/Rail";
 import IngredientsPanel from "@/components/IngredientsPanel";
 import HeroImage from "@/components/HeroImage";
+import FavButton from "@/components/FavButton";
+
+const RB = ["a", "b", "c", "d", "e", "f"];
 
 const SITE = "https://miam-2026.vercel.app";
 
@@ -163,6 +165,23 @@ export default async function RecipePage({
         ? "קלוריות מוערכות אוטומטית, לכל מנה."
         : "Calories estimées automatiquement, par portion.",
     others: lang === "he" ? "עוד מתכונים לגלות" : "D'autres recettes à découvrir",
+    othersSub:
+      lang === "he"
+        ? "מתכונים אקראיים — החליקו לגלות, לחצו לפתוח."
+        : "Au hasard de nos plats — glissez pour explorer, cliquez pour ouvrir.",
+    fav: lang === "he" ? "הוספה למועדפים" : "Ajouter aux favoris",
+    favOn: lang === "he" ? "במועדפים" : "Dans vos favoris",
+    notesTitle: lang === "he" ? "ההערות שלי" : "Mes notes",
+    notesArea:
+      lang === "he"
+        ? "כתבו כאן את ההערות שלכם: וריאציות, טמפרטורת התנור, כמויות מותאמות…"
+        : "Écrivez ici vos remarques : variantes, température de votre four, quantités ajustées…",
+    notesLockA: lang === "he" ? "התחברו" : "Connectez-vous",
+    notesLockB:
+      lang === "he"
+        ? "כדי לכתוב ולשמור את ההערות האישיות שלכם."
+        : "pour écrire et retrouver vos notes personnelles.",
+    connect: lang === "he" ? "התחברות" : "Se connecter",
     portions: lang === "he" ? "מנות" : "Portions",
     addToList: lang === "he" ? "הוספה לרשימת הקניות" : "Ajouter aux courses",
     added: lang === "he" ? "נוסף לרשימת הקניות" : "Ajouté à votre liste de courses",
@@ -187,6 +206,25 @@ export default async function RecipePage({
 
   // Recos : dernières recettes hors recette courante
   const latest = (await getLatestRecipes(8)).filter((r) => r.slug !== recipe.slug).slice(0, 6);
+
+  // Panneau « Mes notes » (verrouillé tant que la connexion n'est pas branchée)
+  const notesPanel = (variant: string) => (
+    <div className={`notes ${variant} locked`}>
+      <div className="nt serif">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="4" y="11" width="16" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>
+        {L.notesTitle}
+      </div>
+      <div className="area">{L.notesArea}</div>
+      <div className="lock">
+        <span>
+          🔒 <b>{L.notesLockA}</b> {L.notesLockB}
+        </span>
+        <Link className="cbtn" href="/connexion">
+          {L.connect}
+        </Link>
+      </div>
+    </div>
+  );
 
   return (
     <article className="wrap recipe">
@@ -213,6 +251,7 @@ export default async function RecipePage({
             {IC.whatsapp}
             <span>{L.share}</span>
           </a>
+          <FavButton recipeId={recipe.id} label={L.fav} labelOn={L.favOn} title={L.fav} />
         </div>
       </div>
 
@@ -263,6 +302,7 @@ export default async function RecipePage({
               exportTo: L.exportTo,
             }}
           />
+          {notesPanel("notes-side")}
         </div>
 
         <section className="steps">
@@ -303,15 +343,44 @@ export default async function RecipePage({
         </section>
       </div>
 
+      {notesPanel("notes-flow")}
+
       {latest.length > 0 && (
-        <section className="sec reco" style={{ marginTop: 56 }}>
-          <div className="head">
-            <h2 className="serif">{L.others}</h2>
-          </div>
+        <section className="reco">
+          <h2 className="serif">{L.others}</h2>
+          <div className="sub">{L.othersSub}</div>
           <Rail drift>
-            {latest.map((r, i) => (
-              <RecipeCard key={r.id} recipe={r} lang={lang} index={i} />
-            ))}
+            {latest.map((r, i) => {
+              const rt = pick(r.title_fr, r.title_he, lang);
+              const rsum =
+                (r.prep_time_min ?? 0) + (r.cook_time_min ?? 0) + (r.rest_time_min ?? 0);
+              const rtime = formatTime(rsum > 0 ? rsum : null, lang);
+              const rdiff = difficultyLabel(r.difficulty, lang);
+              return (
+                <Link className="rcard" key={r.id} href={`/recettes/${r.slug}`}>
+                  <div
+                    className={`rph ${RB[i % RB.length]}`}
+                    style={
+                      r.cover_image
+                        ? {
+                            backgroundImage: `url(${r.cover_image})`,
+                            backgroundSize: "cover",
+                            backgroundPosition: "center",
+                          }
+                        : undefined
+                    }
+                  />
+                  <div className="rb">
+                    <h3 className="serif">{rt}</h3>
+                    <div className="m">
+                      {rtime && <span>{rtime}</span>}
+                      {rtime && rdiff && <span>·</span>}
+                      {rdiff && <span>{rdiff}</span>}
+                    </div>
+                  </div>
+                </Link>
+              );
+            })}
           </Rail>
         </section>
       )}

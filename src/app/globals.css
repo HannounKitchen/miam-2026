@@ -321,6 +321,39 @@ nav.links .season-link:hover .season-arr{transform:translateX(3px)}
 .recipe .step-photo{position:relative;width:100%;max-width:300px;aspect-ratio:3/4;border-radius:14px;overflow:hidden;background:linear-gradient(150deg,#e9cda6,#c6873f);border:1px solid var(--line);margin:4px 0 0}
 .recipe .step-photo>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .recipe .reco{margin-top:12px}
+/* Bouton favori */
+.recipe .favbtn{flex:none;display:inline-flex;align-items:center;gap:9px;border:1px solid var(--line);background:var(--panel);color:var(--muted);border-radius:999px;padding:11px 18px;font-weight:600;font-size:14px;cursor:pointer;white-space:nowrap;transition:transform .15s,border-color .15s,color .15s,background .15s}
+.recipe .favbtn:hover{border-color:var(--accent);color:var(--accent);transform:translateY(-1px)}
+.recipe .favbtn svg{width:20px;height:20px;flex:none}
+.recipe .favbtn.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent-deep)}
+.recipe .favbtn.on svg{fill:var(--accent)}
+/* Mes notes (verrouillé) */
+.recipe .notes{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+.recipe .notes.notes-side{margin-top:18px}
+.recipe .notes.notes-flow{display:none;margin-top:26px}
+.recipe .notes .nt{font-family:"Fraunces",serif;font-weight:600;font-size:18px;display:flex;align-items:center;gap:8px}
+.recipe .notes .nt svg{width:18px;height:18px;color:var(--accent-deep);flex:none}
+.recipe .notes .area{margin-top:12px;min-height:76px;border:1px dashed var(--line);border-radius:10px;background:var(--cream);padding:12px 14px;color:var(--muted);font-size:14px}
+.recipe .notes.locked .area{filter:blur(2.5px);user-select:none}
+.recipe .notes .lock{margin-top:14px;display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;text-align:center;color:var(--muted);font-size:14px}
+.recipe .notes .lock b{color:var(--ink);font-weight:600}
+.recipe .notes .lock .cbtn{display:inline-flex;align-items:center;gap:7px;background:var(--accent);color:#fff;border-radius:999px;padding:9px 16px;font-weight:600;font-size:13.5px;text-decoration:none}
+.recipe .notes .lock .cbtn:hover{background:var(--accent-deep)}
+/* Recos (cartes maquette) */
+.recipe .reco h2{font-family:"Fraunces",serif;font-weight:600;font-size:26px;margin-bottom:3px}
+.recipe .reco .sub{color:var(--muted);font-size:14px;margin-bottom:18px}
+.recipe .rcard{background:var(--panel);border:1px solid var(--line);border-radius:18px;overflow:hidden;transition:transform .18s,box-shadow .18s;text-decoration:none;color:inherit;display:block}
+.recipe .rcard:hover{transform:translateY(-4px);box-shadow:0 16px 32px -20px rgba(70,45,20,.45)}
+.recipe .rcard .rph{height:150px;background-size:cover;background-position:center}
+.recipe .rcard .rph.a{background:linear-gradient(135deg,#e8a35c,#d05f1c)}
+.recipe .rcard .rph.b{background:linear-gradient(135deg,#cbd39f,#7c8a52)}
+.recipe .rcard .rph.c{background:linear-gradient(135deg,#e7b58a,#b9671f)}
+.recipe .rcard .rph.d{background:linear-gradient(135deg,#dfc7a0,#9c7b45)}
+.recipe .rcard .rph.e{background:linear-gradient(135deg,#e6a9a0,#bb5a49)}
+.recipe .rcard .rph.f{background:linear-gradient(135deg,#bcc8cf,#6f8a93)}
+.recipe .rcard .rb{padding:14px 16px 17px}
+.recipe .rcard .rb h3{font-family:"Fraunces",serif;font-weight:600;font-size:18px;line-height:1.15;margin-bottom:6px}
+.recipe .rcard .rb .m{display:flex;gap:11px;color:var(--muted);font-size:13px}
 @media(max-width:820px){
   .recipe .hero{grid-template-columns:1fr;gap:16px;margin:18px 0 8px}
   .recipe .photo{aspect-ratio:1/1;max-width:300px;margin:0 auto}
@@ -330,6 +363,8 @@ nav.links .season-link:hover .season-arr{transform:translateX(3px)}
   .recipe .stats .v{font-size:12.5px}
   .recipe .nutri-note{justify-content:center;text-align:center}
   .recipe .layout{grid-template-columns:1fr;gap:26px}
+  .recipe .notes.notes-side{display:none}
+  .recipe .notes.notes-flow{display:block}
   .recipe h1.title{font-size:clamp(34px,9.5vw,46px)}
   .recipe .sharebtn{padding:0;width:46px;height:46px;justify-content:center;border-radius:50%}
   .recipe .sharebtn span{display:none}
