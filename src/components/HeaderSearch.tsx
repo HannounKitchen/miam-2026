@@ -1,0 +1,187 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import type { Lang } from "@/lib/types";
+
+type Item = { slug: string; fr: string; he: string | null };
+
+const norm = (s: string) =>
+  s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+
+const SearchSvg = () => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+    <circle cx="11" cy="11" r="7" />
+    <line x1="20" y1="20" x2="16.5" y2="16.5" />
+  </svg>
+);
+
+/** Recherche instantanée de l'entête : ouvre un panneau avec clavier + résultats
+ *  en direct, sans changer de page. « Recherche avancée » mène à /recherche. */
+export default function HeaderSearch({
+  lang,
+  placeholder,
+  advanced,
+  enter,
+  group,
+  empty,
+}: {
+  lang: Lang;
+  placeholder: string;
+  advanced: string;
+  enter: string;
+  group: string;
+  empty: string;
+}) {
+  const router = useRouter();
+  const [open, setOpen] = useState(false);
+  const [q, setQ] = useState("");
+  const [items, setItems] = useState<Item[] | null>(null);
+  const [hl, setHl] = useState(0);
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  // Charge l'index au premier ouverture
+  useEffect(() => {
+    if (open && items === null) {
+      fetch("/api/search-index")
+        .then((r) => r.json())
+        .then((d: Item[]) => setItems(d))
+        .catch(() => setItems([]));
+    }
+    if (open) setTimeout(() => inputRef.current?.focus(), 30);
+  }, [open, items]);
+
+  // Fermer au clic extérieur / Échap
+  useEffect(() => {
+    if (!open) return;
+    const onDoc = (e: MouseEvent) => {
+      if (wrapRef.current && !wrapRef.current.contains(e.target as Node)) setOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("mousedown", onDoc);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDoc);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+
+  const nq = norm(q.trim());
+  const results =
+    nq.length === 0 || !items
+      ? []
+      : items
+          .map((it) => ({ it, label: lang === "he" && it.he ? it.he : it.fr }))
+          .filter(({ it }) => norm(`${it.fr} ${it.he ?? ""}`).includes(nq))
+          .slice(0, 7);
+
+  useEffect(() => {
+    setHl(0);
+  }, [q]);
+
+  const goto = (slug: string) => {
+    setOpen(false);
+    setQ("");
+    router.push(`/recettes/${slug}`);
+  };
+
+  const onKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === "ArrowDown") {
+      e.preventDefault();
+      setHl((h) => Math.min(h + 1, results.length - 1));
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      setHl((h) => Math.max(h - 1, 0));
+    } else if (e.key === "Enter") {
+      e.preventDefault();
+      if (results[hl]) goto(results[hl].it.slug);
+      else if (q.trim()) router.push(`/recherche?q=${encodeURIComponent(q.trim())}`);
+    }
+  };
+
+  // Surligne la partie recherchée
+  const highlight = (label: string) => {
+    const i = norm(label).indexOf(nq);
+    if (nq.length === 0 || i < 0) return label;
+    return (
+      <>
+        {label.slice(0, i)}
+        <mark>{label.slice(i, i + nq.length)}</mark>
+        {label.slice(i + nq.length)}
+      </>
+    );
+  };
+
+  return (
+    <div className="qsearch" ref={wrapRef}>
+      <button
+        className="searchbtn"
+        aria-haspopup="true"
+        aria-expanded={open}
+        onClick={() => setOpen((o) => !o)}
+      >
+        <SearchSvg />
+        <span>{placeholder}</span>
+      </button>
+
+      <div className={`qsearch-panel${open ? " open" : ""}`}>
+        <div className="qfield">
+          <SearchSvg />
+          <input
+            ref={inputRef}
+            type="text"
+            placeholder={placeholder}
+            autoComplete="off"
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            onKeyDown={onKeyDown}
+          />
+        </div>
+
+        <div className="qres">
+          {nq.length > 0 && results.length > 0 && (
+            <>
+              <div className="qgroup">{group}</div>
+              {results.map(({ it, label }, i) => (
+                <div
+                  key={it.slug}
+                  className={`qitem${i === hl ? " hl" : ""}`}
+                  onMouseEnter={() => setHl(i)}
+                  onMouseDown={(e) => {
+                    e.preventDefault();
+                    goto(it.slug);
+                  }}
+                >
+                  <span className="qic">
+                    <SearchSvg />
+                  </span>
+                  <span>{highlight(label)}</span>
+                </div>
+              ))}
+            </>
+          )}
+          {nq.length > 0 && results.length === 0 && items && (
+            <div className="qempty">{empty}</div>
+          )}
+        </div>
+
+        <div className="qfoot">
+          <a className="adv" href="/recherche">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <line x1="4" y1="6" x2="20" y2="6" />
+              <line x1="7" y1="12" x2="17" y2="12" />
+              <line x1="10" y1="18" x2="14" y2="18" />
+            </svg>
+            {advanced}
+          </a>
+          <span>
+            <kbd>{enter}</kbd>
+          </span>
+        </div>
+      </div>
+    </div>
+  );
+}

@@ -158,7 +158,7 @@ export default async function Home() {
             <Link href="/recherche">{s["home.seeAll"]}</Link>
           </div>
           <div className="secsub">{s["home.popularSub"]}</div>
-          <Rail autoplay>
+          <Rail drift>
             {popular.map((r, i) => (
               <RecipeCard key={r.id} recipe={r} lang={lang} index={i} />
             ))}

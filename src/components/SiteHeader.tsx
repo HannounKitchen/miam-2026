@@ -5,6 +5,7 @@ import Link from "next/link";
 import type { Lang } from "@/lib/types";
 import type { Strings } from "@/lib/i18n";
 import LangToggle from "@/components/LangToggle";
+import HeaderSearch from "@/components/HeaderSearch";
 
 const SearchIcon = () => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
@@ -32,10 +33,14 @@ export default function SiteHeader({ lang, s }: { lang: Lang; s: Strings }) {
             </Link>
           </nav>
           <div className="right">
-            <Link className="searchbtn" href="/recherche">
-              <SearchIcon />
-              <span>{s["search.placeholder"]}</span>
-            </Link>
+            <HeaderSearch
+              lang={lang}
+              placeholder={s["search.placeholder"]}
+              advanced={s["search.advanced"]}
+              enter={lang === "he" ? "↵ אנטר" : "Entrée ↵"}
+              group={lang === "he" ? "מתכונים" : "Recettes"}
+              empty={lang === "he" ? "לא נמצאו מתכונים." : "Aucune recette trouvée."}
+            />
             <LangToggle lang={lang} />
             <Link className="avatar" href="/connexion" title={s["drawer.signIn"]}>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
