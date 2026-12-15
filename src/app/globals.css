@@ -629,3 +629,17 @@ nav.links .season-link:hover .season-arr{transform:translateX(3px)}
   .ed-grid{grid-template-columns:1fr 1fr}
   .ed-card{padding:18px 16px}
 }
+.ed-group{margin-bottom:6px}
+.ed-group+.ed-group{margin-top:22px;padding-top:18px;border-top:1px dashed var(--line)}
+.ed-ghead{display:flex;gap:10px;margin-bottom:12px}
+.ed-form input.ed-gname{font-family:"Fraunces",Georgia,serif;font-weight:600;font-size:16px;background:var(--accent-soft);border-color:#f0d9bd}
+.ed-add-sec{margin-top:18px;color:var(--sage);border-color:#c9d1b8}
+.ed-add-sec:hover{background:var(--sage-soft);border-color:var(--sage)}
+.ed-gal{display:inline-flex;align-items:center;justify-content:center;margin-top:0}
+.ed-gal svg{width:18px;height:18px}
+.ed-gal:hover{border-color:var(--accent);color:var(--accent-deep);background:var(--accent-soft)}
+.ed-stepwrap{display:flex;flex-direction:column;gap:8px}
+.ed-stepimg{margin-left:40px;position:relative;width:fit-content}
+.ed-stepimg img{display:block;max-width:100%;width:200px;height:140px;object-fit:cover;border-radius:12px;border:1px solid var(--line)}
+.ed-stepimg button{margin-top:6px;border:0;background:none;color:var(--muted);font:inherit;font-size:12.5px;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:0}
+.ed-stepimg button:hover{color:#c0553f}

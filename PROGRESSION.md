@@ -228,10 +228,10 @@ Le pourcentage global est pondéré par le temps estimé de chaque phase (34 h a
 
 **Espace admin / Ajouter une recette (Phase 5)**
 - Éditeur de recettes : **interface active depuis le 15 déc.** (`/ajouter` : photo → galerie + aperçu, titre, description, temps nombre + min/h avec Repos, portions, difficulté, catégorie, ingrédients/étapes ajout-suppression, astuce, brouillon local). **Reste** : enregistrement en base + publication (nécessite connexion), sections, glisser-déposer, photo dans les étapes, compression à l'envoi
-- Envoi de photos avec compression automatique ; « Ajouter une photo » dans les étapes aussi
+- Envoi de photos avec compression automatique (la photo dans les étapes : ✅ interface faite, envoi réel à venir)
 - ~~Temps nombres + min/h ; case Repos~~ ✅ fait
 - ~~Retirer « Type (casher) »~~ ✅ fait
-- Ajouter une **section** d'ingrédients/d'étapes (ex. « Pour la crème ») sous le bouton d'ajout
+- ~~Sections d'ingrédients/d'étapes (« Pour la crème »)~~ ✅ fait (15 déc.)
 - **Réordonner par glisser-déposer** ingrédients et étapes
 - ~~« Ajouter une photo » → galerie~~ ✅ fait (recette ; étapes à venir)
 - Boutons **Brouillon / Enregistrer** plus lisibles ; « Proposer à Hannoun's Kitchen » **après** enregistrement, en petit, avec ✓
