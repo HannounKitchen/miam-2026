@@ -8,6 +8,7 @@ import type { Recipe } from "@/lib/types";
 import RecipeCard from "@/components/RecipeCard";
 import Rail from "@/components/Rail";
 import IngredientsPanel from "@/components/IngredientsPanel";
+import HeroImage from "@/components/HeroImage";
 
 const SITE = "https://miam-2026.vercel.app";
 
@@ -219,16 +220,7 @@ export default async function RecipePage({
 
       <div className="hero">
         <figure className="photo">
-          {recipe.cover_image && (
-            <Image
-              src={recipe.cover_image}
-              alt={title}
-              fill
-              priority
-              sizes="(max-width:820px) 100vw, 640px"
-              style={{ objectFit: "cover" }}
-            />
-          )}
+          {recipe.cover_image && <HeroImage src={recipe.cover_image} alt={title} />}
         </figure>
         <div className="hero-info">
           <div className="stats">
