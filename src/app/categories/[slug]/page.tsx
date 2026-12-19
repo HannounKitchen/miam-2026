@@ -13,6 +13,7 @@ async function findCategory(slug: string) {
   // Fête canonique pas encore en base → page vide gracieuse (recettes taguées plus tard)
   const h = CANONICAL_HOLIDAYS.find((x) => x.slug === slug);
   if (h) return { name_fr: h.name_fr, name_he: h.name_he };
+  if (slug === "quotidien") return { name_fr: "Quotidien", name_he: "יומיומי" as string | null };
   return null;
 }
 

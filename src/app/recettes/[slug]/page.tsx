@@ -297,12 +297,12 @@ export default async function RecipePage({
             )}
             {diff && <Stat icon={IC.diff} k={L.diff} v={diff} />}
             {nutri ? (
-              <Stat icon={IC.cal} k={L.cal} v={`≈ ${nutri.kcal} kcal`} />
+              <Stat icon={IC.cal} k={L.cal} v={`\u2066≈ ${nutri.kcal} kcal\u2069`} />
             ) : recipe.calories ? (
-              <Stat icon={IC.cal} k={L.cal} v={`≈ ${recipe.calories} kcal`} />
+              <Stat icon={IC.cal} k={L.cal} v={`\u2066≈ ${recipe.calories} kcal\u2069`} />
             ) : null}
             {nutri ? (
-              <Stat icon={IC.prot} k={L.prot} v={`≈ ${nutri.protein} g`} />
+              <Stat icon={IC.prot} k={L.prot} v={`\u2066≈ ${nutri.protein} g\u2069`} />
             ) : null}
           </div>
           {nutri || recipe.calories ? (

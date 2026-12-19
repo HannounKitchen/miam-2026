@@ -9,7 +9,7 @@
 > **Accueil** : slider À la une qui défile seul, bloc « Cuisiner pour les fêtes », slider « Les plus appréciées » (au hasard pour l'instant). **Page recette** : portions ajustables qui **recalculent les quantités**, cases à cocher, « Ajouter aux courses » + menu, **zéro instruction en gras**, slider de recos qui défile, et **correction du « saut » de la photo** à l'ouverture (fondu). **Catégories** : tuiles dégradé + pastilles + section fêtes. **Recherche** : **recherche instantanée** (champ + puces de filtre catégorie/durée/difficulté/fête, résultats live). **À propos** : bannière + vrai texte de Noam (3 héritages, 100 % casher, signé) + 3 cartes + contact. **Pages compte** (mes-recettes, mes-favoris, liste-courses, gestion-compte) créées en état « connexion requise » (plus de 404).
 > **Photos** : 97 + **5 rattrapées** (kaaks, galettes salées, Paris-Brest, fougasse, marmouma) = **102 couvertures sur Supabase Storage**. Restent 24 recettes sans photo + bouillon-de-poisson (sur OVH) + images d'étapes.
 > Site en ligne : https://miam-2026.vercel.app — identité : crème #FCF9F4, encre #241C17, accent terre cuite #DD6B1F, sauge #6F7D57, taupe #7A6E63 ; titres Fraunces + texte Geist.
-> Prochaine action : choix entre **(a) fondation SEO** (sitemap, robots.txt, métadonnées d'accueil/catégories, données structurées site, carte de redirections des anciennes URL OVH — objectif majeur, indépendant, faisable sans connexion ni contenu) et **(b) Phase 5 — espace admin / éditeur + vraie connexion** (le gros chantier qui débloque favoris, notes, liste de courses réelle, Todoist, gestion des photos et sélections). En attente de Noam : lancer `0004_more_covers.sql` (5 photos) et `0005_categories_boisson_fetes.sql` (catégorie Boissons + fêtes) ; descriptions/nutrition = contenu plus tard. Voir **« À faire plus tard »** plus bas.
+> Prochaine action : choix entre **(a) fondation SEO** (sitemap, robots.txt, métadonnées d'accueil/catégories, données structurées site, carte de redirections des anciennes URL OVH — objectif majeur, indépendant, faisable sans connexion ni contenu) et **(b) Phase 5 — espace admin / éditeur + vraie connexion** (le gros chantier qui débloque favoris, notes, liste de courses réelle, Todoist, gestion des photos et sélections). En attente de Noam : lancer `0004_more_covers.sql` (5 photos), `0005_categories_boisson_fetes.sql` (catégorie Boissons + fêtes) et `0006_categorie_quotidien.sql` (catégorie Quotidien) ; descriptions/nutrition = contenu plus tard. Voir **« À faire plus tard »** plus bas.
 
 ---
 
@@ -223,6 +223,15 @@ Le pourcentage global est pondéré par le temps estimé de chaque phase (34 h a
 - [x] O13 — **Champ de recherche (ordi)** : au clic, ouvrir **clavier + recherche instantanée sur place**, sans renvoyer vers une autre page
 
 ---
+
+## Lot du 19 déc. 2026 (Noam) — ✅ FAIT (vérifié dans le navigateur, pas encore sur un vrai téléphone)
+- Hébreu : textes de la page recette agrandis (infos, ingrédients, étapes) ; unité « דק' » ; chiffres kcal/g dans le bon sens.
+- Photos plus hautes : recette 1/1 (ordi) et 6/7 (téléphone), cartes 6/5, recos plus hautes.
+- Préparation isolée dans un cadre discret, comme les ingrédients.
+- Slider « Les plus appréciées » & co : élan + aimantation (un coup de doigt = une carte).
+- Catégorie **Quotidien** : lien dans le bandeau (ordi) + menu (téléphone) + éditeur ; page prête même avant le SQL. **SQL 0006 à lancer par Noam.**
+- Éditeur : note discrète par ingrédient (rendue « — note » sur la recette) ; avertissement « non casher = rejeté » avant l'envoi en modération.
+- Favoris : catégories personnelles (créer / renommer / supprimer, classer chaque recette), gardées sur l'appareil ; **reste** : les enregistrer dans le compte avec la connexion.
 
 ## 📌 À FAIRE PLUS TARD — liste consolidée (tout ce que tu m'as dit de noter depuis le début)
 

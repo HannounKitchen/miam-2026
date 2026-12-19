@@ -59,6 +59,9 @@ export default function Rail({
       moved = 0,
       startX = 0,
       startOffset = 0,
+      lastX = 0,
+      lastT = 0,
+      vel = 0, // px/ms, positif = doigt vers la droite
       hover = false,
       touchPaused = false,
       edgeV = 0;
@@ -71,11 +74,21 @@ export default function Rail({
       moved = 0;
       startX = e.clientX;
       startOffset = offsetRef.current;
+      lastX = e.clientX;
+      lastT = performance.now();
+      vel = 0;
       noTrans();
       view.classList.add("dragging");
     };
     const onMove = (e: PointerEvent) => {
       if (!down) return;
+      const now = performance.now();
+      if (now > lastT) {
+        const v = (e.clientX - lastX) / (now - lastT);
+        vel = vel * 0.6 + v * 0.4; // lissage
+      }
+      lastX = e.clientX;
+      lastT = now;
       const dx = e.clientX - startX;
       moved = Math.max(moved, Math.abs(dx));
       const s = rtl() ? -1 : 1;
@@ -86,6 +99,27 @@ export default function Rail({
       if (!down) return;
       down = false;
       view.classList.remove("dragging");
+      // Élan + aimantation : un petit coup de doigt suffit pour passer à la carte suivante
+      if (moved > 6) {
+        const first = track.firstElementChild as HTMLElement | null;
+        const gap = parseFloat(getComputedStyle(track).columnGap) || 0;
+        const step = first ? first.getBoundingClientRect().width + gap : view.clientWidth;
+        const s = rtl() ? -1 : 1;
+        const flick = performance.now() - lastT < 120 ? vel : 0; // l'élan compte si le doigt bougeait encore
+        let target = offsetRef.current - s * flick * 260; // projection ~260 ms d'inertie
+        const from = startOffset;
+        if (Math.abs(flick) > 0.25) {
+          // un vrai coup de doigt avance d'au moins une carte
+          const dir = -s * Math.sign(flick);
+          const min = from + dir * step * 0.999;
+          target = dir > 0 ? Math.max(target, min) : Math.min(target, min);
+        }
+        let snapped = clamp(Math.round(target / step) * step);
+        if (snapped > maxRef.current - step * 0.35) snapped = maxRef.current;
+        track.style.transition = "transform .42s cubic-bezier(.22,.8,.3,1)";
+        offsetRef.current = snapped;
+        apply();
+      }
       syncActive();
     };
     const onClickCap = (e: MouseEvent) => {
@@ -124,6 +158,7 @@ export default function Rail({
     view.addEventListener("pointerdown", onDown);
     window.addEventListener("pointermove", onMove);
     window.addEventListener("pointerup", onUp);
+    window.addEventListener("pointercancel", onUp);
     view.addEventListener("click", onClickCap, true);
     view.addEventListener("pointerenter", onEnter);
     view.addEventListener("pointerleave", onLeave);
@@ -175,6 +210,7 @@ export default function Rail({
       view.removeEventListener("pointerdown", onDown);
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerup", onUp);
+      window.removeEventListener("pointercancel", onUp);
       view.removeEventListener("click", onClickCap, true);
       view.removeEventListener("pointerenter", onEnter);
       view.removeEventListener("pointerleave", onLeave);

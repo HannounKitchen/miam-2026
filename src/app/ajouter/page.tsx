@@ -81,6 +81,11 @@ export default async function AddRecipePage() {
     tipOpt: he ? "לא חובה" : "facultatif",
     tipPh: he ? "עצה, וריאציה, תוספת…" : "Un conseil, une variante, un accord…",
     remove: he ? "מחיקה" : "Supprimer",
+    ingNote: he ? "הוספת הערה למצרך" : "Ajouter une note à l'ingrédient",
+    ingNotePh: he ? "הערה (למשל: עדיף אורגני)" : "Note (ex. : si possible bio)",
+    kosherWarn: he
+      ? "שימו לב: מתכונים שאינם כשרים יידחו אוטומטית."
+      : "À savoir : les recettes qui ne sont pas casher sont automatiquement rejetées.",
     saveTitle: he ? "שמירת המתכון" : "Enregistrer la recette",
     infoMember: he
       ? "המתכון יישמר אצלך בלבד, ב״המתכונים שלי״."
@@ -100,6 +105,7 @@ export default async function AddRecipePage() {
     roleMember: he ? "חבר" : "membre",
     roleAdmin: he ? "מנהל" : "admin",
     categories: [
+      { value: "quotidien", label: he ? "יומיומי" : "Quotidien" },
       { value: "entrees", label: he ? "ראשונות" : "Entrées" },
       { value: "plats", label: he ? "עיקריות" : "Plats" },
       { value: "desserts", label: he ? "קינוחים" : "Desserts" },

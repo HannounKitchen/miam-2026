@@ -51,6 +51,9 @@ export type EditorLabels = {
   tipOpt: string;
   tipPh: string;
   remove: string;
+  ingNote: string;
+  ingNotePh: string;
+  kosherWarn: string;
   saveTitle: string;
   infoMember: string;
   infoAdmin: string;
@@ -69,7 +72,7 @@ export type EditorLabels = {
 };
 
 type RLink = { slug: string; title: string };
-type Row = { id: number; text: string; photo?: string | null; link?: RLink | null };
+type Row = { id: number; text: string; note?: string | null; photo?: string | null; link?: RLink | null };
 type IndexItem = { slug: string; fr: string; he: string | null };
 const norm = (t: string) =>
   t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
@@ -222,6 +225,12 @@ const GRIP = (
   </svg>
 );
 
+const NOTE = (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M12 20h9" />
+    <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z" />
+  </svg>
+);
 const CROSS = (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" aria-hidden="true">
     <path d="M5 5l14 14M19 5L5 19" />
@@ -648,16 +657,39 @@ export default function RecipeEditor({ labels: L }: { labels: EditorLabels }) {
                   >
                     {GRIP}
                   </button>
-                  <input
-                    type="text"
-                    data-nav="ing"
-                    data-rid={r.id}
-                    enterKeyHint="next"
-                    onKeyDown={(e) => onRowEnter(e, "ing", setIngs, ings)}
-                    placeholder={L.ingPh}
-                    value={r.text}
-                    onChange={(e) => editRow(setIngs, g.id, r.id, { text: e.target.value })}
-                  />
+                  <div className="ed-ingcol">
+                    <input
+                      type="text"
+                      data-nav="ing"
+                      data-rid={r.id}
+                      enterKeyHint="next"
+                      onKeyDown={(e) => onRowEnter(e, "ing", setIngs, ings)}
+                      placeholder={L.ingPh}
+                      value={r.text}
+                      onChange={(e) => editRow(setIngs, g.id, r.id, { text: e.target.value })}
+                    />
+                    {typeof r.note === "string" && (
+                      <input
+                        type="text"
+                        className="ed-ingnote"
+                        autoFocus={r.note === ""}
+                        placeholder={L.ingNotePh}
+                        value={r.note}
+                        onChange={(e) => editRow(setIngs, g.id, r.id, { note: e.target.value })}
+                      />
+                    )}
+                  </div>
+                  <button
+                    type="button"
+                    className={`ed-notebtn${typeof r.note === "string" ? " on" : ""}`}
+                    aria-label={L.ingNote}
+                    title={L.ingNote}
+                    onClick={() =>
+                      editRow(setIngs, g.id, r.id, { note: typeof r.note === "string" ? null : "" })
+                    }
+                  >
+                    {NOTE}
+                  </button>
                   <button type="button" className="ed-del" aria-label={L.remove} onClick={() => delRow(setIngs, g.id, r.id)}>
                     {CROSS}
                   </button>
@@ -842,6 +874,7 @@ export default function RecipeEditor({ labels: L }: { labels: EditorLabels }) {
                   {role === "admin" ? L.publishAll : L.toModeration}
                 </button>
               )}
+              {pub === "mine" && role !== "admin" && <small className="ed-kosher">{L.kosherWarn}</small>}
             </div>
           </div>
         )}

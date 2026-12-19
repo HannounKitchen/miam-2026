@@ -26,6 +26,9 @@ export default function SiteHeader({ lang, s }: { lang: Lang; s: Strings }) {
             Hannoun&apos;s <b>Kitchen</b>
           </Link>
           <nav className="links">
+            <Link className="daily-link" href="/categories/quotidien">
+              {lang === "he" ? "יומיומי" : "Quotidien"}
+            </Link>
             <Link className="season-link" href="/categories">
               <span className="season-star">✦</span>
               <span className="season-txt">{s["season.pourim"]}</span>
@@ -80,6 +83,13 @@ export default function SiteHeader({ lang, s }: { lang: Lang; s: Strings }) {
               <rect x="14" y="14" width="7" height="7" rx="1.5" />
             </svg>
             {s["nav.categories"]}
+          </Link>
+          <Link href="/categories/quotidien">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4" />
+            </svg>
+            {lang === "he" ? "יומיומי" : "Quotidien"}
           </Link>
           <Link href="/a-propos">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">

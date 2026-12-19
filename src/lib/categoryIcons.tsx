@@ -48,6 +48,13 @@ const ICONS: Record<string, ReactNode> = {
       <path d="M8 12.5h8" />
     </svg>
   ),
+  // Quotidien — soleil levant
+  quotidien: (
+    <svg viewBox="0 0 24 24" {...S}>
+      <circle cx="12" cy="12" r="4" />
+      <path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4" />
+    </svg>
+  ),
   // Boissons — verre / tasse
   boissons: (
     <svg viewBox="0 0 24 24" {...S}>
@@ -58,6 +65,7 @@ const ICONS: Record<string, ReactNode> = {
 };
 
 const ALIASES: [RegExp, string][] = [
+  [/quotidien|tous les jours|everyday/i, "quotidien"],
   [/entr/i, "entrees"],
   [/plat/i, "plats"],
   [/dessert|g[aâ]teau|p[aâ]tiss/i, "desserts"],

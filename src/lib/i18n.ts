@@ -108,10 +108,10 @@ export function formatTime(min: number | null, lang: Lang): string | null {
   const h = Math.floor(min / 60);
   const m = min % 60;
   const hUnit = lang === "he" ? 'שע\'' : "h";
-  const mUnit = "min";
+  const mUnit = lang === "he" ? "דק'" : "min";
   if (h === 0) return `${m} ${mUnit}`;
   if (m === 0) return `${h} ${hUnit}`;
-  return `${h} ${hUnit} ${m}`;
+  return lang === "he" ? `${h} ${hUnit} ${m} ${mUnit}` : `${h} ${hUnit} ${m}`;
 }
 
 /** Choisit le texte FR ou HE, avec repli sur le FR si l'hébreu est vide. */
