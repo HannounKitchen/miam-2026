@@ -38,7 +38,7 @@ export default function NotesPanel({
   variant: string;
   slug: string;
   labels: NotesLabels;
-  demo: boolean;
+  demo?: boolean;
 }) {
   const me = useId();
   const key = `hk_note_${slug}`;

@@ -144,13 +144,10 @@ function Stat({ icon, k, v }: { icon: React.ReactNode; k: string; v: string }) {
 
 export default async function RecipePage({
   params,
-  searchParams,
 }: {
   params: Promise<{ slug: string }>;
-  searchParams: Promise<{ demo?: string }>;
 }) {
   const { slug } = await params;
-  const demoNotes = (await searchParams).demo === "notes";
   const lang = await getLang();
   const recipe = await getRecipeBySlug(slug);
   if (!recipe) notFound();
@@ -250,7 +247,7 @@ export default async function RecipePage({
     locale: he ? "he-IL" : "fr-FR",
   };
   const notesPanel = (variant: string) => (
-    <NotesPanel variant={variant} slug={recipe.slug} labels={notesLabels} demo={demoNotes} />
+    <NotesPanel variant={variant} slug={recipe.slug} labels={notesLabels} demo />
   );
 
   return (

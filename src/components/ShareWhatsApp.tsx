@@ -21,14 +21,21 @@ export default function ShareWhatsApp({
 
   const onClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
     const mobile = /android|iphone|ipad|ipod/i.test(navigator.userAgent);
-    if (!mobile) return; // ordinateur : le lien normal (nouvel onglet) fait le travail
+    if (!mobile) return; // ordinateur : le lien normal s'ouvre dans un nouvel onglet
     e.preventDefault();
-    const t = Date.now();
+    // Téléphone : l'appli WhatsApp prend la main (choix du contact) ; la recette reste intacte derrière.
+    let left = false;
+    const mark = () => {
+      left = true;
+    };
+    window.addEventListener("pagehide", mark, { once: true });
+    document.addEventListener("visibilitychange", mark, { once: true });
+    window.addEventListener("blur", mark, { once: true });
     window.location.href = `whatsapp://send?text=${text}`;
-    // Si l'appli ne s'est pas ouverte (la page reste visible), on bascule sur le lien web
+    // Seulement si l'appli ne s'est vraiment pas ouverte : le lien web, dans un AUTRE onglet
     window.setTimeout(() => {
-      if (!document.hidden && Date.now() - t < 3000) window.location.href = web;
-    }, 1400);
+      if (!left && !document.hidden) window.open(web, "_blank", "noopener");
+    }, 2500);
   };
 
   return (
