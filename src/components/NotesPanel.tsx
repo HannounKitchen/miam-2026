@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
+import { createClient } from "@/lib/supabase/client";
 
 export type NotesLabels = {
   title: string;
@@ -32,25 +33,43 @@ const SYNC = "hk:note";
 export default function NotesPanel({
   variant,
   slug,
+  recipeId,
+  userId,
   labels: L,
-  demo,
 }: {
   variant: string;
   slug: string;
+  recipeId: string;
+  userId: string | null;
   labels: NotesLabels;
-  demo?: boolean;
 }) {
   const me = useId();
   const key = `hk_note_${slug}`;
-  const [connected, setConnected] = useState(demo);
+  const connected = !!userId;
   const [text, setText] = useState("");
   const [status, setStatus] = useState<"idle" | "saving" | "saved">("idle");
   const [at, setAt] = useState<number | null>(null);
   const timer = useRef<number | undefined>(undefined);
   const area = useRef<HTMLTextAreaElement>(null);
 
-  // Relit la note enregistrée
+  // Relit la note enregistrée (compte si connecté)
   useEffect(() => {
+    if (userId) {
+      createClient()
+        .from("recipe_notes")
+        .select("body,updated_at")
+        .eq("recipe_id", recipeId)
+        .eq("user_id", userId)
+        .maybeSingle()
+        .then((r) => {
+          if (r.data?.body) {
+            setText(r.data.body as string);
+            setAt(new Date(r.data.updated_at as string).getTime());
+            setStatus("saved");
+          }
+        });
+      return;
+    }
     try {
       const raw = localStorage.getItem(key);
       if (!raw) return;
@@ -59,7 +78,7 @@ export default function NotesPanel({
       setAt(d.at ?? null);
       if (d.t) setStatus("saved");
     } catch {}
-  }, [key]);
+  }, [key, userId, recipeId]);
 
   // Synchronise les deux exemplaires du panneau (colonne latérale / sous les étapes)
   useEffect(() => {
@@ -89,9 +108,18 @@ export default function NotesPanel({
     window.clearTimeout(timer.current);
     timer.current = window.setTimeout(() => {
       const now = Date.now();
-      try {
-        localStorage.setItem(key, JSON.stringify({ t: v, at: now }));
-      } catch {}
+      if (userId) {
+        createClient()
+          .from("recipe_notes")
+          .upsert({ user_id: userId, recipe_id: recipeId, body: v, updated_at: new Date(now).toISOString() })
+          .then((r) => {
+            if (r.error) setStatus("idle");
+          });
+      } else {
+        try {
+          localStorage.setItem(key, JSON.stringify({ t: v, at: now }));
+        } catch {}
+      }
       setAt(now);
       setStatus("saved");
       window.dispatchEvent(new CustomEvent(SYNC, { detail: { slug, t: v, at: now, src: me } }));
@@ -114,12 +142,6 @@ export default function NotesPanel({
     ? new Date(at).toLocaleTimeString(L.locale, { hour: "2-digit", minute: "2-digit" })
     : "";
 
-  const toggle = demo && (
-    <button type="button" className="ntoggle" onClick={() => setConnected((c) => !c)}>
-      {L.previewLabel} <b>{connected ? L.asMember : L.asVisitor}</b>
-    </button>
-  );
-
   if (!connected) {
     return (
       <div className={`notes ${variant} locked`}>
@@ -139,7 +161,6 @@ export default function NotesPanel({
             {L.connect}
           </Link>
         </div>
-        {toggle}
       </div>
     );
   }
@@ -183,8 +204,6 @@ export default function NotesPanel({
         <span className="ncount">{text.length}</span>
       </div>
 
-      {demo && <p className="ndemo">{L.demoNote}</p>}
-      {toggle}
     </div>
   );
 }

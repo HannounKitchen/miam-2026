@@ -2,12 +2,14 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 
 export type MyRecipeItem = {
   slug: string;
   title: string;
   meta: string; // temps / parts
-  status: "published" | "draft";
+  status: "published" | "private" | "pending" | "draft";
+  cover?: string | null;
   views: number | null;
   grad: string;
 };
@@ -27,6 +29,8 @@ export default function MyRecipes({
     empty: string;
     pub: string;
     draft: string;
+    priv: string;
+    pending: string;
   };
 }) {
   const [tab, setTab] = useState<"all" | "published" | "draft">("all");
@@ -36,7 +40,7 @@ export default function MyRecipes({
     const nq = norm(q.trim());
     return items.filter(
       (it) =>
-        (tab === "all" || it.status === tab) &&
+        (tab === "all" || (tab === "published" ? it.status === "published" : it.status !== "published")) &&
         (nq === "" || norm(it.title).includes(nq)),
     );
   }, [items, tab, q]);
@@ -84,8 +88,17 @@ export default function MyRecipes({
           {shown.map((it) => (
             <Link className="card" key={it.slug} href={`/recettes/${it.slug}`}>
               <div className={`ph ${it.grad}`}>
-                <span className={`st${it.status === "draft" ? " draft" : ""}`}>
-                  {it.status === "draft" ? labels.draft : labels.pub}
+                {it.cover && (
+                  <Image src={it.cover} alt={it.title} fill sizes="(max-width:760px) 45vw, 360px" style={{ objectFit: "cover" }} />
+                )}
+                <span className={`st${it.status === "published" ? "" : " draft"}`}>
+                  {it.status === "published"
+                    ? labels.pub
+                    : it.status === "pending"
+                      ? labels.pending
+                      : it.status === "private"
+                        ? labels.priv
+                        : labels.draft}
                 </span>
               </div>
               <div className="body">

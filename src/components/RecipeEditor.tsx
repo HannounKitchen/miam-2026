@@ -1,6 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { saveRecipe, type Intent } from "@/app/ajouter/actions";
+import { uploadPhoto } from "@/lib/photoUpload";
 
 export type EditorLabels = {
   photo: string;
@@ -51,6 +54,13 @@ export type EditorLabels = {
   tipOpt: string;
   tipPh: string;
   remove: string;
+  needLogin: string;
+  loginCta: string;
+  needTitle: string;
+  failed: string;
+  savedDb: string;
+  viewIt: string;
+  busy: string;
   ingNote: string;
   ingNotePh: string;
   kosherWarn: string;
@@ -82,7 +92,6 @@ type Role = "member" | "admin";
 type Pub = null | "mine" | "all" | "mod";
 
 const DRAFT_KEY = "hk_recipe_draft_v2";
-const ROLE_KEY = "hk_role_preview";
 const numOnly = (s: string) => s.replace(/[^\d]/g, "");
 
 /** Déplace l'élément `from` à la place de l'élément `to`. */
@@ -245,7 +254,21 @@ const CHECK = (
 );
 
 /** Éditeur de recette (interface active ; l'enregistrement en base arrive avec la connexion). */
-export default function RecipeEditor({ labels: L }: { labels: EditorLabels }) {
+export type EditorAccount = { id: string; admin: boolean } | null;
+
+export default function RecipeEditor({
+  labels: L,
+  account = null,
+}: {
+  labels: EditorLabels;
+  account?: EditorAccount;
+}) {
+  const files = useRef(new Map<string, File>()); // blob: -> fichier choisi
+  const uploaded = useRef(new Map<string, string>()); // blob: -> URL publique (évite de renvoyer 2 fois)
+  const recipeId = useRef<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [needLogin, setNeedLogin] = useState(false);
+  const [savedSlug, setSavedSlug] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const nextId = useRef(10);
   const [photo, setPhoto] = useState<string | null>(null);
@@ -269,7 +292,7 @@ export default function RecipeEditor({ labels: L }: { labels: EditorLabels }) {
   const [flash, setFlash] = useState("");
   const [dragId, setDragId] = useState<number | null>(null);
   const [over, setOver] = useState<{ id: number; after: boolean } | null>(null);
-  const [role, setRole] = useState<Role>("member");
+  const [role, setRole] = useState<Role>(account?.admin ? "admin" : "member");
   const [pub, setPub] = useState<Pub>(null);
   const [focusId, setFocusId] = useState<number | null>(null);
   const [linkOpen, setLinkOpen] = useState<number | null>(null);
@@ -337,7 +360,9 @@ export default function RecipeEditor({ labels: L }: { labels: EditorLabels }) {
     const f = e.target.files?.[0];
     if (!f) return;
     if (photo) URL.revokeObjectURL(photo);
-    setPhoto(URL.createObjectURL(f));
+    const u = URL.createObjectURL(f);
+    files.current.set(u, f);
+    setPhoto(u);
   };
 
   // ---- lignes / sections
@@ -362,7 +387,11 @@ export default function RecipeEditor({ labels: L }: { labels: EditorLabels }) {
   const nameGroup = (set: SetG, gid: number, name: string) =>
     set((g) => g.map((x) => (x.id === gid ? { ...x, name } : x)));
   const pickStepPhoto = (gid: number, id: number, f?: File) => {
-    if (f) editRow(setSteps, gid, id, { photo: URL.createObjectURL(f) });
+    if (f) {
+      const u = URL.createObjectURL(f);
+      files.current.set(u, f);
+      editRow(setSteps, gid, id, { photo: u });
+    }
   };
 
   // ---- glisser-déposer (souris + tactile) via une poignée.
@@ -433,6 +462,73 @@ export default function RecipeEditor({ labels: L }: { labels: EditorLabels }) {
     set((g) => g.map((x) => (x.id === gid ? { ...x, rows: reorderBy(x.rows, from, to) } : x)));
   const moveGroup = (set: SetG) => (from: number, to: number) => set((g) => reorderBy(g, from, to));
 
+  // ---- enregistrement réel (compte connecté)
+  const toMin = (t: Time) => (parseInt(t.h || "0", 10) || 0) * 60 + (parseInt(t.m || "0", 10) || 0);
+  const submit = async (intent: Intent): Promise<boolean> => {
+    if (!account) {
+      setNeedLogin(true);
+      return false;
+    }
+    if (!title.trim()) {
+      say(L.needTitle);
+      return false;
+    }
+    setBusy(true);
+    try {
+      const up = async (u: string | null | undefined) => {
+        if (!u) return null;
+        const f = files.current.get(u);
+        if (!f) return u; // déjà une URL publique
+        const done = uploaded.current.get(u);
+        if (done) return done;
+        const url = await uploadPhoto(f, account.id);
+        uploaded.current.set(u, url);
+        return url;
+      };
+      const cover = await up(photo);
+      const stepsOut = [];
+      for (const g of steps) {
+        const rows = [];
+        for (const r of g.rows) rows.push({ text: r.text, photo: await up(r.photo), link: r.link ?? null });
+        stepsOut.push({ name: g.name, rows });
+      }
+      const res = await saveRecipe({
+        id: recipeId.current,
+        intent,
+        title,
+        desc,
+        prepMin: toMin(prep),
+        cookMin: toMin(cook),
+        restMin: toMin(rest),
+        servings: parseInt(servings, 10) || null,
+        difficulty: difficulty as "easy" | "medium" | "hard",
+        category,
+        fetes,
+        origins,
+        tip,
+        cover,
+        ings: ings.map((g) => ({ name: g.name, rows: g.rows.map((r) => ({ text: r.text, note: r.note ?? "" })) })),
+        steps: stepsOut,
+      });
+      if (!res.ok) {
+        say(res.error === "auth" ? L.needLogin : L.failed);
+        if (res.error === "auth") setNeedLogin(true);
+        return false;
+      }
+      recipeId.current = res.id;
+      setSavedSlug(res.slug);
+      try {
+        localStorage.removeItem(DRAFT_KEY);
+      } catch {}
+      return true;
+    } catch {
+      say(L.failed);
+      return false;
+    } finally {
+      setBusy(false);
+    }
+  };
+
   // ---- brouillon local
   const say = (m: string) => {
     setFlash(m);
@@ -452,8 +548,6 @@ export default function RecipeEditor({ labels: L }: { labels: EditorLabels }) {
   };
   useEffect(() => {
     try {
-      const r = localStorage.getItem(ROLE_KEY);
-      if (r === "admin" || r === "member") setRole(r);
       const raw = localStorage.getItem(DRAFT_KEY);
       if (!raw) return;
       const d = JSON.parse(raw);
@@ -475,15 +569,6 @@ export default function RecipeEditor({ labels: L }: { labels: EditorLabels }) {
       nextId.current = 1000;
     } catch {}
   }, []);
-
-  const toggleRole = () => {
-    const n: Role = role === "member" ? "admin" : "member";
-    setRole(n);
-    setPub(null);
-    try {
-      localStorage.setItem(ROLE_KEY, n);
-    } catch {}
-  };
 
   // ---- blocs réutilisables
   const renderHead = (set: SetG, g: Group) => (
@@ -852,11 +937,27 @@ export default function RecipeEditor({ labels: L }: { labels: EditorLabels }) {
               <small>{role === "admin" ? L.infoAdmin : L.infoMember}</small>
             </div>
             <div className="ed-pub-actions">
-              <button type="button" className="pbtn" onClick={saveDraft}>
+              <button
+                type="button"
+                className="pbtn"
+                disabled={busy}
+                onClick={async () => {
+                  if (account) {
+                    if (await submit("draft")) say(L.savedDb);
+                  } else saveDraft();
+                }}
+              >
                 {L.draft}
               </button>
-              <button type="button" className="pbtn primary" onClick={() => setPub("mine")}>
-                {L.publishMine}
+              <button
+                type="button"
+                className="pbtn primary"
+                disabled={busy}
+                onClick={async () => {
+                  if (await submit("mine")) setPub("mine");
+                }}
+              >
+                {busy ? L.busy : L.publishMine}
               </button>
             </div>
           </>
@@ -869,7 +970,11 @@ export default function RecipeEditor({ labels: L }: { labels: EditorLabels }) {
                 <button
                   type="button"
                   className="ed-moderation"
-                  onClick={() => setPub(role === "admin" ? "all" : "mod")}
+                  disabled={busy}
+                  onClick={async () => {
+                    const admin = role === "admin";
+                    if (await submit(admin ? "all" : "mod")) setPub(admin ? "all" : "mod");
+                  }}
                 >
                   {role === "admin" ? L.publishAll : L.toModeration}
                 </button>
@@ -878,10 +983,18 @@ export default function RecipeEditor({ labels: L }: { labels: EditorLabels }) {
             </div>
           </div>
         )}
+        {needLogin && !account && (
+          <p className="ed-login">
+            {L.needLogin}{" "}
+            <Link href="/connexion?next=/ajouter">{L.loginCta}</Link>
+          </p>
+        )}
         {flash && <p className="ed-flash">{flash}</p>}
-        <button type="button" className="ed-roletoggle" onClick={toggleRole}>
-          {L.roleLabel} <b>{role === "admin" ? L.roleAdmin : L.roleMember}</b>
-        </button>
+        {savedSlug && pub !== null && (
+          <Link className="ed-viewit" href={`/recettes/${savedSlug}`}>
+            {L.viewIt} →
+          </Link>
+        )}
       </section>
     </form>
   );

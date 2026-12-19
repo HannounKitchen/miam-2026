@@ -1,5 +1,9 @@
 import type { Metadata } from "next";
+import Link from "next/link";
+import { redirect } from "next/navigation";
 import { getLang } from "@/lib/i18n";
+import { getAccount, isAdmin } from "@/lib/auth";
+import AccountName from "@/components/AccountName";
 
 export async function generateMetadata(): Promise<Metadata> {
   const lang = await getLang();
@@ -12,6 +16,9 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function GestionComptePage() {
   const lang = await getLang();
   const he = lang === "he";
+  const account = await getAccount();
+  if (!account) redirect("/connexion?next=/gestion-compte");
+  const shown = account.name || account.email?.split("@")[0] || "";
   const T = {
     kicker: he ? "החשבון שלי" : "Mon compte",
     title: he ? "ניהול החשבון" : "Gestion du compte",
@@ -33,8 +40,6 @@ export default async function GestionComptePage() {
     ["profil", T.profil],
     ["secu", T.secu],
     ["pref", T.pref],
-    ["data", T.data],
-    ["danger", T.danger],
   ];
 
   const Row = ({
@@ -82,33 +87,55 @@ export default async function GestionComptePage() {
         <div className="acct-cards">
           <section className="acct-card" id="profil">
             <div className="acct-ttl">{T.profil}</div>
-            <Row avatar="N" b={he ? "תמונת פרופיל" : "Photo de profil"} s={he ? "JPG או PNG, עד 2MB" : "JPG ou PNG, 2 Mo maximum"} action={T.change} />
-            <Row b={he ? "שם" : "Nom"} s="Noam Hannoun" action={T.edit} />
-            <Row b={he ? "דוא״ל" : "Adresse e-mail"} s="noam@exemple.com" action={T.edit} />
-            <Row b={he ? "מספר טלפון" : "Numéro de téléphone"} s={he ? "לא צוין" : "Non renseigné"} action={T.add} />
+            <div className="acct-row">
+              <span className="ravatar">{(shown[0] ?? "?").toUpperCase()}</span>
+              <span className="rinfo">
+                <b>{shown}</b>
+                <small>
+                  {isAdmin(account)
+                    ? he ? "מנהל/ת האתר" : "Administrateur du site"
+                    : he ? "חבר/ה" : "Membre"}
+                </small>
+              </span>
+              {isAdmin(account) && (
+                <Link className="pbtn primary" href="/admin">{he ? "ניהול האתר" : "Administration"}</Link>
+              )}
+            </div>
+            <AccountName
+              userId={account.id}
+              initial={account.name ?? ""}
+              labels={{
+                title: he ? "שם" : "Nom affiché",
+                edit: T.edit,
+                save: he ? "שמירה" : "Enregistrer",
+                cancel: he ? "ביטול" : "Annuler",
+                empty: he ? "לא צוין" : "Non renseigné",
+                error: he ? "השמירה נכשלה." : "Enregistrement impossible, réessayez.",
+              }}
+            />
+            <Row b={he ? "דוא״ל" : "Adresse e-mail"} s={account.email ?? ""} action={he ? "קבוע" : "Fixe"} />
           </section>
 
           <section className="acct-card" id="secu">
             <div className="acct-ttl">{T.secu}</div>
-            <Row b={he ? "סיסמה" : "Mot de passe"} s={he ? "עודכן לפני 3 חודשים" : "Modifié il y a 3 mois"} action={T.edit} />
-            <Row b="Google" s={he ? "מקושר — noam@gmail.com" : "Lié — noam@gmail.com"} action={T.unlink} />
-            <Row b="Apple" s={he ? "לא מקושר" : "Non lié"} action={T.link} />
-            <Row b={he ? "מכשירים מחוברים" : "Appareils connectés"} s={he ? "ניתוק משאר המכשירים" : "Fermer la session sur les autres appareils"} action={T.logout} />
+            <div className="acct-row">
+              <span className="rinfo">
+                <b>{he ? "התחברות ללא סיסמה" : "Connexion sans mot de passe"}</b>
+                <small>{he ? "בכל כניסה נשלח אליכם קישור באימייל." : "À chaque connexion, un lien vous est envoyé par e-mail."}</small>
+              </span>
+              <form action="/auth/signout" method="post">
+                <button type="submit" className="pbtn">{he ? "התנתקות" : "Se déconnecter"}</button>
+              </form>
+            </div>
           </section>
 
           <section className="acct-card" id="pref">
             <div className="acct-ttl">{T.pref}</div>
-            <Row b={he ? "שפת האתר" : "Langue du site"} s={he ? "ברירת מחדל: עברית" : "Langue d'affichage par défaut : Français"} action={T.edit} />
-          </section>
-
-          <section className="acct-card" id="data">
-            <div className="acct-ttl">{T.data}</div>
-            <Row b={he ? "ייצוא הנתונים שלי" : "Exporter mes données"} s={he ? "מועדפים, הערות, רשימת קניות" : "Favoris, notes, liste de courses"} action={he ? "ייצוא" : "Exporter"} />
-          </section>
-
-          <section className="acct-card danger" id="danger">
-            <div className="acct-ttl">{T.danger}</div>
-            <Row b={he ? "מחיקת החשבון" : "Supprimer le compte"} s={he ? "פעולה בלתי הפיכה" : "Action définitive et irréversible"} action={he ? "מחיקה" : "Supprimer"} danger />
+            <Row
+              b={he ? "שפת האתר" : "Langue du site"}
+              s={he ? "מחליפים בלחיצה על FR / עברית בראש הדף." : "Changez-la avec FR / עברית en haut de page."}
+              action={he ? "בראש הדף" : "En haut de page"}
+            />
           </section>
         </div>
       </div>

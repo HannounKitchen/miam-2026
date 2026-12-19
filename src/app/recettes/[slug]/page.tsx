@@ -11,6 +11,7 @@ import HeroImage from "@/components/HeroImage";
 import FavButton from "@/components/FavButton";
 import ShareWhatsApp from "@/components/ShareWhatsApp";
 import NotesPanel, { type NotesLabels } from "@/components/NotesPanel";
+import { getAccount } from "@/lib/auth";
 import { estimateNutrition, type NutritionEstimate } from "@/lib/nutrition";
 
 const RB = ["a", "b", "c", "d", "e", "f"];
@@ -37,6 +38,7 @@ export async function generateMetadata({
     title: `${title} — Hannoun's Kitchen`,
     description: desc.slice(0, 180),
     alternates: { canonical: url },
+    ...(recipe.status !== "published" ? { robots: { index: false, follow: false } } : {}),
     openGraph: {
       title,
       description: desc.slice(0, 180),
@@ -149,6 +151,7 @@ export default async function RecipePage({
 }) {
   const { slug } = await params;
   const lang = await getLang();
+  const account = await getAccount();
   const recipe = await getRecipeBySlug(slug);
   if (!recipe) notFound();
 
@@ -247,7 +250,7 @@ export default async function RecipePage({
     locale: he ? "he-IL" : "fr-FR",
   };
   const notesPanel = (variant: string) => (
-    <NotesPanel variant={variant} slug={recipe.slug} labels={notesLabels} demo />
+    <NotesPanel variant={variant} slug={recipe.slug} recipeId={recipe.id} userId={account?.id ?? null} labels={notesLabels} />
   );
 
   return (
@@ -347,6 +350,11 @@ export default async function RecipePage({
                         <div className="sc">
                           {stTitle && <p>{stTitle}</p>}
                           {text && <p>{text}</p>}
+                          {it.link && (
+                            <Link className="step-link" href={`/recettes/${it.link.slug}`}>
+                              {lang === "he" ? "לצפייה במתכון" : "Voir la recette"} «&nbsp;{it.link.title}&nbsp;» →
+                            </Link>
+                          )}
                           {it.image && (
                             <figure className="step-photo">
                               <Image

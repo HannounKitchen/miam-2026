@@ -1,8 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
-
-const KEY = "hk_favs";
+import { toggleFavorite, useFavorites } from "@/lib/favorites";
 
 /** Bouton « Ajouter aux favoris » de la page recette.
  *  Mémorise localement (localStorage) tant que la connexion n'est pas branchée. */
@@ -17,27 +15,9 @@ export default function FavButton({
   labelOn: string;
   title: string;
 }) {
-  const [on, setOn] = useState(false);
-
-  useEffect(() => {
-    try {
-      const set = new Set<string>(JSON.parse(localStorage.getItem(KEY) || "[]"));
-      setOn(set.has(recipeId));
-    } catch {}
-  }, [recipeId]);
-
-  const toggle = () => {
-    setOn((prev) => {
-      const next = !prev;
-      try {
-        const set = new Set<string>(JSON.parse(localStorage.getItem(KEY) || "[]"));
-        if (next) set.add(recipeId);
-        else set.delete(recipeId);
-        localStorage.setItem(KEY, JSON.stringify([...set]));
-      } catch {}
-      return next;
-    });
-  };
+  const { ids } = useFavorites();
+  const on = ids.has(recipeId);
+  const toggle = () => toggleFavorite(recipeId);
 
   return (
     <button

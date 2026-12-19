@@ -5,6 +5,7 @@ import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import Fab from "@/components/Fab";
 import AddToHome from "@/components/AddToHome";
+import { getAccount } from "@/lib/auth";
 
 export const metadata: Metadata = {
   title: "Hannoun's Kitchen — Recettes de cuisine familiale",
@@ -20,6 +21,7 @@ export default async function RootLayout({
   const lang = await getLang();
   const rtl = isRtl(lang);
   const s = uiStrings(lang);
+  const account = await getAccount();
   return (
     <html lang={lang} dir={rtl ? "rtl" : "ltr"}>
       <head>
@@ -40,7 +42,11 @@ export default async function RootLayout({
         />
       </head>
       <body>
-        <SiteHeader lang={lang} s={s} />
+        <SiteHeader
+          lang={lang}
+          s={s}
+          account={account ? { name: account.name, email: account.email, role: account.role } : null}
+        />
         {children}
         <SiteFooter s={s} />
         <Fab label={s["fab.add"]} />

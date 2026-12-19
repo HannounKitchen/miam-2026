@@ -46,7 +46,7 @@ export default function RecipeCard({
         {recipe.is_featured && (
           <span className="badge">{lang === "he" ? "מומלץ" : "Coup de cœur"}</span>
         )}
-        <FavStar label={lang === "he" ? "הוספה למועדפים" : "Ajouter aux favoris"} />
+        <FavStar recipeId={recipe.id} label={lang === "he" ? "הוספה למועדפים" : "Ajouter aux favoris"} />
       </div>
       <div className="body">
         <h3 className="serif">{title}</h3>

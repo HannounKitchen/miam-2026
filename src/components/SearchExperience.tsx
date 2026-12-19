@@ -155,7 +155,7 @@ export default function SearchExperience({
                     <Image src={it.cover_image} alt={title} fill sizes="(max-width:760px) 45vw, 360px" style={{ objectFit: "cover" }} />
                   )}
                   {it.is_featured && <span className="badge">{labels.featured}</span>}
-                  <FavStar label={labels.addFav} />
+                  <FavStar recipeId={it.id} label={labels.addFav} />
                 </div>
                 <div className="body">
                   <h3 className="serif">{title}</h3>

@@ -1,7 +1,5 @@
 import type { Metadata } from "next";
 import { getLang } from "@/lib/i18n";
-import { getFeaturedRecipes } from "@/lib/recipes";
-import RecipeCard from "@/components/RecipeCard";
 import FavCollections from "@/components/FavCollections";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -14,8 +12,6 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function FavorisPage() {
   const lang = await getLang();
-  const favs = (await getFeaturedRecipes(6)).slice(0, 6);
-  const n = favs.length;
   const he = lang === "he";
 
   return (
@@ -25,13 +21,13 @@ export default async function FavorisPage() {
         <h1 className="serif">{lang === "he" ? "המועדפים שלי" : "Mes favoris"}</h1>
         <p className="pagehead-sub">
           {lang === "he"
-            ? `${n} מתכונים שמורים — תמצאו אותם במבט אחד`
-            : `${n} recettes enregistrées — retrouvez-les en un clin d'œil`}
+            ? "המתכונים האהובים עליכם, מסודרים בקטגוריות משלכם"
+            : "Vos recettes préférées, classées dans vos propres catégories"}
         </p>
       </header>
 
       <FavCollections
-        items={favs.map((r, i) => ({ id: r.id, card: <RecipeCard recipe={r} lang={lang} index={i} /> }))}
+        lang={lang}
         labels={{
           all: he ? "הכול" : "Toutes",
           newCat: he ? "קטגוריה חדשה" : "Nouvelle catégorie",
@@ -46,6 +42,11 @@ export default async function FavorisPage() {
           del: he ? "מחיקת הקטגוריה" : "Supprimer la catégorie",
           delConfirm: he ? "למחוק את הקטגוריה? המתכונים יישארו במועדפים." : "Supprimer cette catégorie ? Les recettes restent dans vos favoris.",
           done: he ? "סיום" : "Terminé",
+          emptyAll: he ? "עדיין אין מועדפים — לחצו על הכוכב בכל מתכון." : "Pas encore de favori — touchez l'étoile sur une recette pour l'ajouter.",
+          featured: he ? "מומלץ" : "Coup de cœur",
+          addFav: he ? "הוספה למועדפים" : "Ajouter aux favoris",
+          loginHint: he ? "התחברו כדי לשמור את המועדפים בחשבון ולסנכרן בין מכשירים." : "Connectez-vous pour garder vos favoris dans votre compte et les retrouver sur tous vos appareils.",
+          loginCta: he ? "התחברות" : "Se connecter",
         }}
       />
     </div>

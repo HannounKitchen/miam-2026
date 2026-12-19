@@ -1,11 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { toggleFavorite, useFavorites } from "@/lib/favorites";
 
-/** Étoile favori sur les cartes (visuel, comme la maquette).
- *  La persistance réelle viendra avec les comptes (phase connexion). */
-export default function FavStar({ label }: { label: string }) {
-  const [on, setOn] = useState(false);
+/** Étoile favori sur les cartes : base de données si connecté, sinon sur l'appareil. */
+export default function FavStar({ label, recipeId }: { label: string; recipeId: string }) {
+  const { ids } = useFavorites();
+  const on = ids.has(recipeId);
   return (
     <button
       type="button"
@@ -16,7 +16,7 @@ export default function FavStar({ label }: { label: string }) {
       onClick={(e) => {
         e.preventDefault();
         e.stopPropagation();
-        setOn((v) => !v);
+        toggleFavorite(recipeId);
       }}
     >
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round">

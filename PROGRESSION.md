@@ -233,6 +233,16 @@ Le pourcentage global est pondéré par le temps estimé de chaque phase (34 h a
 - Éditeur : note discrète par ingrédient (rendue « — note » sur la recette) ; avertissement « non casher = rejeté » avant l'envoi en modération.
 - Favoris : catégories personnelles (créer / renommer / supprimer, classer chaque recette), gardées sur l'appareil ; **reste** : les enregistrer dans le compte avec la connexion.
 
+## Nuit du 19→20 déc. 2026 — Connexion + espace admin (code écrit, **SQL à lancer par Noam**)
+- ✅ Connexion par lien magique (e-mail, sans mot de passe) : `/connexion`, `/auth/callback`, déconnexion, session rafraîchie par `src/proxy.ts` (aucun appel pour les visiteurs → SEO inchangé). Google : prêt dans le code (variable `NEXT_PUBLIC_GOOGLE_AUTH=1`), reste à créer l'accès chez Google + l'activer dans Supabase.
+- ✅ En-tête / menu : nom du compte, déconnexion, lien « Administration » pour les admins.
+- ✅ Éditeur `/ajouter` : enregistrement réel (brouillon / privée / modération / publication admin), photos compressées (≤1600 px) envoyées dans Storage, calories+protéines calculées, catégories rattachées, parseur « 200 g de farine » → quantité/unité/nom.
+- ✅ Espace admin `/admin` : file de modération (approuver / refuser avec motif), slider « À la une » (ajouter, retirer, ordre), dernières publiées (dépublier), compteurs.
+- ✅ Favoris, notes, catégories de favoris : dans le compte si connecté (fusion automatique de ce qui était sur l'appareil), sinon sur l'appareil. Mes recettes / Gestion du compte : vraies données. Liens entre recettes affichés dans les étapes. Recettes privées/en attente : visibles de l'auteur et des admins, **noindex**.
+- 🔒 Migration `0007_connexion_admin.sql` : ferme 2 failles (un membre pouvait se donner le rôle admin / publier lui-même), colonnes de modération, catégories de favoris, bucket photos `recipe-photos`. `0008_devenir_admin.sql` : te passer super_admin après ta 1re connexion.
+- ⏳ Non fait : liste de courses synchronisée au compte, suppression de compte, e-mails de notification de modération, Google.
+- ⚠️ Rien de ceci n'est poussé sur GitHub/Vercel tant que **0007 n'est pas lancée** (sinon la faille « rôle admin » serait ouverte à la 1re inscription).
+
 ## 📌 À FAIRE PLUS TARD — liste consolidée (tout ce que tu m'as dit de noter depuis le début)
 
 **Espace admin / Ajouter une recette (Phase 5)**

@@ -14,7 +14,21 @@ const SearchIcon = () => (
   </svg>
 );
 
-export default function SiteHeader({ lang, s }: { lang: Lang; s: Strings }) {
+export type HeaderAccount = { name: string | null; email: string | null; role: string } | null;
+
+export default function SiteHeader({
+  lang,
+  s,
+  account = null,
+}: {
+  lang: Lang;
+  s: Strings;
+  account?: HeaderAccount;
+}) {
+  const he = lang === "he";
+  const shown = account ? account.name || account.email?.split("@")[0] || "" : "";
+  const initial = (shown[0] ?? "?").toUpperCase();
+  const admin = account?.role === "admin" || account?.role === "super_admin";
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
 
@@ -45,7 +59,7 @@ export default function SiteHeader({ lang, s }: { lang: Lang; s: Strings }) {
               empty={lang === "he" ? "לא נמצאו מתכונים." : "Aucune recette trouvée."}
             />
             <LangToggle lang={lang} />
-            <Link className="avatar" href="/connexion" title={s["drawer.signIn"]}>
+            <Link className="avatar" href={account ? "/gestion-compte" : "/connexion"} title={account ? shown : s["drawer.signIn"]}>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <circle cx="12" cy="8" r="4" />
                 <path d="M4 20c0-4 4-6 8-6s8 2 8 6" />
@@ -127,6 +141,15 @@ export default function SiteHeader({ lang, s }: { lang: Lang; s: Strings }) {
             </svg>
             {lang === "he" ? "ניהול החשבון" : "Gestion du compte"}
           </Link>
+          {admin && (
+            <Link href="/admin">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M12 3l8 3v6c0 4.500-3.400 8-8 9-4.600-1-8-4.500-8-9V6z" />
+                <path d="M9 12l2 2 4-4" />
+              </svg>
+              {he ? "ניהול האתר" : "Administration"}
+            </Link>
+          )}
 
           <button
             type="button"
@@ -144,22 +167,41 @@ export default function SiteHeader({ lang, s }: { lang: Lang; s: Strings }) {
           </button>
           <div className="sep" />
         </nav>
-        <div className="connect-pitch">
-          <b>{s["drawer.connectTitle"]}</b>
-          {s["drawer.connectBody"]}
-        </div>
-        <Link className="acct" href="/connexion" onClick={close}>
-          <div className="av">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <circle cx="12" cy="8" r="4" />
-              <path d="M4 20c0-4 4-6 8-6s8 2 8 6" />
-            </svg>
-          </div>
-          <div>
-            <b>{s["drawer.signIn"]}</b>
-            <small>{s["drawer.signInSub"]}</small>
-          </div>
-        </Link>
+        {account ? (
+          <>
+            <Link className="acct" href="/gestion-compte" onClick={close}>
+              <div className="av">{initial}</div>
+              <div>
+                <b>{shown}</b>
+                <small>{admin ? (he ? "מנהל/ת" : "Administrateur") : he ? "ניהול החשבון" : "Gestion du compte"}</small>
+              </div>
+            </Link>
+            <form action="/auth/signout" method="post" className="signout-form">
+              <button type="submit" className="signout-btn">
+                {he ? "התנתקות" : "Se déconnecter"}
+              </button>
+            </form>
+          </>
+        ) : (
+          <>
+            <div className="connect-pitch">
+              <b>{s["drawer.connectTitle"]}</b>
+              {s["drawer.connectBody"]}
+            </div>
+            <Link className="acct" href="/connexion" onClick={close}>
+              <div className="av">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <circle cx="12" cy="8" r="4" />
+                  <path d="M4 20c0-4 4-6 8-6s8 2 8 6" />
+                </svg>
+              </div>
+              <div>
+                <b>{s["drawer.signIn"]}</b>
+                <small>{s["drawer.signInSub"]}</small>
+              </div>
+            </Link>
+          </>
+        )}
       </aside>
     </>
   );

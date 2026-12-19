@@ -3,6 +3,7 @@ import { getLang } from "@/lib/i18n";
 import { getCategories } from "@/lib/recipes";
 import { CANONICAL_HOLIDAYS } from "@/lib/holidays";
 import RecipeEditor, { type EditorLabels } from "@/components/RecipeEditor";
+import { getAccount, isAdmin } from "@/lib/auth";
 
 export async function generateMetadata(): Promise<Metadata> {
   const lang = await getLang();
@@ -14,6 +15,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function AddRecipePage() {
   const lang = await getLang();
+  const account = await getAccount();
   const he = lang === "he";
 
   // Origines = celles du site (table categories, type « origin »), avec liste de secours identique
@@ -81,6 +83,13 @@ export default async function AddRecipePage() {
     tipOpt: he ? "לא חובה" : "facultatif",
     tipPh: he ? "עצה, וריאציה, תוספת…" : "Un conseil, une variante, un accord…",
     remove: he ? "מחיקה" : "Supprimer",
+    needLogin: he ? "כדי לפרסם יש להתחבר (חינם, בלי סיסמה)." : "Pour publier, connectez-vous (gratuit, sans mot de passe).",
+    loginCta: he ? "התחברות" : "Se connecter",
+    needTitle: he ? "הוסיפו כותרת למתכון." : "Ajoutez d'abord un titre à la recette.",
+    failed: he ? "השמירה נכשלה. נסו שוב." : "L'enregistrement a échoué. Réessayez dans un instant.",
+    savedDb: he ? "✓ הטיוטה נשמרה בחשבון שלך" : "✓ Brouillon enregistré dans votre compte",
+    viewIt: he ? "צפייה במתכון" : "Voir la recette",
+    busy: he ? "שומר…" : "Enregistrement…",
     ingNote: he ? "הוספת הערה למצרך" : "Ajouter une note à l'ingrédient",
     ingNotePh: he ? "הערה (למשל: עדיף אורגני)" : "Note (ex. : si possible bio)",
     kosherWarn: he
@@ -126,7 +135,7 @@ export default async function AddRecipePage() {
             : "Remplissez les champs, ajoutez vos ingrédients et vos étapes, puis enregistrez."}
         </p>
       </header>
-      <RecipeEditor labels={labels} />
+      <RecipeEditor labels={labels} account={account ? { id: account.id, admin: isAdmin(account) } : null} />
     </div>
   );
 }

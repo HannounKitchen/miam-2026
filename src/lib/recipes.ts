@@ -53,14 +53,14 @@ export async function getPopularRecipes(limit = 8): Promise<RecipeCard[]> {
   return pool.slice(0, limit);
 }
 
-/** Une recette complète par son slug (ou null si absente / non publiée). */
+/** Une recette complète par son slug. La base ne renvoie que ce que le visiteur peut voir :
+ *  publiées pour tous ; privées / en attente seulement pour leur auteur et les admins. */
 export async function getRecipeBySlug(slug: string): Promise<Recipe | null> {
   const sb = await createClient();
   const { data, error } = await sb
     .from("recipes")
     .select("*")
     .eq("slug", slug)
-    .eq("status", "published")
     .maybeSingle();
   if (error) throw error;
   return (data as Recipe) ?? null;

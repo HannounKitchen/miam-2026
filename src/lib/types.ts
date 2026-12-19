@@ -27,6 +27,7 @@ export interface StepItem {
   text_fr: string;
   text_he: string;
   image: string;
+  link?: { slug: string; title: string };
 }
 
 export interface StepSection {
