@@ -49,14 +49,16 @@ export default function SearchExperience({
   chips,
   lang,
   labels,
+  initialQuery = "",
 }: {
   items: SearchItem[];
   chips: SearchChip[];
   lang: Lang;
   labels: Labels;
+  initialQuery?: string;
 }) {
   const he = lang === "he";
-  const [query, setQuery] = useState("");
+  const [query, setQuery] = useState(initialQuery);
   const [filter, setFilter] = useState<Filter>({ kind: "all" });
 
   const results = useMemo(() => {

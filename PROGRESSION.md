@@ -243,6 +243,13 @@ Le pourcentage global est pondéré par le temps estimé de chaque phase (34 h a
 - ⏳ Non fait : liste de courses synchronisée au compte, suppression de compte, e-mails de notification de modération, Google.
 - ⚠️ Rien de ceci n'est poussé sur GitHub/Vercel tant que **0007 n'est pas lancée** (sinon la faille « rôle admin » serait ouverte à la 1re inscription).
 
+### SEO — fondation posée cette nuit (Phase 7 entamée)
+- ✅ `sitemap.xml` (accueil, pages, catégories/fêtes, toutes les recettes publiées) et `robots.txt` (pages privées/admin exclues) ; adresse du site centralisée (`NEXT_PUBLIC_SITE_URL`, à changer le jour du vrai domaine).
+- ✅ Redirections permanentes des anciennes adresses WordPress : `/Recettes/<nom>/` → `/recettes/<nom>` (les 127 noms ont été conservés) + anciennes pages (`/accueil`, `/recherche-recette`, `/newsletter`, taxonomies…).
+- ✅ Données structurées du site (WebSite + Organization, noms alternatifs « Miam Hannoun »…), balises Open Graph par défaut, recettes non publiées en `noindex`.
+- ✅ La recherche accepte `?q=` (la touche Entrée du bandeau était sans effet).
+- ⏳ Reste : Search Console (vérification du domaine + envoi du sitemap), bascule du domaine miam.hannoun.net, métadonnées dédiées des pages catégories, pages recettes en hébreu indexables (hreflang).
+
 ## 📌 À FAIRE PLUS TARD — liste consolidée (tout ce que tu m'as dit de noter depuis le début)
 
 **Espace admin / Ajouter une recette (Phase 5)**

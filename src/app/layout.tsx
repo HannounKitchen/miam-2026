@@ -6,11 +6,51 @@ import SiteFooter from "@/components/SiteFooter";
 import Fab from "@/components/Fab";
 import AddToHome from "@/components/AddToHome";
 import { getAccount } from "@/lib/auth";
+import { SITE } from "@/lib/site";
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE),
   title: "Hannoun's Kitchen — Recettes de cuisine familiale",
   description:
-    "Le meilleur des savoirs familiaux et professionnels. Recettes de cuisine française, séfarade, ashkénaze et du Moyen-Orient.",
+    "Hannoun's Kitchen (Miam Hannoun) : recettes de cuisine casher française, séfarade, ashkénaze et du Moyen-Orient, transmises en famille.",
+  applicationName: "Hannoun's Kitchen",
+  keywords: ["Hannoun's Kitchen", "Miam Hannoun", "recettes casher", "cuisine séfarade", "cuisine ashkénaze", "recettes de famille"],
+  alternates: { canonical: "/" },
+  openGraph: {
+    type: "website",
+    siteName: "Hannoun's Kitchen",
+    title: "Hannoun's Kitchen — Recettes de cuisine familiale",
+    description: "Recettes de cuisine casher française, séfarade, ashkénaze et du Moyen-Orient, transmises en famille.",
+    locale: "fr_FR",
+    url: SITE,
+  },
+};
+
+// Données structurées « site » : aident Google à associer le nom « Hannoun's Kitchen » à ce site.
+const siteJsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": `${SITE}/#website`,
+      url: SITE,
+      name: "Hannoun's Kitchen",
+      alternateName: ["Miam Hannoun", "Hannoun Kitchen", "miam.hannoun.net"],
+      inLanguage: ["fr", "he"],
+      potentialAction: {
+        "@type": "SearchAction",
+        target: { "@type": "EntryPoint", urlTemplate: `${SITE}/recherche?q={search_term_string}` },
+        "query-input": "required name=search_term_string",
+      },
+    },
+    {
+      "@type": "Organization",
+      "@id": `${SITE}/#organization`,
+      name: "Hannoun's Kitchen",
+      url: SITE,
+      logo: `${SITE}/apple-touch-icon.png`,
+    },
+  ],
 };
 
 export default async function RootLayout({
@@ -42,6 +82,11 @@ export default async function RootLayout({
         />
       </head>
       <body>
+        <script
+          type="application/ld+json"
+          // eslint-disable-next-line react/no-danger
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(siteJsonLd) }}
+        />
         <SiteHeader
           lang={lang}
           s={s}

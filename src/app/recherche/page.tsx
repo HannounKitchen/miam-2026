@@ -14,7 +14,12 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-export default async function SearchPage() {
+export default async function SearchPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ q?: string }>;
+}) {
+  const q = ((await searchParams).q ?? "").slice(0, 80);
   const lang = await getLang();
   const he = lang === "he";
   const { items, chips } = await getSearchIndex();
@@ -30,6 +35,7 @@ export default async function SearchPage() {
         items={items}
         chips={chips}
         lang={lang}
+        initialQuery={q}
         labels={{
           placeholder: he ? "שם מנה, מרכיב, חג…" : "Nom de recette, ingrédient, fête…",
           filter: he ? "סינון" : "Filtrer",

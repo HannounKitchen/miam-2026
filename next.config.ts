@@ -12,6 +12,22 @@ const nextConfig: NextConfig = {
       { protocol: "https", hostname: "miam.hannoun.net" },
     ],
   },
+  // Anciennes pages WordPress → équivalents du nouveau site (redirections permanentes, SEO préservé).
+  async redirects() {
+    return [
+      { source: "/accueil", destination: "/", permanent: true },
+      { source: "/recherche-recette", destination: "/recherche", permanent: true },
+      { source: "/newsletter", destination: "/", permanent: true },
+      { source: "/recette-tableau-de-bord", destination: "/", permanent: true },
+      { source: "/plats-de-la-recette", destination: "/categories", permanent: true },
+      { source: "/cuisines-de-la-recette", destination: "/categories", permanent: true },
+      { source: "/thematiques-de-recette", destination: "/categories", permanent: true },
+      { source: "/modes-de-cuisson-de-la-recette", destination: "/categories", permanent: true },
+      { source: "/mots-cles-de-la-recette", destination: "/recherche", permanent: true },
+      { source: "/badges-de-recettes", destination: "/categories", permanent: true },
+      { source: "/recipe-dietary", destination: "/categories", permanent: true },
+    ];
+  },
   turbopack: {
     rules: {
       "*.css": {

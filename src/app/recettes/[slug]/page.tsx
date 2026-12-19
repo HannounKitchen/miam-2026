@@ -16,7 +16,7 @@ import { estimateNutrition, type NutritionEstimate } from "@/lib/nutrition";
 
 const RB = ["a", "b", "c", "d", "e", "f"];
 
-const SITE = "https://miam-2026.vercel.app";
+import { SITE } from "@/lib/site";
 
 // ---------- SEO : métadonnées par recette ----------
 export async function generateMetadata({
