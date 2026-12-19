@@ -15,40 +15,6 @@ export default async function ListeCoursesPage() {
   const lang = await getLang();
   const he = lang === "he";
 
-  const groups = [
-    {
-      title: he ? "פירות וירקות" : "Fruits & légumes",
-      items: [
-        { id: "citrons", name: he ? "לימונים" : "Citrons", from: he ? "עוף בלימון" : "Poulet au citron", qty: "× 4" },
-        { id: "oignons", name: he ? "בצלים" : "Oignons", from: "Couscous", qty: "× 3" },
-        { id: "epinards", name: he ? "תרד" : "Épinards", from: "Bourekas", qty: "500 g" },
-        { id: "oranges", name: he ? "תפוזים" : "Oranges", from: he ? "סלט תפוזים" : "Salade d'oranges", qty: "× 5" },
-      ],
-    },
-    {
-      title: he ? "מכולת" : "Épicerie",
-      items: [
-        { id: "semoule", name: he ? "סולת" : "Semoule", from: "Couscous", qty: "1 kg" },
-        { id: "poischiches", name: he ? "חומוס גרגרים" : "Pois chiches", from: "Houmous", qty: "400 g" },
-        { id: "amandes", name: he ? "שקדים" : "Amandes", from: he ? "עוגת שקדים" : "Gâteau aux amandes", qty: "200 g" },
-        { id: "cannelle", name: he ? "קינמון" : "Cannelle", from: he ? "סלט תפוזים" : "Salade d'oranges", qty: "1 c. à café" },
-      ],
-    },
-    {
-      title: he ? "מוצרים טריים" : "Frais",
-      items: [
-        { id: "oeufs", name: he ? "ביצים" : "Œufs", from: "Challah", qty: "× 6" },
-        { id: "beurre", name: he ? "חמאה" : "Beurre", from: he ? "טארט לימון" : "Tarte aux citrons", qty: "250 g" },
-      ],
-    },
-    {
-      title: he ? "מאפייה" : "Boulangerie",
-      items: [{ id: "farine", name: he ? "קמח" : "Farine", from: "Challah", qty: "1 kg" }],
-    },
-  ];
-
-  const total = groups.reduce((n, g) => n + g.items.length, 0);
-
   return (
     <div className="wrap">
       <header className="pagehead">
@@ -56,19 +22,22 @@ export default async function ListeCoursesPage() {
         <h1 className="serif">{he ? "רשימת הקניות שלי" : "Ma liste de courses"}</h1>
         <p className="pagehead-sub">
           {he
-            ? `${total} פריטים — מהמתכונים שלכם ומההוספות שלכם`
-            : `${total} articles — issus de vos recettes et de vos ajouts`}
+            ? "הפריטים מהמתכונים שלכם ומההוספות שלכם, מסודרים לפי מדף"
+            : "Vos ingrédients et vos ajouts, rangés par rayon"}
         </p>
       </header>
 
       <ShoppingList
-        groups={groups}
+        lang={lang}
         labels={{
           clear: he ? "ניקוי המסומנים" : "Vider les articles cochés",
           copy: he ? "ייצוא הרשימה" : "Exporter la liste",
           copied: he ? "הרשימה הועתקה" : "Liste copiée dans le presse-papiers",
           add: he ? "הוספת פריט…" : "Ajouter un article…",
           todo: "Todoist",
+          empty: he ? "הרשימה ריקה — הוסיפו מצרכים ממתכון או כתבו כאן." : "Liste vide — ajoutez les ingrédients d'une recette, ou écrivez un article ci-dessus.",
+          loginHint: he ? "התחברו כדי לסנכרן את הרשימה בין המכשירים." : "Connectez-vous pour retrouver votre liste sur tous vos appareils.",
+          loginCta: he ? "התחברות" : "Se connecter",
         }}
       />
     </div>

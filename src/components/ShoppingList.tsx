@@ -1,9 +1,9 @@
 "use client";
 
+import Link from "next/link";
 import { useMemo, useState } from "react";
-
-type SLItem = { id: string; name: string; from: string; qty: string };
-type SLGroup = { title: string; items: SLItem[] };
+import { AISLE_LABEL, AISLE_ORDER, aisleOf } from "@/lib/aisles";
+import { addShopItems, clearChecked, toggleShopItem, useShopping } from "@/lib/shopping";
 
 const Check = () => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
@@ -12,22 +12,24 @@ const Check = () => (
 );
 
 export default function ShoppingList({
-  groups,
+  lang,
   labels,
 }: {
-  groups: SLGroup[];
-  labels: { clear: string; copy: string; copied: string; add: string; todo: string };
+  lang: "fr" | "he";
+  labels: { clear: string; copy: string; copied: string; add: string; todo: string; empty: string; loginHint: string; loginCta: string };
 }) {
-  const [done, setDone] = useState<Record<string, boolean>>({});
-  const [removed, setRemoved] = useState<Record<string, boolean>>({});
+  const { items, ready, loggedIn } = useShopping();
   const [copied, setCopied] = useState(false);
+  const [draft, setDraft] = useState("");
 
   const visible = useMemo(
     () =>
-      groups
-        .map((g) => ({ ...g, items: g.items.filter((it) => !removed[it.id]) }))
-        .filter((g) => g.items.length > 0),
-    [groups, removed],
+      AISLE_ORDER.map((a) => ({
+        key: a,
+        title: AISLE_LABEL[a][lang],
+        items: items.filter((it) => it.aisle === a),
+      })).filter((g) => g.items.length > 0),
+    [items, lang],
   );
 
   const text = () =>
@@ -43,16 +45,17 @@ export default function ShoppingList({
     setTimeout(() => setCopied(false), 2600);
   };
 
-  const clearDone = () =>
-    setRemoved((r) => {
-      const n = { ...r };
-      for (const k in done) if (done[k]) n[k] = true;
-      return n;
-    });
+  const addManual = () => {
+    const n = draft.trim();
+    if (!n) return;
+    setDraft("");
+    addShopItems([{ name: n, quantity: "", unit: "", aisle: aisleOf(n) }]);
+  };
 
   const openTodoist = () => {
-    const content = visible
-      .flatMap((g) => g.items.map((it) => `${it.name}${it.qty ? " " + it.qty : ""}`))
+    const content = items
+      .filter((it) => !it.checked)
+      .map((it) => `${it.name}${it.qty ? " " + it.qty : ""}`)
       .join("\n");
     window.open("https://todoist.com/add?content=" + encodeURIComponent(content), "_blank", "noopener");
   };
@@ -74,7 +77,7 @@ export default function ShoppingList({
           </svg>
           {labels.todo}
         </button>
-        <button className="pbtn" onClick={clearDone}>
+        <button className="pbtn" onClick={() => clearChecked()}>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             <path d="M3 6h18M8 6V4h8v2M6 6l1 14a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-14" />
           </svg>
@@ -83,27 +86,35 @@ export default function ShoppingList({
       </div>
       {copied && <p className="sl-copied">✓ {labels.copied}</p>}
 
-      <div className="sl-add">
-        <input type="text" placeholder={labels.add} autoComplete="off" />
-      </div>
+      {ready && !loggedIn && (
+        <p className="fc-login">
+          {labels.loginHint} <Link href="/connexion?next=/liste-courses">{labels.loginCta}</Link>
+        </p>
+      )}
+
+      <form className="sl-add" onSubmit={(e) => { e.preventDefault(); addManual(); }}>
+        <input type="text" placeholder={labels.add} autoComplete="off" enterKeyHint="done" value={draft} onChange={(e) => setDraft(e.target.value)} />
+      </form>
+
+      {ready && items.length === 0 && <p className="fc-empty">{labels.empty}</p>}
 
       {visible.map((g) => (
-        <div className="sl-group" key={g.title}>
+        <div className="sl-group" key={g.key}>
           <h3>{g.title}</h3>
           <div className="sl-list">
             {g.items.map((it) => (
               <button
                 key={it.id}
                 type="button"
-                className={`sl-item${done[it.id] ? " done" : ""}`}
-                onClick={() => setDone((d) => ({ ...d, [it.id]: !d[it.id] }))}
+                className={`sl-item${it.checked ? " done" : ""}`}
+                onClick={() => toggleShopItem(it.id)}
               >
                 <span className="box">
                   <Check />
                 </span>
                 <span className="nm">
                   {it.name}
-                  <span className="tag">{it.from}</span>
+                  {it.from && <span className="tag">{it.from}</span>}
                 </span>
                 <span className="qty">{it.qty}</span>
               </button>

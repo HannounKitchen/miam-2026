@@ -329,7 +329,10 @@ export default async function RecipePage({
               added: L.added,
               exportTo: L.exportTo,
               copied: L.copied,
+              viewList: lang === "he" ? "לרשימת הקניות שלי" : "Voir ma liste de courses",
             }}
+            recipeId={recipe.id}
+            recipeTitle={title}
           />
           {notesPanel("notes-side")}
         </div>

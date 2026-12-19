@@ -1,6 +1,9 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
+import { aisleOf, cleanIngredientName } from "@/lib/aisles";
+import { addShopItems } from "@/lib/shopping";
 
 export type PanelItem = { qty: string; unit: string; name: string; note: string };
 export type PanelSection = { name: string; items: PanelItem[] };
@@ -12,6 +15,7 @@ type Labels = {
   added: string;
   exportTo: string;
   copied: string;
+  viewList: string;
 };
 
 /** Met à l'échelle une quantité numérique (« 300 », « 1/2 », « 1,5 »).
@@ -46,10 +50,14 @@ export default function IngredientsPanel({
   sections,
   baseServings,
   labels,
+  recipeId,
+  recipeTitle,
 }: {
   sections: PanelSection[];
   baseServings: number | null;
   labels: Labels;
+  recipeId: string;
+  recipeTitle: string;
 }) {
   const [servings, setServings] = useState(baseServings ?? 0);
   const [checked, setChecked] = useState<Record<string, boolean>>({});
@@ -160,12 +168,31 @@ export default function IngredientsPanel({
         <button
           type="button"
           className={exported ? "add done" : "add"}
-          onClick={() => setExported(true)}
+          onClick={() => {
+            if (!exported) {
+              addShopItems(
+                sections.flatMap((sec) =>
+                  sec.items.map((it) => ({
+                    name: cleanIngredientName(it.name),
+                    quantity: scaleQty(it.qty, factor),
+                    unit: it.unit,
+                    aisle: aisleOf(it.name),
+                    recipeId,
+                    from: recipeTitle,
+                  })),
+                ),
+              );
+            }
+            setExported(true);
+          }}
         >
           {exported ? `✓ ${labels.added}` : `＋ ${labels.addToList}`}
         </button>
         {exported && (
           <div className="export-menu">
+            <Link className="export-view" href="/liste-courses">
+              {labels.viewList} →
+            </Link>
             <span className="export-lbl">{labels.exportTo}</span>
             <div className="export-apps">
               <button type="button" className="xapp" onClick={toKeep}>

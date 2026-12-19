@@ -240,7 +240,8 @@ Le pourcentage global est pondéré par le temps estimé de chaque phase (34 h a
 - ✅ Espace admin `/admin` : file de modération (approuver / refuser avec motif), slider « À la une » (ajouter, retirer, ordre), dernières publiées (dépublier), compteurs.
 - ✅ Favoris, notes, catégories de favoris : dans le compte si connecté (fusion automatique de ce qui était sur l'appareil), sinon sur l'appareil. Mes recettes / Gestion du compte : vraies données. Liens entre recettes affichés dans les étapes. Recettes privées/en attente : visibles de l'auteur et des admins, **noindex**.
 - 🔒 Migration `0007_connexion_admin.sql` : ferme 2 failles (un membre pouvait se donner le rôle admin / publier lui-même), colonnes de modération, catégories de favoris, bucket photos `recipe-photos`. `0008_devenir_admin.sql` : te passer super_admin après ta 1re connexion.
-- ⏳ Non fait : liste de courses synchronisée au compte, suppression de compte, e-mails de notification de modération, Google.
+- ✅ Liste de courses réelle : « Ajouter à ma liste » depuis une recette (portions respectées, noms nettoyés, rangés par rayon automatiquement), ajout manuel, cocher, vider les cochés, export Todoist/copie ; synchronisée au compte (table `shopping_items`) une fois connecté, sinon sur l'appareil.
+- ⏳ Non fait : suppression de compte, e-mails de notification de modération, Google.
 - ⚠️ Rien de ceci n'est poussé sur GitHub/Vercel tant que **0007 n'est pas lancée** (sinon la faille « rôle admin » serait ouverte à la 1re inscription).
 
 ### SEO — fondation posée cette nuit (Phase 7 entamée)

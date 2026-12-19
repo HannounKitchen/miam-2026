@@ -929,3 +929,4 @@ nav.links .daily-link:hover{color:var(--accent-deep)}
 .acct-input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
 .acct-err{color:#b4452f!important}
 .acct-row form{display:inline}
+.recipe .export-view{display:block;margin-bottom:12px;font-weight:600;font-size:14px;color:var(--accent-deep);text-decoration:underline}
