@@ -11,7 +11,7 @@ import HeroImage from "@/components/HeroImage";
 import FavButton from "@/components/FavButton";
 import ShareWhatsApp from "@/components/ShareWhatsApp";
 import NotesPanel, { type NotesLabels } from "@/components/NotesPanel";
-import { getAccount } from "@/lib/auth";
+import { getAccount, isAdmin } from "@/lib/auth";
 import { todoistToken } from "@/lib/todoist";
 import { estimateNutrition, type NutritionEstimate } from "@/lib/nutrition";
 import { heName, qtyUnit } from "@/lib/heUnits";
@@ -428,6 +428,14 @@ export default async function RecipePage({
             })}
           </Rail>
         </section>
+      )}
+
+      {isAdmin(account) && (
+        <div className="adm-edit-foot">
+          <Link className="adm-btn ok" href={`/admin/modifier/${recipe.id}`}>
+            ✎ Modifier la recette (admin)
+          </Link>
+        </div>
       )}
     </article>
   );

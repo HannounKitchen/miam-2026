@@ -219,3 +219,51 @@ export async function handleSuggestion(formData: FormData) {
   revalidatePath("/admin");
   redirect("/admin?f=modifs#moderation");
 }
+
+export type HeInput = {
+  title: string;
+  description: string;
+  tip: string;
+  ings: { section: string; items: { name: string; notes: string }[] }[];
+  steps: { section: string; items: { title: string; text: string }[] }[];
+};
+
+/** Enregistre la version hébreu d'une recette (la structure et le français ne changent pas). */
+export async function saveHebrew(recipeId: string, input: HeInput): Promise<{ ok: boolean; slug?: string }> {
+  const { sb } = await adminClient();
+  const cur = await sb.from("recipes").select("slug,ingredients,steps").eq("id", recipeId).maybeSingle();
+  if (!cur.data) return { ok: false };
+  const ings = (cur.data.ingredients ?? []) as import("@/lib/types").IngredientSection[];
+  const steps = (cur.data.steps ?? []) as import("@/lib/types").StepSection[];
+  if (ings.length !== input.ings.length || steps.length !== input.steps.length) return { ok: false };
+  const t = (v: string) => v.trim();
+  const newIngs = ings.map((g, i) => {
+    if (g.items.length !== input.ings[i].items.length) throw new Error("structure");
+    return {
+      ...g,
+      section_he: t(input.ings[i].section),
+      items: g.items.map((it, j) => ({ ...it, name_he: t(input.ings[i].items[j].name), notes_he: t(input.ings[i].items[j].notes) })),
+    };
+  });
+  const newSteps = steps.map((g, i) => {
+    if (g.items.length !== input.steps[i].items.length) throw new Error("structure");
+    return {
+      ...g,
+      section_he: t(input.steps[i].section),
+      items: g.items.map((it, j) => ({ ...it, title_he: t(input.steps[i].items[j].title), text_he: t(input.steps[i].items[j].text) })),
+    };
+  });
+  const up = await sb
+    .from("recipes")
+    .update({
+      title_he: t(input.title) || null,
+      description_he: t(input.description) || null,
+      tip_he: t(input.tip) || null,
+      ingredients: newIngs,
+      steps: newSteps,
+    })
+    .eq("id", recipeId);
+  if (up.error) return { ok: false };
+  revalidatePath(`/recettes/${cur.data.slug}`);
+  return { ok: true, slug: cur.data.slug as string };
+}
