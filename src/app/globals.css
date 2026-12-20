@@ -1225,3 +1225,4 @@ body.gate-on .a2hs{display:none}
 .ed-undo.kb{opacity:0;pointer-events:none;visibility:hidden}
 .ed-undo{bottom:calc(52px + env(safe-area-inset-bottom))}
 .ed-undo{bottom:calc(24px + env(safe-area-inset-bottom))}
+.ed-undo{bottom:calc(6px + env(safe-area-inset-bottom))}
