@@ -77,6 +77,13 @@ export type EditorLabels = {
   publishedAll: string;
   toModeration: string;
   sentModeration: string;
+  stTitle: string;
+  stDraft: string;
+  stPrivate: string;
+  stPending: string;
+  stPublished: string;
+  stSave: string;
+  stSaved: string;
   roleLabel: string;
   roleMember: string;
   roleAdmin: string;
@@ -264,6 +271,7 @@ export default function RecipeEditor({
   initial = null,
   moderation = null,
   quickEdit = false,
+  statusEdit = null,
 }: {
   labels: EditorLabels;
   account?: EditorAccount;
@@ -271,6 +279,8 @@ export default function RecipeEditor({
   initial?: EditorInitial | null;
   moderation?: { recipeId: string; authorName: string } | null;
   quickEdit?: boolean;
+  /** « Mes recettes » : modifier une de ses recettes et choisir son statut. */
+  statusEdit?: { current: string } | null;
 }) {
   const files = useRef(new Map<string, File>()); // blob: -> fichier choisi
   const uploaded = useRef(new Map<string, string>()); // blob: -> URL publique (évite de renvoyer 2 fois)
@@ -305,6 +315,10 @@ export default function RecipeEditor({
   const [over, setOver] = useState<{ id: number; after: boolean } | null>(null);
   const [role, setRole] = useState<Role>(account?.admin ? "admin" : "member");
   const [pub, setPub] = useState<Pub>(null);
+  const [stChoice, setStChoice] = useState<Intent>(
+    statusEdit?.current === "published" ? "all" : statusEdit?.current === "pending" ? "mod" : statusEdit?.current === "private" ? "mine" : "draft",
+  );
+  const [stDone, setStDone] = useState(false);
   const [focusId, setFocusId] = useState<number | null>(null);
   const [linkOpen, setLinkOpen] = useState<number | null>(null);
   const [linkQ, setLinkQ] = useState("");
@@ -1090,7 +1104,62 @@ export default function RecipeEditor({
         </section>
       ) : (
       <section className="ed-publish">
-        {pub === null && quickEdit ? (
+        {statusEdit ? (
+          <>
+            <div className="ed-pub-info">
+              <b>{L.stTitle}</b>
+            </div>
+            <div className="ed-status">
+              {(
+                [
+                  ["draft", L.stDraft],
+                  ["mine", L.stPrivate],
+                  ["mod", L.stPending],
+                  ...(role === "admin" ? ([["all", L.stPublished]] as [Intent, string][]) : []),
+                ] as [Intent, string][]
+              ).map(([v, label]) => (
+                <label key={v} className={stChoice === v ? "on" : undefined}>
+                  <input
+                    type="radio"
+                    name="ed-status"
+                    checked={stChoice === v}
+                    onChange={() => {
+                      setStChoice(v);
+                      setStDone(false);
+                    }}
+                  />
+                  <span>{label}</span>
+                </label>
+              ))}
+            </div>
+            <div className="ed-pub-actions">
+              <button
+                type="button"
+                className="pbtn primary"
+                disabled={busy}
+                onClick={async () => {
+                  setStDone(false);
+                  if (await submit(stChoice)) setStDone(true);
+                }}
+              >
+                {busy ? L.busy : L.stSave}
+              </button>
+            </div>
+            {stDone && (
+              <p className="sugg-ok" role="status">
+                {L.stSaved}
+                {savedSlug && (
+                  <>
+                    {" "}
+                    <Link className="ed-viewit" href="/mes-recettes">
+                      ← {L.viewIt.includes("הצג") ? "המתכונים שלי" : "Mes recettes"}
+                    </Link>
+                  </>
+                )}
+              </p>
+            )}
+          </>
+        ) : pub === null && quickEdit ? (
           <>
             <div className="ed-pub-info">
               <b>Enregistrer les modifications</b>

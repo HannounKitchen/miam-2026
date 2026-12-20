@@ -6,6 +6,7 @@ import Image from "next/image";
 
 export type MyRecipeItem = {
   slug: string;
+  href: string;
   title: string;
   meta: string; // temps / parts
   status: "published" | "private" | "pending" | "draft";
@@ -86,7 +87,7 @@ export default function MyRecipes({
       {shown.length > 0 ? (
         <div className="grid perso-grid">
           {shown.map((it) => (
-            <Link className="card" key={it.slug} href={`/recettes/${it.slug}`}>
+            <Link className="card" key={it.slug} href={it.href}>
               <div className={`ph ${it.grad}`}>
                 {it.cover && (
                   <Image src={it.cover} alt={it.title} fill sizes="(max-width:760px) 45vw, 360px" style={{ objectFit: "cover" }} />

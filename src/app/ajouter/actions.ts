@@ -98,6 +98,8 @@ export async function saveRecipe(input: SaveInput, skipLog = false): Promise<Sav
       .eq("id", input.id)
       .maybeSingle();
     old = (o.data as OldRow | null) ?? null;
+    // une recette déjà en ligne ne se modifie pas par ce chemin sans être admin (sinon elle échapperait à la modération)
+    if (old?.status === "published" && !admin) return { ok: false, error: "forbidden" };
   }
 
   const oldIngItems = (old?.ingredients ?? []).flatMap((g) => g.items ?? []);

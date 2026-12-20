@@ -1,9 +1,10 @@
 "use client";
 
+import { usePathname, useRouter } from "next/navigation";
 import { toggleFavorite, useFavorites } from "@/lib/favorites";
 
 /** Bouton « Ajouter aux favoris » de la page recette.
- *  Mémorise localement (localStorage) tant que la connexion n'est pas branchée. */
+ *  Visiteur non connecté : renvoyé vers la connexion, puis ramené sur la recette. */
 export default function FavButton({
   recipeId,
   label,
@@ -15,9 +16,18 @@ export default function FavButton({
   labelOn: string;
   title: string;
 }) {
-  const { ids } = useFavorites();
+  const { ids, ready, loggedIn } = useFavorites();
+  const router = useRouter();
+  const path = usePathname();
   const on = ids.has(recipeId);
-  const toggle = () => toggleFavorite(recipeId);
+  const toggle = () => {
+    if (!on && ready && !loggedIn) {
+      router.push(`/connexion?next=${encodeURIComponent(path)}`);
+      return;
+    }
+    if (!ready) return;
+    toggleFavorite(recipeId);
+  };
 
   return (
     <button

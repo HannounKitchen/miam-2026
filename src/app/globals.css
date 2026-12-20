@@ -1087,3 +1087,6 @@ a.adm-btn{display:inline-block;text-decoration:none;text-align:center}
 .recipe .notes.sugg-card.connected .narea{font-size:16px;line-height:1.6;padding:13px 14px}
 .adm-danger{border-color:#eccabf;margin-top:28px}
 .adm-del-confirm p{margin:0 0 12px}
+.ed-status{display:grid;gap:8px;margin:10px 0 14px}
+.ed-status label{display:flex;align-items:center;gap:10px;padding:11px 14px;border:1px solid var(--line);border-radius:12px;background:#fff;cursor:pointer}
+.ed-status label.on{border-color:var(--accent);background:var(--accent-soft)}

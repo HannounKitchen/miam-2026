@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getLang, formatTime, difficultyLabel } from "@/lib/i18n";
-import { getAccount } from "@/lib/auth";
+import { getAccount, isAdmin } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import MyRecipes, { type MyRecipeItem } from "@/components/MyRecipes";
 
@@ -25,15 +25,18 @@ export default async function MesRecettesPage() {
   const sb = await createClient();
   const { data } = await sb
     .from("recipes")
-    .select("slug,title_fr,title_he,status,cover_image,prep_time_min,cook_time_min,rest_time_min,difficulty,view_count,created_at")
+    .select("id,slug,title_fr,title_he,status,cover_image,prep_time_min,cook_time_min,rest_time_min,difficulty,view_count,created_at")
     .eq("author_id", account.id)
     .order("created_at", { ascending: false });
 
   const items: MyRecipeItem[] = (data ?? []).map((r, i) => {
     const total = (r.prep_time_min ?? 0) + (r.cook_time_min ?? 0) + (r.rest_time_min ?? 0);
     const status = (r.status as MyRecipeItem["status"]) ?? "draft";
+    const href =
+      status !== "published" ? `/modifier/${r.id}` : isAdmin(account) ? `/admin/modifier/${r.id}` : `/recettes/${r.slug}`;
     return {
       slug: r.slug as string,
+      href,
       title: he && r.title_he ? (r.title_he as string) : (r.title_fr as string),
       meta: [formatTime(total > 0 ? total : null, lang), difficultyLabel(r.difficulty, lang)].filter(Boolean).join(" · "),
       status,
