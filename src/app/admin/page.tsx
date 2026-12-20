@@ -173,12 +173,21 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
       )}
 
       <section className="adm-card" id="moderation">
-        <h2 className="serif">À modérer {todo > 0 && <em>{todo}</em>}</h2>
-        <nav className="adm-filter" aria-label="Filtrer">
-          <Link href="/admin#moderation" className={filter === "tout" ? "on" : undefined}>Tout ({todo})</Link>
-          <Link href="/admin?f=recettes#moderation" className={filter === "recettes" ? "on" : undefined}>Nouvelles recettes ({pending.length})</Link>
-          <Link href="/admin?f=modifs#moderation" className={filter === "modifs" ? "on" : undefined}>Modifications ({suggs.length})</Link>
-        </nav>
+        <div className="adm-headrow">
+          <h2 className="serif">À modérer {todo > 0 && <em>{todo}</em>}</h2>
+          <details className="adm-dd">
+            <summary>
+              {filter === "tout" ? "Tout" : filter === "recettes" ? "Nouvelles recettes" : "Modifications"}
+              <span className="adm-dd-n">{filter === "tout" ? todo : filter === "recettes" ? pending.length : suggs.length}</span>
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
+            </summary>
+            <div className="adm-dd-menu">
+              <Link href="/admin#moderation" className={filter === "tout" ? "on" : undefined}>Tout <span>{todo}</span></Link>
+              <Link href="/admin?f=recettes#moderation" className={filter === "recettes" ? "on" : undefined}>Nouvelles recettes <span>{pending.length}</span></Link>
+              <Link href="/admin?f=modifs#moderation" className={filter === "modifs" ? "on" : undefined}>Modifications <span>{suggs.length}</span></Link>
+            </div>
+          </details>
+        </div>
         {(showRecipes ? pending.length : 0) + (showSuggs ? suggs.length : 0) === 0 ? (
           <p className="adm-empty">Rien à modérer ici. Tout est à jour ✓</p>
         ) : (

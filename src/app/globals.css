@@ -1055,3 +1055,17 @@ a.adm-btn{display:inline-block;text-decoration:none;text-align:center}
 .ed-undo button:hover:not(:disabled){background:var(--accent-soft)}
 .ed-undo button:disabled{opacity:.3;cursor:default}
 .adm-act-hot{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.adm-headrow{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+.adm-headrow h2{margin:0}
+.adm-dd{position:relative}
+.adm-dd summary{list-style:none;display:inline-flex;align-items:center;gap:8px;cursor:pointer;padding:8px 14px;border:1px solid var(--line);border-radius:999px;background:#fff;font-weight:600;font-size:.92rem;user-select:none}
+.adm-dd summary::-webkit-details-marker{display:none}
+.adm-dd summary svg{transition:transform .15s}
+.adm-dd[open] summary svg{transform:rotate(180deg)}
+.adm-dd[open] summary{border-color:var(--accent)}
+.adm-dd-n{min-width:22px;text-align:center;padding:1px 7px;border-radius:999px;background:var(--accent-soft);color:var(--accent-deep);font-size:.8rem}
+.adm-dd-menu{position:absolute;right:0;top:calc(100% + 6px);z-index:30;min-width:220px;display:grid;padding:6px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 30px rgba(60,30,10,.18)}
+.adm-dd-menu a{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:10px 12px;border-radius:10px;color:inherit;text-decoration:none;font-size:.93rem}
+.adm-dd-menu a:hover{background:var(--cream)}
+.adm-dd-menu a.on{background:var(--accent-soft);color:var(--accent-deep);font-weight:600}
+.adm-dd-menu a span{color:var(--muted);font-size:.85rem}
