@@ -370,7 +370,9 @@ export default function RecipeEditor({
     const check = () => {
       const a = document.activeElement as HTMLElement | null;
       const typing = !!a && (a.tagName === "TEXTAREA" || (a.tagName === "INPUT" && !["checkbox", "radio", "button", "file", "submit"].includes((a as HTMLInputElement).type)) || a.isContentEditable);
-      setKb((typing && window.matchMedia("(pointer: coarse)").matches));
+      // caché seulement si on tape ET que le clavier réduit vraiment l'écran (un champ resté actif après fermeture du clavier ne cache plus rien)
+      const open = vv ? window.innerHeight - vv.height > 150 : true;
+      setKb(typing && open && window.matchMedia("(pointer: coarse)").matches);
     };
     window.addEventListener("focusin", check);
     window.addEventListener("focusout", () => setTimeout(check, 50));
