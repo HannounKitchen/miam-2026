@@ -937,3 +937,12 @@ nav.links .daily-link:hover{color:var(--accent-deep)}
 /* Menu mobile : défilable, et jamais masqué par la barre d'adresse de Safari */
 .drawer{height:100vh;height:100dvh;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-bottom:calc(36px + env(safe-area-inset-bottom))}
 .drawer > *{flex-shrink:0}
+/* Menu mobile compact : tout tient à l'écran d'un coup, « Se connecter » toujours visible */
+.drawer{padding:14px 18px calc(22px + env(safe-area-inset-bottom));gap:0}
+.drawer .dh{margin-bottom:6px}
+.drawer a,.drawer .dnav-btn{padding:9px 12px;font-size:15.5px}
+.drawer .sep{margin:6px 4px}
+.drawer .acct{margin-top:auto;padding:11px 13px}
+.drawer .signout-form{margin-top:8px}
+@media (max-height:700px){.drawer a,.drawer .dnav-btn{padding:6px 12px;font-size:15px}.drawer .acct small{display:none}}
+.drawer .acct,.drawer .connect-pitch + .acct{margin-top:14px}

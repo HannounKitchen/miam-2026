@@ -184,10 +184,6 @@ export default function SiteHeader({
           </>
         ) : (
           <>
-            <div className="connect-pitch">
-              <b>{s["drawer.connectTitle"]}</b>
-              {s["drawer.connectBody"]}
-            </div>
             <Link className="acct" href="/connexion" onClick={close}>
               <div className="av">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
