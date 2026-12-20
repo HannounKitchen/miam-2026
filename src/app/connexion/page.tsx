@@ -36,7 +36,7 @@ export default async function LoginPage({
       </header>
       <LoginForm
         next={next}
-        showGoogle={process.env.NEXT_PUBLIC_GOOGLE_AUTH === "1"}
+        showGoogle
         linkError={sp.erreur === "1"}
         labels={{
           email: he ? "כתובת אימייל" : "Votre adresse e-mail",
@@ -48,12 +48,12 @@ export default async function LoginPage({
             : "Nous avons envoyé un lien de connexion à {email}. Cliquez dessus pour entrer — sans mot de passe.",
           other: he ? "אימייל אחר" : "Utiliser une autre adresse",
           google: he ? "המשך עם Google" : "Continuer avec Google",
-          or: he ? "או" : "ou",
+          or: he ? "או עם" : "Ou avec",
           error: he ? "לא הצלחנו לשלוח את הקישור. נסו שוב בעוד רגע." : "Impossible d'envoyer le lien. Réessayez dans un instant.",
           errorLink: he ? "הקישור פג תוקף או כבר נוצל. בקשו קישור חדש." : "Ce lien a expiré ou a déjà servi. Demandez-en un nouveau.",
           privacy: he
-            ? "בלי סיסמה ובלי עוגיות מעקב. האימייל משמש רק להתחברות."
-            : "Pas de mot de passe, pas de cookies de suivi. Votre e-mail ne sert qu'à vous connecter.",
+            ? "בלי סיסמה ובלי עוגיות מעקב. Google משמש רק לזיהוי."
+            : "Pas de mot de passe, pas de cookies de suivi. Google ne sert qu'à vous identifier.",
         }}
       />
     </div>

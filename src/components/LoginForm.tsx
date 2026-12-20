@@ -30,6 +30,7 @@ export default function LoginForm({
 }) {
   const [email, setEmail] = useState("");
   const [state, setState] = useState<"idle" | "sending" | "sent" | "error">("idle");
+  const [gErr, setGErr] = useState(false);
 
   const redirect = () => `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}`;
 
@@ -45,10 +46,12 @@ export default function LoginForm({
   };
 
   const google = async () => {
-    await createClient().auth.signInWithOAuth({
+    setGErr(false);
+    const { error } = await createClient().auth.signInWithOAuth({
       provider: "google",
       options: { redirectTo: redirect() },
     });
+    if (error) setGErr(true);
   };
 
   if (state === "sent") {
@@ -78,9 +81,11 @@ export default function LoginForm({
             </svg>
             {L.google}
           </button>
-          <div className="lg-or"><span>{L.or}</span></div>
+          {gErr && <p className="lg-err">{L.error}</p>}
         </>
       )}
+      <details className="lg-more">
+        <summary>{L.or} {L.email.toLowerCase()}</summary>
       <form onSubmit={sendLink}>
         <label className="lg-lbl" htmlFor="lg-email">{L.email}</label>
         <input
@@ -99,6 +104,7 @@ export default function LoginForm({
         </button>
         {state === "error" && <p className="lg-err">{L.error}</p>}
       </form>
+      </details>
       <p className="lg-note">{L.privacy}</p>
     </div>
   );

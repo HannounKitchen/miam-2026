@@ -930,3 +930,7 @@ nav.links .daily-link:hover{color:var(--accent-deep)}
 .acct-err{color:#b4452f!important}
 .acct-row form{display:inline}
 .recipe .export-view{display:block;margin-bottom:12px;font-weight:600;font-size:14px;color:var(--accent-deep);text-decoration:underline}
+.lg-more{margin-top:18px;border-top:1px solid var(--line);padding-top:14px}
+.lg-more summary{cursor:pointer;font-size:13.5px;color:var(--muted);list-style:none;text-align:center}
+.lg-more summary::-webkit-details-marker{display:none}
+.lg-more[open] summary{margin-bottom:14px}
