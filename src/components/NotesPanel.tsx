@@ -23,6 +23,7 @@ export type NotesLabels = {
   suggThanks: string;
   suggError: string;
   suggUnsent: string;
+  suggSending: string;
   demoNote: string;
   previewLabel: string;
   asVisitor: string;
@@ -62,6 +63,7 @@ export default function NotesPanel({
   const [sBusy, setSBusy] = useState(false);
   const [sDone, setSDone] = useState(false);
   const [sErr, setSErr] = useState(false);
+  const sArea = useRef<HTMLTextAreaElement>(null);
 
   // Après connexion, on retrouve le texte déjà tapé
   useEffect(() => {
@@ -95,7 +97,6 @@ export default function NotesPanel({
     }
     setSugg("");
     setSDone(true);
-    window.setTimeout(() => setSDone(false), 4000);
   };
 
   const suggBox = (
@@ -107,29 +108,26 @@ export default function NotesPanel({
         {L.suggTitle}
       </div>
       <textarea
+        ref={sArea}
         className="narea"
         value={sugg}
         placeholder={L.suggPlaceholder}
-        onChange={(e) => setSugg(e.target.value)}
+        onChange={(e) => {
+          setSugg(e.target.value);
+          setSDone(false);
+          setSErr(false);
+        }}
         onFocus={() => {
           if (!userId) void sendSugg();
         }}
         rows={3}
         maxLength={2000}
       />
-      <div className="sugg-foot">
-        {!sDone && !sErr && userId && sugg.trim() && <span className="nstat">{L.suggUnsent}</span>}
-        {sDone && (
-          <span className="sugg-ok" role="status">
-            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
-              <circle cx="12" cy="12" r="11" fill="#2f7d4f" />
-              <path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-            {L.suggThanks}
-          </span>
-        )}
-        {sErr && <span className="sugg-err">{L.suggError}</span>}
-        <button type="button" className="sugg-btn" onClick={sendSugg} disabled={!!userId && (sBusy || !sugg.trim())}>
+      <div className="nfoot">
+        <span className={`nstat ${sBusy ? "saving" : sErr ? "err" : sDone ? "saved" : ""}`} aria-live="polite">
+          {sBusy ? L.suggSending : sErr ? L.suggError : sDone ? `✓ ${L.suggThanks}` : userId && sugg.trim() ? L.suggUnsent : ""}
+        </span>
+        <button type="button" className="nsave" onClick={sendSugg} disabled={!!userId && (sBusy || !sugg.trim())}>
           {L.suggSend}
         </button>
       </div>
@@ -177,6 +175,14 @@ export default function NotesPanel({
     window.addEventListener(SYNC, h);
     return () => window.removeEventListener(SYNC, h);
   }, [slug, me]);
+
+  // Hauteur automatique des deux zones de saisie (mêmes règles)
+  useEffect(() => {
+    const el = sArea.current;
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = `${Math.max(el.scrollHeight, 120)}px`;
+  }, [sugg]);
 
   // Hauteur automatique de la zone de saisie
   useEffect(() => {
@@ -264,6 +270,7 @@ export default function NotesPanel({
         ref={area}
         className="narea"
         value={text}
+        placeholder={L.placeholder}
         onChange={(e) => change(e.target.value)}
         rows={4}
       />

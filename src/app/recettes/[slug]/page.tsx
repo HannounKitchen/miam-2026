@@ -236,8 +236,8 @@ export default async function RecipePage({
     connect: L.connect,
     privateTag: he ? "פרטי, רק את/ה רואה" : "Privé, vous seul·e le voyez",
     placeholder: he
-      ? "למשל: פחות סוכר, 5 דקות נוספות בתנור…"
-      : "Ex. : un peu moins de sucre, 5 min de plus au four…",
+      ? "הטיפים, הווריאציות וההתאמות הקטנות שלכם… כשכותבים הערות, המתכון הופך למתכון שלכם."
+      : "Vos astuces, vos variantes, vos petits ajustements… En notant, vous faites de cette recette la vôtre.",
     saving: he ? "שומר…" : "Enregistrement…",
     saved: he ? "נשמר" : "Enregistré",
     save: he ? "שמירה" : "Enregistrer",
@@ -246,6 +246,7 @@ export default async function RecipePage({
     suggPlaceholder: he ? "מה כדאי לתקן או לשנות במתכון?" : "Que faudrait-il corriger ou changer dans cette recette ?",
     suggSend: he ? "שליחה" : "Envoyer",
     suggThanks: he ? "תודה, ההצעה נשלחה" : "Merci, suggestion envoyée",
+    suggSending: he ? "שולח…" : "Envoi…",
     suggUnsent: he ? "עדיין לא נשלח" : "Pas encore envoyé",
     suggError: he ? "השליחה נכשלה, נסו שוב" : "Envoi impossible, réessayez",
     demoNote: he

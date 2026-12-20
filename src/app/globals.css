@@ -1092,3 +1092,12 @@ a.adm-btn{display:inline-block;text-decoration:none;text-align:center}
 .ed-status label.on{border-color:var(--accent);background:var(--accent-soft)}
 .recipe .notes.sugg-card .sugg-btn:disabled{background:var(--line);color:var(--muted);opacity:1;cursor:default}
 .recipe .notes.sugg-card .sugg-foot .nstat{font-size:13px;color:var(--muted)}
+
+/* === Mes notes / Suggérer une modification : strictement la même mise en forme === */
+.recipe .notes .nfoot{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;margin-top:14px;font-size:13px;color:var(--muted)}
+.recipe .notes .nfoot .nstat{min-height:18px;line-height:18px;text-align:center;font-size:13px;color:var(--muted);font-weight:400}
+.recipe .notes .nfoot .nstat.saved{color:#4f8a3a;font-weight:600}
+.recipe .notes .nfoot .nstat.err{color:#b5482f}
+.recipe .notes .narea::placeholder{color:var(--muted);opacity:1}
+.recipe .notes .nsave{font:inherit;font-size:14px;font-weight:600;line-height:1.2;padding:9px 22px;min-width:130px;border-radius:999px;border:0}
+.recipe .notes.sugg-card.connected .narea{font-size:16px;line-height:1.6;padding:13px 14px;min-height:120px}
