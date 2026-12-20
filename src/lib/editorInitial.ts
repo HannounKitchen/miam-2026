@@ -47,7 +47,7 @@ const toTime = (min: number | null): ITime =>
   !min ? { h: "", m: "" } : { h: min >= 60 ? String(Math.floor(min / 60)) : "", m: min % 60 ? String(min % 60) : "" };
 
 const hasDe = /^(de |d['’]|du |des )/i;
-const startsVowel = /^[aeiouyàâäéèêëîïôöùûüh]/i;
+const startsVowel = /^([aeiouyàâäéèêëîïôöùûüœ]|h(?!aricot|areng|omard|oumous|ummus|arissa))/i;
 
 /** « 200 » + « g » + « farine » → « 200 g de farine » (le parseur de l'éditeur retire ce « de » à l'enregistrement). */
 export function ingredientText(it: { quantity: string; unit: string; name_fr: string }): string {
@@ -55,7 +55,7 @@ export function ingredientText(it: { quantity: string; unit: string; name_fr: st
   const u = (it.unit ?? "").trim();
   const n = (it.name_fr ?? "").trim();
   if (!q) return n;
-  const glue = u && !hasDe.test(n) ? (startsVowel.test(n) ? "d'" : "de ") : "";
+  const glue = (u || /(peu|gouttes?|pincées?|poignées?|traits?)\s*$/i.test(q)) && !hasDe.test(n) ? (startsVowel.test(n) ? "d'" : "de ") : "";
   return [q, u].filter(Boolean).join(" ") + " " + glue + n;
 }
 

@@ -6,6 +6,7 @@ import { aisleOf, cleanIngredientName } from "@/lib/aisles";
 import { addShopItems } from "@/lib/shopping";
 import { sendToTodoist } from "@/lib/todoistClient";
 import { heName, heQty, heUnit, qtyUnit } from "@/lib/heUnits";
+import { frName } from "@/lib/frNames";
 
 export type PanelItem = { qty: string; unit: string; name: string; note: string };
 export type PanelSection = { name: string; items: PanelItem[] };
@@ -88,7 +89,7 @@ export default function IngredientsPanel({
 
   // Nom affiché (en hébreu : singulier/pluriel selon la quantité)
   const nameOf = (it: PanelItem) =>
-    lang === "he" ? heName(it.name, scaleQty(it.qty, factor), it.unit) : it.name;
+    lang === "he" ? heName(it.name, scaleQty(it.qty, factor), it.unit) : frName(it.name, scaleQty(it.qty, factor), it.unit);
 
   // Construit la liste de courses (quantités ajustées aux portions choisies)
   const buildList = () =>
