@@ -1090,3 +1090,5 @@ a.adm-btn{display:inline-block;text-decoration:none;text-align:center}
 .ed-status{display:grid;gap:8px;margin:10px 0 14px}
 .ed-status label{display:flex;align-items:center;gap:10px;padding:11px 14px;border:1px solid var(--line);border-radius:12px;background:#fff;cursor:pointer}
 .ed-status label.on{border-color:var(--accent);background:var(--accent-soft)}
+.recipe .notes.sugg-card .sugg-btn:disabled{background:var(--line);color:var(--muted);opacity:1;cursor:default}
+.recipe .notes.sugg-card .sugg-foot .nstat{font-size:13px;color:var(--muted)}

@@ -22,6 +22,7 @@ export type NotesLabels = {
   suggSend: string;
   suggThanks: string;
   suggError: string;
+  suggUnsent: string;
   demoNote: string;
   previewLabel: string;
   asVisitor: string;
@@ -117,6 +118,7 @@ export default function NotesPanel({
         maxLength={2000}
       />
       <div className="sugg-foot">
+        {!sDone && !sErr && userId && sugg.trim() && <span className="nstat">{L.suggUnsent}</span>}
         {sDone && (
           <span className="sugg-ok" role="status">
             <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
@@ -127,7 +129,7 @@ export default function NotesPanel({
           </span>
         )}
         {sErr && <span className="sugg-err">{L.suggError}</span>}
-        <button type="button" className="sugg-btn" onClick={sendSugg} disabled={sBusy}>
+        <button type="button" className="sugg-btn" onClick={sendSugg} disabled={!!userId && (sBusy || !sugg.trim())}>
           {L.suggSend}
         </button>
       </div>
@@ -262,7 +264,6 @@ export default function NotesPanel({
         ref={area}
         className="narea"
         value={text}
-        placeholder={L.placeholder}
         onChange={(e) => change(e.target.value)}
         rows={4}
       />

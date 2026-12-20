@@ -246,6 +246,7 @@ export default async function RecipePage({
     suggPlaceholder: he ? "מה כדאי לתקן או לשנות במתכון?" : "Que faudrait-il corriger ou changer dans cette recette ?",
     suggSend: he ? "שליחה" : "Envoyer",
     suggThanks: he ? "תודה, ההצעה נשלחה" : "Merci, suggestion envoyée",
+    suggUnsent: he ? "עדיין לא נשלח" : "Pas encore envoyé",
     suggError: he ? "השליחה נכשלה, נסו שוב" : "Envoi impossible, réessayez",
     demoNote: he
       ? "הדגמה: ההערה נשמרת כרגע במכשיר. עם ההתחברות היא תישמר בחשבון שלך."
