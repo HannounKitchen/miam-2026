@@ -650,6 +650,15 @@ export default function RecipeEditor({
         ings: ings.map((g) => ({ name: g.name, rows: g.rows.map((r) => ({ text: r.text, note: r.note ?? "" })) })),
         steps: stepsOut,
       };
+      if (moderation && intent === "draft") {
+        const r0 = await saveRecipe({ ...input, id: moderation.recipeId, intent: "draft" }, true);
+        if (!r0.ok) {
+          say("Enregistrement impossible, réessayez.");
+          return false;
+        }
+        baseline.current = JSON.stringify(snapRef.current);
+        return true;
+      }
       if (moderation) {
         // modération : enregistre les corrections, publie, et prévient l'auteur
         const r = await approveWithEdits({ ...input, intent: "all" }, moderation.recipeId, modMsg);
@@ -787,7 +796,16 @@ export default function RecipeEditor({
       <LeaveGuard
         he={L.isHe}
         isDirty={isDirty}
-        onSave={moderation ? null : () => submit(statusEdit ? stChoice : quickEdit ? "all" : "draft")}
+        onSave={moderation || role === "admin" ? null : () => submit(statusEdit ? stChoice : "draft")}
+        mod={
+          moderation || role === "admin"
+            ? {
+                publish: () => submit("all"),
+                draft: () => submit("draft"),
+                draftHint: quickEdit || moderation ? "Attention : en brouillon, la recette n'est plus visible sur le site." : undefined,
+              }
+            : null
+        }
       />
       <section className="ed-card">
         <div className="ed-top">

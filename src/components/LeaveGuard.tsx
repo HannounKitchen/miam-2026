@@ -7,11 +7,14 @@ import { createPortal } from "react-dom";
 export default function LeaveGuard({
   isDirty,
   onSave,
+  mod = null,
   he = false,
 }: {
   isDirty: () => boolean;
   /** null : pas d'enregistrement proposé (modération) */
   onSave: (() => Promise<boolean>) | null;
+  /** modérateur / admin : trois boutons « Publier / Brouillon / Continuer à modifier » */
+  mod?: { publish: () => Promise<boolean>; draft: () => Promise<boolean>; draftHint?: string } | null;
   he?: boolean;
 }) {
   const [target, setTarget] = useState<HTMLElement | null>(null);
@@ -67,6 +70,42 @@ export default function LeaveGuard({
         <h3 className="serif">{t.title}</h3>
         <p>{t.body}</p>
         {failed && <p className="lg-err">{t.err}</p>}
+        {mod ? (
+          <div className="lg-actions">
+            <button
+              type="button"
+              className="pbtn primary"
+              disabled={busy}
+              onClick={async () => {
+                setBusy(true);
+                const ok = await mod.publish().catch(() => false);
+                setBusy(false);
+                if (ok) go();
+                else setFailed(true);
+              }}
+            >
+              {busy ? "…" : "Publier sur le site"}
+            </button>
+            <button
+              type="button"
+              className="pbtn"
+              disabled={busy}
+              onClick={async () => {
+                setBusy(true);
+                const ok = await mod.draft().catch(() => false);
+                setBusy(false);
+                if (ok) go();
+                else setFailed(true);
+              }}
+            >
+              Enregistrer en brouillon
+            </button>
+            {mod.draftHint && <small className="lg-hint">{mod.draftHint}</small>}
+            <button type="button" className="lg-stay" onClick={() => setTarget(null)} disabled={busy}>
+              Continuer à modifier
+            </button>
+          </div>
+        ) : (
         <div className="lg-actions">
           {onSave && (
             <button
@@ -91,6 +130,7 @@ export default function LeaveGuard({
             {t.stay}
           </button>
         </div>
+        )}
       </div>
     </div>,
     document.body,
