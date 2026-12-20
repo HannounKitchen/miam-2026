@@ -19,10 +19,12 @@ export type HeaderAccount = { name: string | null; email: string | null; role: s
 export default function SiteHeader({
   lang,
   s,
+  seasonHref = "/categories",
   account = null,
 }: {
   lang: Lang;
   s: Strings;
+  seasonHref?: string;
   account?: HeaderAccount;
 }) {
   const he = lang === "he";
@@ -62,7 +64,7 @@ export default function SiteHeader({
             <Link className="daily-link" href="/categories/quotidien">
               {lang === "he" ? "מתכונים יומיומיים" : "Recettes du quotidien"}
             </Link>
-            <Link className="season-link" href="/categories">
+            <Link className="season-link" href={seasonHref}>
               <span className="season-star">✦</span>
               <span className="season-txt">{s["season.pourim"]}</span>
               <span className="season-arr">→</span>

@@ -194,3 +194,17 @@ export async function moveFeatured(formData: FormData) {
   }
   refresh();
 }
+
+/** Réglages du slider d'accueil : catégorie (tirage au hasard) + texte d'affiche (FR/HE) + nombre de cartes. */
+export async function saveSlider(formData: FormData) {
+  const { sb } = await adminClient();
+  const category = String(formData.get("category") ?? "").trim() || null;
+  const label_fr = String(formData.get("label_fr") ?? "").trim().slice(0, 40);
+  const label_he = String(formData.get("label_he") ?? "").trim().slice(0, 40);
+  const count = Math.min(Math.max(parseInt(String(formData.get("count") ?? "12"), 10) || 12, 4), 24);
+  await sb
+    .from("site_settings")
+    .upsert({ key: "slider", value: { category, label_fr, label_he, count }, updated_at: new Date().toISOString() });
+  revalidatePath("/", "layout");
+  redirect("/admin?slider=ok#une");
+}

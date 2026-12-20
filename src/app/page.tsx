@@ -5,7 +5,9 @@ import {
   getPopularRecipes,
   getCategories,
   getCategoryCounts,
+  getRecipesByCategory,
 } from "@/lib/recipes";
+import { getSliderSettings } from "@/lib/siteSettings";
 import { getLang, uiStrings, pick } from "@/lib/i18n";
 import RecipeCard from "@/components/RecipeCard";
 import Rail from "@/components/Rail";
@@ -17,12 +19,25 @@ export default async function Home() {
   const lang = await getLang();
   const s = uiStrings(lang);
   const [featured, latest, popular, categories, counts] = await Promise.all([
-    getFeaturedRecipes(12),
+    getFeaturedRecipes(24),
     getLatestRecipes(6),
     getPopularRecipes(8),
     getCategories(),
     getCategoryCounts(),
   ]);
+
+  // Slider : recettes choisies à la main (en tête, mises en avant) + recettes au hasard de la catégorie choisie
+  const slider = await getSliderSettings();
+  let railRecipes = featured;
+  if (slider?.category) {
+    const pool = (await getRecipesByCategory(slider.category, 80)).filter((r) => !featured.some((f) => f.id === r.id));
+    for (let i = pool.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [pool[i], pool[j]] = [pool[j], pool[i]];
+    }
+    railRecipes = [...featured, ...pool.slice(0, Math.max(slider.count - featured.length, 0))];
+  }
+  const season = slider ? ((lang === "he" ? slider.label_he : slider.label_fr) || slider.label_fr) : "";
 
   const courses = categories.filter((c) => c.type === "course");
   const holidayTiles = mergeHolidays(
@@ -57,7 +72,7 @@ export default async function Home() {
       </div>
 
       {/* À la une — slider qui défile tout seul (drift) */}
-      {featured.length > 0 && (
+      {railRecipes.length > 0 && (
         <div className="feat">
           <div className="top">
             <div className="ttl">
@@ -67,11 +82,11 @@ export default async function Home() {
               <svg viewBox="0 0 24 24" fill="currentColor" width="14" height="14">
                 <path d="M12 2.5l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5-5.8-3.1-5.8 3.1 1.1-6.5L2.6 9.3l6.5-.9z" />
               </svg>
-              {s["season.pourim"]}
+              {season || s["season.pourim"]}
             </span>
           </div>
           <Rail drift>
-            {featured.map((r, i) => (
+            {railRecipes.map((r, i) => (
               <RecipeCard key={r.id} recipe={r} lang={lang} index={i} showServings />
             ))}
           </Rail>

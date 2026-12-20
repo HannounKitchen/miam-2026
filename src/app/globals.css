@@ -1002,3 +1002,15 @@ a.pbtn[aria-disabled="true"]{opacity:.55}
 .mod-reject{margin-top:22px}
 .ed-mod textarea{width:100%;margin-top:10px}
 a.adm-btn{display:inline-block;text-decoration:none;text-align:center}
+.sl-form{display:grid;gap:12px;margin:6px 0 18px;max-width:520px}
+.sl-form label{display:grid;gap:5px;font-size:.9rem;color:var(--muted,#7a6e63)}
+.sl-form select,.sl-form input{font:inherit;font-size:15px;border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--cream);color:#241c17;min-width:0}
+.sl-form .adm-btn{justify-self:start}
+.sl-form .season-star{color:var(--accent)}
+.sl-sub{font-size:1.05rem;margin:22px 0 8px}
+.sl-sub small{font-weight:400;color:#8a7d70}
+.fp{margin-top:14px}
+.fp>input{width:100%;font:inherit;font-size:15px;border:1px solid var(--line);border-radius:999px;padding:11px 18px;background:var(--cream);outline:none}
+.fp-list{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}
+.fp-list li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 12px;border-radius:12px;background:#faf6ef}
+.fp-none{color:#8a7d70}

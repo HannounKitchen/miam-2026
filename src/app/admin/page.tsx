@@ -4,10 +4,14 @@ import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
 import { getAccount, isAdmin } from "@/lib/auth";
 import AdminTabs from "@/components/AdminTabs";
+import FeaturedPicker from "@/components/FeaturedPicker";
+import { getCategories } from "@/lib/recipes";
+import { getSliderSettings } from "@/lib/siteSettings";
 import {
   addFeatured,
   moveFeatured,
   removeFeatured,
+  saveSlider,
   unpublishRecipe,
 } from "./actions";
 
@@ -28,7 +32,7 @@ type R = {
 const fmt = (d: string) =>
   new Date(d).toLocaleDateString("fr-FR", { day: "numeric", month: "short", year: "numeric" });
 
-export default async function AdminPage({ searchParams }: { searchParams: Promise<{ modere?: string; mail?: string }> }) {
+export default async function AdminPage({ searchParams }: { searchParams: Promise<{ modere?: string; mail?: string; slider?: string }> }) {
   const me = await getAccount();
   if (!me) redirect("/connexion?next=/admin");
   if (!isAdmin(me)) {
@@ -76,6 +80,8 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
     none: "E-mail non envoyé : adresse de l'auteur introuvable.",
     failed: "L'e-mail n'a pas pu être envoyé.",
   };
+  const cats = (await getCategories()).filter((c) => c.type !== "origin");
+  const sliderCfg = await getSliderSettings();
   const count = (s: string) => recipes.filter((r) => r.status === s).length;
 
   return (
@@ -124,9 +130,47 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
 
       <section className="adm-card" id="une">
         <h2 className="serif">Slider « À la une » <em>{featured.length}</em></h2>
-        <p className="adm-hint">L&apos;ordre ci-dessous est celui du slider de l&apos;accueil.</p>
+        {sp.slider === "ok" && <p className="ed-flash">✓ Slider enregistré.</p>}
+        {!sliderCfg ? (
+          <p className="adm-hint">
+            Les réglages (catégorie et texte d&apos;affiche) s&apos;activent après la migration 0012. Les recettes
+            ajoutées à la main fonctionnent déjà.
+          </p>
+        ) : (
+          <form action={saveSlider} className="sl-form">
+            <label>
+              <span>Catégorie du slider</span>
+              <select name="category" defaultValue={sliderCfg.category ?? ""}>
+                <option value="">Aucune (seulement mes recettes choisies)</option>
+                {cats.map((c) => (
+                  <option key={c.slug} value={c.slug}>{c.name_fr}</option>
+                ))}
+              </select>
+            </label>
+            <label>
+              <span>Texte d&apos;affiche (menu et accueil)</span>
+              <input name="label_fr" defaultValue={sliderCfg.label_fr} maxLength={40} placeholder="Spécial Pourim" />
+            </label>
+            <label>
+              <span>Texte en hébreu</span>
+              <input name="label_he" dir="rtl" defaultValue={sliderCfg.label_he} maxLength={40} placeholder="מיוחד לפורים" />
+            </label>
+            <label>
+              <span>Nombre de recettes dans le slider</span>
+              <input name="count" type="number" min={4} max={24} defaultValue={sliderCfg.count} />
+            </label>
+            <p className="adm-hint">
+              <span className="season-star">✦</span> L&apos;étoile reste toujours à côté du texte d&apos;affiche. Le slider tire
+              au hasard des recettes de la catégorie choisie (nouveau tirage à chaque visite), après vos recettes mises en
+              avant.
+            </p>
+            <button className="adm-btn ok" type="submit">Enregistrer</button>
+          </form>
+        )}
+
+        <h3 className="sl-sub">Recettes mises en avant à la main <small>(affichées en premier)</small></h3>
         {featured.length === 0 ? (
-          <p className="adm-empty">Aucune recette à la une.</p>
+          <p className="adm-empty">Aucune pour l&apos;instant : le slider ne contient que des recettes tirées au hasard.</p>
         ) : (
           <ol className="adm-list num">
             {featured.map((r, i) => (
@@ -152,15 +196,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
             ))}
           </ol>
         )}
-        <form action={addFeatured} className="adm-add">
-          <select name="id" required defaultValue="">
-            <option value="" disabled>Ajouter une recette publiée…</option>
-            {candidates.map((r) => (
-              <option key={r.id} value={r.id}>{r.title_fr}</option>
-            ))}
-          </select>
-          <button className="adm-btn ok" type="submit">Ajouter à la une</button>
-        </form>
+        <FeaturedPicker options={candidates.map((r) => ({ id: r.id, title: r.title_fr }))} action={addFeatured} />
       </section>
 
       <section className="adm-card" id="publiees">

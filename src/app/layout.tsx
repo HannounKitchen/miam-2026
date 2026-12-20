@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 import { getLang, isRtl, uiStrings } from "@/lib/i18n";
 import SiteHeader from "@/components/SiteHeader";
+import { getSliderSettings } from "@/lib/siteSettings";
 import SiteFooter from "@/components/SiteFooter";
 import Fab from "@/components/Fab";
 import AddToHome from "@/components/AddToHome";
@@ -63,6 +64,8 @@ export default async function RootLayout({
   const rtl = isRtl(lang);
   const s = uiStrings(lang);
   const account = await getAccount();
+  const slider = await getSliderSettings();
+  const season = slider ? ((lang === "he" ? slider.label_he : slider.label_fr) || slider.label_fr) : "";
   return (
     <html lang={lang} dir={rtl ? "rtl" : "ltr"}>
       <head>
@@ -90,7 +93,8 @@ export default async function RootLayout({
         />
         <SiteHeader
           lang={lang}
-          s={s}
+          s={season ? { ...s, "season.pourim": season } : s}
+          seasonHref={slider?.category ? `/categories/${slider.category}` : "/categories"}
           account={account ? { name: account.name, email: account.email, role: account.role } : null}
         />
         {children}
