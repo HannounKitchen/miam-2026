@@ -8,7 +8,9 @@ import RecipeEditor from "@/components/RecipeEditor";
 import { buildEditorLabels } from "@/app/ajouter/labels";
 import { recipeToInitial } from "@/lib/editorInitial";
 import { fmtBytes, imageWeights } from "@/lib/imageWeights";
-import { rejectRecipe } from "../../actions";
+import { approveRecipe, rejectRecipe } from "../../actions";
+import ModerationShell from "@/components/ModerationShell";
+import RecipePage from "@/app/recettes/[slug]/page";
 
 export const metadata: Metadata = { title: "Modérer une recette — Hannoun's Kitchen", robots: { index: false } };
 
@@ -60,7 +62,7 @@ export default async function ModerePage({ params }: { params: Promise<{ id: str
         <span className="kicker">Modération</span>
         <h1 className="serif">{r.title_fr}</h1>
         <p className="pagehead-sub">
-          Proposée par {author || "un membre"}. Corrigez ce qui doit l&apos;être, puis approuvez ou refusez tout en bas.{" "}
+          Proposée par {author || "un membre"}. Voici la recette telle qu&apos;elle s&apos;affichera. Le bouton « Modifier » permet de la corriger ; approuvez ou refusez tout en bas.{" "}
           <Link href="/admin">← Retour</Link>
         </p>
       </header>
@@ -88,11 +90,29 @@ export default async function ModerePage({ params }: { params: Promise<{ id: str
         )}
       </section>
 
-      <RecipeEditor
-        labels={labels}
-        account={{ id: account.id, admin: true }}
-        initial={initial}
-        moderation={{ recipeId: r.id, authorName: author.split(" ")[0] }}
+      <ModerationShell
+        view={<RecipePage params={Promise.resolve({ slug: r.slug as string })} />}
+        editor={
+          <RecipeEditor
+            labels={labels}
+            account={{ id: account.id, admin: true }}
+            initial={initial}
+            moderation={{ recipeId: r.id, authorName: author.split(" ")[0] }}
+          />
+        }
+        approve={
+          <section className="ed-publish ed-mod">
+            <div className="ed-pub-info">
+              <b>Approuver tel quel</b>
+              <small>La recette est publiée sans modification et {author.split(" ")[0] || "l'auteur"} reçoit un e-mail.</small>
+            </div>
+            <form action={approveRecipe} className="mod-approve">
+              <input type="hidden" name="id" value={r.id} />
+              <textarea name="message" rows={2} maxLength={500} placeholder="Un petit mot pour l'auteur (facultatif)" />
+              <button className="pbtn primary" type="submit">Approuver</button>
+            </form>
+          </section>
+        }
       />
 
       <section className="adm-card mod-reject">

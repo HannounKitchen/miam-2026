@@ -1014,3 +1014,8 @@ a.adm-btn{display:inline-block;text-decoration:none;text-align:center}
 .fp-list{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}
 .fp-list li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 12px;border-radius:12px;background:#faf6ef}
 .fp-none{color:#8a7d70}
+.mod-toggle{position:fixed;left:16px;bottom:18px;z-index:60;font:inherit;font-weight:600;font-size:15px;padding:12px 20px;border-radius:999px;border:0;background:var(--accent);color:#fff;box-shadow:0 6px 20px rgba(120,60,10,.3);cursor:pointer}
+.mod-toggle.on{background:#fff;color:var(--accent-deep);border:1.5px solid var(--accent)}
+.mod-approve{display:grid;gap:10px;margin-top:12px}
+.mod-approve textarea{width:100%;font:inherit;border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:#fff}
+.mod-approve .pbtn{justify-self:start}

@@ -115,8 +115,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
                 <div className="adm-main">
                   <b>{r.title_fr}</b>
                   <small>
-                    par {(r.author_id && names.get(r.author_id)) || "un membre"} · proposée le {fmt(r.created_at)} ·{" "}
-                    <Link href={`/recettes/${r.slug}`} target="_blank">voir la recette ↗</Link>
+                    par {(r.author_id && names.get(r.author_id)) || "un membre"} · proposée le {fmt(r.created_at)}
                   </small>
                 </div>
                 <div className="adm-acts">
