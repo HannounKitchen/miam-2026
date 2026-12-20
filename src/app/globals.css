@@ -1085,3 +1085,5 @@ a.adm-btn{display:inline-block;text-decoration:none;text-align:center}
 .recipe .notes.sugg-card.locked .sugg-btn{font-size:13.5px;padding:9px 22px}
 .recipe .notes .narea{min-height:120px}
 .recipe .notes.sugg-card.connected .narea{font-size:16px;line-height:1.6;padding:13px 14px}
+.adm-danger{border-color:#eccabf;margin-top:28px}
+.adm-del-confirm p{margin:0 0 12px}

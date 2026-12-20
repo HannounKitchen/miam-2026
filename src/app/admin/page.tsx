@@ -35,7 +35,7 @@ type R = {
 const fmt = (d: string) =>
   new Date(d).toLocaleDateString("fr-FR", { day: "numeric", month: "short", year: "numeric" });
 
-export default async function AdminPage({ searchParams }: { searchParams: Promise<{ modere?: string; mail?: string; slider?: string; f?: string }> }) {
+export default async function AdminPage({ searchParams }: { searchParams: Promise<{ modere?: string; mail?: string; slider?: string; f?: string; supprime?: string }> }) {
   const me = await getAccount();
   if (!me) redirect("/connexion?next=/admin");
   if (!isAdmin(me)) {
@@ -126,6 +126,8 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
       <AdminTabs active="gestion" />
 
       {sp.modere === "ok" && <p className="ed-flash">✓ Recette approuvée. {mailTxt[sp.mail ?? ""] ?? ""}</p>}
+      {sp.supprime === "ok" && <p className="ed-flash">✓ Recette supprimée définitivement.</p>}
+      {sp.supprime === "erreur" && <p className="ed-flash">La suppression a échoué.</p>}
       {sp.modere === "refuse" && <p className="ed-flash">Recette refusée : elle est repassée en privé chez son auteur.</p>}
 
       <div className="adm-stats">

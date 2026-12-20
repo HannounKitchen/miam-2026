@@ -294,3 +294,13 @@ export async function markActivitySeen(formData: FormData) {
   revalidatePath("/admin");
   redirect("/admin#activite");
 }
+
+/** Suppression définitive d'une recette (super admin seulement). Ses favoris, notes et suggestions disparaissent avec elle. */
+export async function deleteRecipe(formData: FormData) {
+  const { sb } = await superClient();
+  const id = String(formData.get("id") ?? "");
+  if (!id) return;
+  const del = await sb.from("recipes").delete().eq("id", id);
+  refresh();
+  redirect(del.error ? "/admin?supprime=erreur" : "/admin?supprime=ok");
+}
