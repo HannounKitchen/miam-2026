@@ -13,6 +13,7 @@ type Step = {
   sel: string[]; // sélecteurs essayés dans l'ordre (le premier visible gagne)
   page: "any" | "recipe";
   drawer?: boolean;
+  above?: boolean; // carte placée AU-DESSUS de la cible (pour ne pas cacher ce qui est dessous)
   demo: "search" | "lang" | "login" | "add" | "install" | "portions" | "fav" | "list" | "notes";
   fr: [string, string];
   he: [string, string];
@@ -58,6 +59,7 @@ const STEPS: Step[] = [
   {
     sel: [".ingr .portions"],
     page: "recipe",
+    above: true,
     demo: "portions",
     fr: ["Changez les portions", "Toutes les quantités se recalculent."],
     he: ["שנו מנות", "כל הכמויות מתעדכנות."],
@@ -79,6 +81,7 @@ const STEPS: Step[] = [
   {
     sel: [".notes .nt", ".notes"],
     page: "recipe",
+    above: true,
     demo: "notes",
     fr: ["Vos notes", "Vos astuces, rien que pour vous."],
     he: ["ההערות שלכם", "הטיפים שלכם, רק בשבילכם."],
@@ -88,8 +91,8 @@ const STEPS: Step[] = [
 const SAMPLE = "/recettes/poulet-au-citron";
 
 const L = {
-  fr: { next: "Suivant", done: "Terminer", skip: "Passer", end: "C'est tout, bon appétit !" },
-  he: { next: "הבא", done: "סיום", skip: "דלגו", end: "זה הכול, בתיאבון!" },
+  fr: { next: "Suivant", done: "Terminer", skip: "Passer", back: "Précédent", end: "C'est tout, bon appétit !" },
+  he: { next: "הבא", done: "סיום", skip: "דלגו", back: "הקודם", end: "זה הכול, בתיאבון!" },
 };
 
 function findEl(sels: string[]): HTMLElement | null {
@@ -154,9 +157,9 @@ function Demo({ kind, lang }: { kind: Step["demo"]; lang: "fr" | "he" }) {
     case "portions":
       return (
         <div className="td td-port">
-          <span className="p1">4 pers. · 200 g</span>
+          <span className="p1">{lang === "he" ? "4 מנות · 200 גר׳" : "4 pers. · 200 g"}</span>
           <b>→</b>
-          <span className="p2">8 pers. · 400 g</span>
+          <span className="p2">{lang === "he" ? "8 מנות · 400 גר׳" : "8 pers. · 400 g"}</span>
         </div>
       );
     case "fav":
@@ -168,16 +171,18 @@ function Demo({ kind, lang }: { kind: Step["demo"]; lang: "fr" | "he" }) {
     case "list":
       return (
         <div className="td td-list">
-          <span>farine</span>
-          <span>œufs</span>
-          <span>sucre</span>
-          <b>→ {lang === "he" ? "האפליקציות שלכם" : "vos applis"}</b>
+          <span>{lang === "he" ? "קמח" : "farine"}</span>
+          <span>{lang === "he" ? "ביצים" : "œufs"}</span>
+          <span>{lang === "he" ? "סוכר" : "sucre"}</span>
+          <b>{lang === "he" ? "← האפליקציות" : "→ vos applis"}</b>
         </div>
       );
     default:
       return (
-        <div className="td td-notes">
-          <span className="td-type">Un peu moins de sucre…</span>
+        <div className={`td td-notes${lang === "he" ? " he" : ""}`}>
+          <span className="td-type" style={lang === "he" ? { animationTimingFunction: "steps(14)" } : undefined}>
+            {lang === "he" ? "קצת פחות סוכר…" : "Un peu moins de sucre…"}
+          </span>
         </div>
       );
   }
@@ -195,6 +200,7 @@ export default function Tour({ lang, auto = false }: { lang: "fr" | "he"; auto?:
   const t = L[lang];
   const he = lang === "he";
 
+  const wentSample = useRef(false);
   const stop = useCallback(() => {
     window.dispatchEvent(new CustomEvent("hk:drawer", { detail: false }));
     setOn(false);
@@ -204,7 +210,13 @@ export default function Tour({ lang, auto = false }: { lang: "fr" | "he"; auto?:
     targetRef.current = null;
     document.body.classList.remove("tour-on");
     window.dispatchEvent(new Event("hk:tourdone")); // la bannière « écran d'accueil » peut alors se préparer
-  }, []);
+    if (wentSample.current) {
+      // la visite nous a emmenés sur une recette d'exemple : on revient à l'accueil
+      wentSample.current = false;
+      router.push("/");
+      window.scrollTo({ top: 0 });
+    }
+  }, [router]);
 
   // Première visite (page d'accueil, visiteur non connecté) : la visite démarre toute seule, une seule fois,
   // dès que la langue est choisie (fenêtre « Choisissez votre langue »).
@@ -259,6 +271,7 @@ export default function Tour({ lang, auto = false }: { lang: "fr" | "he"; auto?:
     window.dispatchEvent(new CustomEvent("hk:drawer", { detail: !!step.drawer }));
     const isRecipe = pathname?.startsWith("/recettes/");
     if (step.page === "recipe" && !isRecipe) {
+      wentSample.current = true;
       router.push(SAMPLE);
       return;
     }
@@ -281,7 +294,11 @@ export default function Tour({ lang, auto = false }: { lang: "fr" | "he"; auto?:
       el.classList.add("tour-zoom");
       const r0 = el.getBoundingClientRect();
       const fixed = !!el.closest(".bar, .fab, .drawer");
-      if (!fixed && (r0.top < 90 || r0.bottom > window.innerHeight - 200)) {
+      if (!fixed && step.above) {
+        // cible dans le bas de l'écran, avec la place de la carte au-dessus
+        const want = Math.min(330, window.innerHeight * 0.5);
+        if (Math.abs(r0.top - want) > 40) window.scrollTo({ top: Math.max(0, window.scrollY + r0.top - want), behavior: "smooth" });
+      } else if (!fixed && (r0.top < 90 || r0.bottom > window.innerHeight - 200)) {
         const y = window.scrollY + r0.top - (window.innerHeight / 2 - Math.min(r0.height, 300) / 2);
         window.scrollTo({ top: Math.max(0, y), behavior: "smooth" });
       }
@@ -325,12 +342,18 @@ export default function Tour({ lang, auto = false }: { lang: "fr" | "he"; auto?:
     if (!on) return;
     const k = (e: KeyboardEvent) => {
       if (e.key === "Escape") stop();
-      if (e.key === "ArrowRight" || e.key === "ArrowLeft" || e.key === "Enter") next();
+      if (e.key === "Enter") next();
+      if (e.key === (he ? "ArrowLeft" : "ArrowRight")) next();
+      if (e.key === (he ? "ArrowRight" : "ArrowLeft")) prev();
     };
     window.addEventListener("keydown", k);
     return () => window.removeEventListener("keydown", k);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [on, i]);
+
+  function prev() {
+    if (i > 0) setI(i - 1);
+  }
 
   function next() {
     if (i + 1 >= STEPS.length) {
@@ -378,7 +401,7 @@ export default function Tour({ lang, auto = false }: { lang: "fr" | "he"; auto?:
   let cy = 0;
   let arrowX = 0;
   if (rect) {
-    below = rect.y + rect.h + 230 < vh || rect.y < 260;
+    below = step.above ? rect.y < 250 : rect.y + rect.h + 230 < vh || rect.y < 260;
     cx = Math.max(12, Math.min(vw - cardW - 12, rect.x + rect.w / 2 - cardW / 2));
     cy = below ? rect.y + rect.h + pad + 44 : rect.y - pad - 44 - 215;
     cy = Math.max(12, Math.min(vh - 230, cy));
@@ -410,6 +433,9 @@ export default function Tour({ lang, auto = false }: { lang: "fr" | "he"; auto?:
             <div className="tour-foot">
               <button type="button" className="tour-skip" onClick={stop}>
                 {t.skip}
+              </button>
+              <button type="button" className="tour-back" onClick={prev} disabled={i === 0} aria-label={t.back}>
+                {he ? "→" : "←"}
               </button>
               <span className="tour-dots" aria-hidden>
                 {STEPS.map((_, k) => (

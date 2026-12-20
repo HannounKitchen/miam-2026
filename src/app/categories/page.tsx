@@ -1,9 +1,10 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { getCategories, getCategoryCounts } from "@/lib/recipes";
+import { getCategories, getCategoryCounts, getMostViewedRecipes, getMostFavoritedRecipes } from "@/lib/recipes";
+import RecipeCard from "@/components/RecipeCard";
+import Rail from "@/components/Rail";
 import { getLang, pick, t } from "@/lib/i18n";
 import { mergeHolidays } from "@/lib/holidays";
-import { categoryIcon } from "@/lib/categoryIcons";
 import { categoryArt } from "@/lib/categoryArt";
 import type { CategoryType } from "@/lib/types";
 
@@ -38,7 +39,12 @@ const ORDER: CategoryType[] = ["course", "origin", "other", "holiday"];
 
 export default async function CategoriesPage() {
   const lang = await getLang();
-  const [categories, counts] = await Promise.all([getCategories(), getCategoryCounts()]);
+  const [categories, counts, viewed, loved] = await Promise.all([
+    getCategories(),
+    getCategoryCounts(),
+    getMostViewedRecipes(8),
+    getMostFavoritedRecipes(8),
+  ]);
   const holidayTiles = mergeHolidays(
     categories.filter((c) => c.type === "holiday"),
     counts,
@@ -98,7 +104,6 @@ export default async function CategoriesPage() {
                   <Link className="ctile" key={c.id} href={`/categories/${c.slug}`}>
                     <div className={`cph ${GRAD[i % GRAD.length]}`}>
                       {categoryArt(c.slug)}
-                      <span className="cicon">{categoryIcon(c.slug, c.name_fr)}</span>
                       <span className="count">
                         {n} {t("unit.recipesCount", lang)}
                       </span>
@@ -113,6 +118,25 @@ export default async function CategoriesPage() {
           </section>
         );
       })}
+
+      {[
+        { list: viewed, fr: "Les plus vues", he: "הנצפים ביותר" },
+        { list: loved, fr: "Les plus appréciées", he: "האהובים ביותר" },
+      ].map(
+        (b) =>
+          b.list.length > 0 && (
+            <section className="cat-sec" key={b.fr}>
+              <div className="chead">
+                <h2 className="serif">{lang === "he" ? b.he : b.fr}</h2>
+              </div>
+              <Rail>
+                {b.list.map((r, i) => (
+                  <RecipeCard key={r.id} recipe={r} lang={lang} index={i} />
+                ))}
+              </Rail>
+            </section>
+          ),
+      )}
     </div>
   );
 }

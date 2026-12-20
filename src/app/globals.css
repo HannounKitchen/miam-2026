@@ -1206,3 +1206,8 @@ body.gate-on .a2hs{display:none}
 .gate-t{text-wrap:balance}
 .td-search.he{direction:rtl}.tour-ov{height:100dvh}
 .ctile .cph .cart{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.ctile .cph .cicon{z-index:2}.ctile .cph .count{position:relative;z-index:2}
+.tour-back{background:var(--accent-soft);color:var(--accent-deep);border:0;border-radius:50%;width:34px;height:34px;font:inherit;font-size:17px;font-weight:700;cursor:pointer;flex:none;line-height:1}
+.tour-back:disabled{opacity:.3;cursor:default}
+.tour-foot{gap:8px}
+.tour-dots{margin-inline:auto}
+.td-notes.he{direction:rtl}

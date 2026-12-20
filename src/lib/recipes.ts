@@ -53,6 +53,23 @@ export async function getPopularRecipes(limit = 8): Promise<RecipeCard[]> {
   return pool.slice(0, limit);
 }
 
+/** Recettes les plus vues / les plus mises en favoris (fonctions SQL 0017). Vide tant que la migration n'est pas lancée. */
+async function topBy(fn: "top_viewed_recipes" | "top_favorited_recipes", limit: number): Promise<RecipeCard[]> {
+  try {
+    const sb = await createClient();
+    const { data: top, error } = await sb.rpc(fn, { p_limit: limit });
+    if (error || !top?.length) return [];
+    const slugs = (top as { slug: string }[]).map((t) => t.slug);
+    const { data } = await sb.from("recipes").select(CARD_COLS).eq("status", "published").in("slug", slugs);
+    const bySlug = new Map(((data ?? []) as RecipeCard[]).map((r) => [r.slug, r]));
+    return slugs.map((sl) => bySlug.get(sl)).filter((r): r is RecipeCard => !!r);
+  } catch {
+    return [];
+  }
+}
+export const getMostViewedRecipes = (limit = 8) => topBy("top_viewed_recipes", limit);
+export const getMostFavoritedRecipes = (limit = 8) => topBy("top_favorited_recipes", limit);
+
 /** Une recette complète par son slug. La base ne renvoie que ce que le visiteur peut voir :
  *  publiées pour tous ; privées / en attente seulement pour leur auteur et les admins. */
 export async function getRecipeBySlug(slug: string): Promise<Recipe | null> {
