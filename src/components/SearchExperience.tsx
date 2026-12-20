@@ -7,6 +7,7 @@ import Image from "next/image";
 import FavStar from "@/components/FavStar";
 import type { SearchItem, SearchChip } from "@/lib/recipes";
 import type { Lang } from "@/lib/types";
+import { matchScore } from "@/lib/searchMatch";
 
 type Labels = {
   placeholder: string;
@@ -63,11 +64,13 @@ export default function SearchExperience({
   const [filter, setFilter] = useState<Filter>({ kind: "all" });
 
   const results = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    return items.filter((it) => {
+    const q = query.trim();
+    const scores = new Map<string, number>();
+    const list = items.filter((it) => {
       if (q) {
-        const hay = `${it.title_fr} ${it.title_he ?? ""}`.toLowerCase();
-        if (!hay.includes(q)) return false;
+        const sc = matchScore(q, it.title_fr, it.title_he);
+        if (!sc) return false;
+        scores.set(it.id, sc);
       }
       switch (filter.kind) {
         case "cat":
@@ -82,6 +85,7 @@ export default function SearchExperience({
           return true;
       }
     });
+    return q ? list.sort((a, b) => (scores.get(b.id) ?? 0) - (scores.get(a.id) ?? 0)) : list;
   }, [items, query, filter]);
 
   useEffect(() => {

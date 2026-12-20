@@ -1,9 +1,10 @@
 "use client";
 
 import { trackSearch } from "@/lib/trackSearch";
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { Lang } from "@/lib/types";
+import { matchScore } from "@/lib/searchMatch";
 
 type Item = { slug: string; fr: string; he: string | null };
 
@@ -85,8 +86,9 @@ export default function HeaderSearch({
     nq.length === 0 || !items
       ? []
       : items
-          .map((it) => ({ it, label: lang === "he" && it.he ? it.he : it.fr }))
-          .filter(({ it }) => norm(`${it.fr} ${it.he ?? ""}`).includes(nq))
+          .map((it) => ({ it, label: lang === "he" && it.he ? it.he : it.fr, score: matchScore(q, it.fr, it.he) }))
+          .filter((r) => r.score > 0)
+          .sort((a, b) => b.score - a.score)
           .slice(0, 7);
 
   useEffect(() => {
@@ -126,16 +128,12 @@ export default function HeaderSearch({
     }
   };
 
-  // Surligne la partie recherchée
+  // Surligne les mots qui correspondent à la recherche
   const highlight = (label: string) => {
-    const i = norm(label).indexOf(nq);
-    if (nq.length === 0 || i < 0) return label;
-    return (
-      <>
-        {label.slice(0, i)}
-        <mark>{label.slice(i, i + nq.length)}</mark>
-        {label.slice(i + nq.length)}
-      </>
+    const qs = q.trim().split(/\s+/).filter((t) => t.length > 1);
+    if (!qs.length) return label;
+    return label.split(/(\s+)/).map((w, i) =>
+      w.trim() && qs.some((t) => matchScore(t, w) > 0) ? <mark key={i}>{w}</mark> : <Fragment key={i}>{w}</Fragment>,
     );
   };
 
