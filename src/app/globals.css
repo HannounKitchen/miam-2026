@@ -1101,3 +1101,7 @@ a.adm-btn{display:inline-block;text-decoration:none;text-align:center}
 .recipe .notes .narea::placeholder{color:var(--muted);opacity:1}
 .recipe .notes .nsave{font:inherit;font-size:14px;font-weight:600;line-height:1.2;padding:9px 22px;min-width:130px;border-radius:999px;border:0}
 .recipe .notes.sugg-card.connected .narea{font-size:16px;line-height:1.6;padding:13px 14px;min-height:120px}
+/* Bouton centré verticalement entre le bas du champ et le bas de la carte (même écart au-dessus et en dessous) ; l'état s'affiche dans l'écart du haut */
+.recipe .notes.connected,.recipe .notes.sugg-card{padding-bottom:24px}
+.recipe .notes .nfoot{position:relative;margin-top:24px;gap:0}
+.recipe .notes .nfoot .nstat{position:absolute;left:0;right:0;top:-24px;height:24px;min-height:0;line-height:1;display:flex;align-items:center;justify-content:center}
