@@ -17,7 +17,7 @@ export type SaveInput = {
   restMin: number;
   servings: number | null;
   difficulty: "easy" | "medium" | "hard";
-  category: string;
+  categories: string[];
   fetes: string[];
   origins: string[];
   tip: string;
@@ -151,7 +151,7 @@ export async function saveRecipe(input: SaveInput): Promise<SaveResult> {
   }
 
   // Catégories : plat + fêtes + origines (les slugs inconnus sont ignorés)
-  const wanted = [input.category, ...input.fetes, ...input.origins].filter(Boolean);
+  const wanted = [...input.categories, ...input.fetes, ...input.origins].filter(Boolean);
   if (wanted.length) {
     const cats = await sb.from("categories").select("id,slug").in("slug", wanted);
     await sb.from("recipe_categories").delete().eq("recipe_id", id);

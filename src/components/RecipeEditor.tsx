@@ -281,7 +281,7 @@ export default function RecipeEditor({
   const [difficulty, setDifficulty] = useState("easy");
   const [fetes, setFetes] = useState<string[]>([]);
   const [origins, setOrigins] = useState<string[]>([]);
-  const [category, setCategory] = useState(L.categories[0]?.value ?? "");
+  const [categories, setCategories] = useState<string[]>([]);
   const [ings, setIngs] = useState<Group[]>([
     { id: 1, name: "", rows: [{ id: 2, text: "" }, { id: 3, text: "" }, { id: 4, text: "" }] },
   ]);
@@ -401,7 +401,7 @@ export default function RecipeEditor({
     e: React.PointerEvent<HTMLButtonElement>,
     key: string,
     id: number,
-    commit: (from: number, to: number) => void,
+    commit: (from: number, to: number, after: boolean) => void,
   ) => {
     e.preventDefault();
     const handle = e.currentTarget;
@@ -452,14 +452,33 @@ export default function RecipeEditor({
       el.style.transform = "";
       setDragId(null);
       setOver(null);
-      if (overIdx !== from) commit(id, Number(els[overIdx].dataset.did));
+      if (overIdx !== from) commit(id, Number(els[overIdx].dataset.did), overIdx > from);
     };
     handle.addEventListener("pointermove", onMove);
     handle.addEventListener("pointerup", end);
     handle.addEventListener("pointercancel", end);
   };
-  const moveRow = (set: SetG, gid: number) => (from: number, to: number) =>
-    set((g) => g.map((x) => (x.id === gid ? { ...x, rows: reorderBy(x.rows, from, to) } : x)));
+  // Déplace une ligne vers une autre place, y compris dans une AUTRE section.
+  const moveRow = (set: SetG) => (from: number, to: number, after: boolean) =>
+    set((groups) => {
+      const sg = groups.find((g) => g.rows.some((r) => r.id === from));
+      const tg = groups.find((g) => g.rows.some((r) => r.id === to));
+      if (!sg || !tg) return groups;
+      const row = sg.rows.find((r) => r.id === from)!;
+      if (sg.id === tg.id) return groups.map((g) => (g.id === sg.id ? { ...g, rows: reorderBy(g.rows, from, to) } : g));
+      return groups.map((g) => {
+        if (g.id === sg.id) {
+          const rows = g.rows.filter((r) => r.id !== from);
+          return { ...g, rows: rows.length ? rows : [{ id: newId(), text: "" }] }; // une section n'est jamais vide
+        }
+        if (g.id === tg.id) {
+          const rows = [...g.rows];
+          rows.splice(rows.findIndex((r) => r.id === to) + (after ? 1 : 0), 0, row);
+          return { ...g, rows };
+        }
+        return g;
+      });
+    });
   const moveGroup = (set: SetG) => (from: number, to: number) => set((g) => reorderBy(g, from, to));
 
   // ---- enregistrement réel (compte connecté)
@@ -502,7 +521,7 @@ export default function RecipeEditor({
         restMin: toMin(rest),
         servings: parseInt(servings, 10) || null,
         difficulty: difficulty as "easy" | "medium" | "hard",
-        category,
+        categories,
         fetes,
         origins,
         tip,
@@ -539,7 +558,7 @@ export default function RecipeEditor({
       localStorage.setItem(
         DRAFT_KEY,
         JSON.stringify({
-          title, desc, prep, cook, rest, servings, difficulty, category, fetes, origins, ings, tip,
+          title, desc, prep, cook, rest, servings, difficulty, categories, fetes, origins, ings, tip,
           steps: steps.map((g) => ({ ...g, rows: g.rows.map((r) => ({ id: r.id, text: r.text, link: r.link ?? null })) })),
         }),
       );
@@ -560,7 +579,8 @@ export default function RecipeEditor({
       setRest(conv(d.rest));
       setServings(d.servings ?? "");
       if (d.difficulty) setDifficulty(d.difficulty);
-      if (d.category) setCategory(d.category);
+      if (Array.isArray(d.categories)) setCategories(d.categories);
+      else if (d.category) setCategories([d.category]);
       if (Array.isArray(d.fetes)) setFetes(d.fetes);
       if (Array.isArray(d.origins)) setOrigins(d.origins);
       if (Array.isArray(d.ings) && d.ings.length) setIngs(d.ings);
@@ -661,16 +681,13 @@ export default function RecipeEditor({
         <div className="ed-blk">
           <h3 className="ed-sub">{L.classTitle}</h3>
           <div className="ed-class">
-            <label className="fld">
-              <span>{L.category}</span>
-              <select value={category} onChange={(e) => setCategory(e.target.value)}>
-                {L.categories.map((c) => (
-                  <option key={c.value} value={c.value}>
-                    {c.label}
-                  </option>
-                ))}
-              </select>
-            </label>
+            <MultiSelect
+              label={L.category}
+              placeholder={L.chooseMany}
+              options={L.categories}
+              value={categories}
+              onChange={setCategories}
+            />
             <MultiSelect
               label={L.holidaysLbl}
               placeholder={L.chooseMany}
@@ -731,14 +748,14 @@ export default function RecipeEditor({
             {ings.length > 1 && renderHead(setIngs, g)}
             <div className="ed-list">
               {g.rows.map((r) => (
-                <div className={cls(r.id, "ed-row")} key={r.id} data-dk={`ing${g.id}`} data-did={r.id}>
+                <div className={cls(r.id, "ed-row")} key={r.id} data-dk="ing" data-did={r.id}>
                   <button
                     type="button"
                     className="ed-grip"
                     onContextMenu={(e) => e.preventDefault()}
                     aria-label={L.reorder}
                     title={L.reorder}
-                    onPointerDown={(e) => startDrag(e, `ing${g.id}`, r.id, moveRow(setIngs, g.id))}
+                    onPointerDown={(e) => startDrag(e, "ing", r.id, moveRow(setIngs))}
                   >
                     {GRIP}
                   </button>
@@ -800,7 +817,7 @@ export default function RecipeEditor({
               {steps.length > 1 && renderHead(setSteps, g)}
               <div className="ed-list">
                 {g.rows.map((r, i) => (
-                  <div className={cls(r.id, "ed-stepwrap")} key={r.id} data-dk={`step${g.id}`} data-did={r.id}>
+                  <div className={cls(r.id, "ed-stepwrap")} key={r.id} data-dk="step" data-did={r.id}>
                     <div className="ed-step">
                       <div className="ed-lcol">
                         <span className="ed-num">{before + i + 1}</span>
@@ -810,7 +827,7 @@ export default function RecipeEditor({
                           onContextMenu={(e) => e.preventDefault()}
                           aria-label={L.reorder}
                           title={L.reorder}
-                          onPointerDown={(e) => startDrag(e, `step${g.id}`, r.id, moveRow(setSteps, g.id))}
+                          onPointerDown={(e) => startDrag(e, "step", r.id, moveRow(setSteps))}
                         >
                           {GRIP}
                         </button>
