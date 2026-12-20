@@ -53,7 +53,7 @@ const STEPS: Step[] = [
     drawer: true,
     demo: "install",
     fr: ["Utilisez-le comme une appli", "Ajoutez le site à l'écran d'accueil : il s'ouvre en un tap, plein écran."],
-    he: ["השתמשו בו כמו אפליקציה", "הוסיפו את האתר למסך הבית: נפתח בנגיעה, במסך מלא."],
+    he: ["השתמשו באתר כמו באפליקציה", "הוסיפו את האתר למסך הבית: נפתח בנגיעה, במסך מלא."],
   },
   {
     sel: [".ingr .portions"],
@@ -106,9 +106,11 @@ function Demo({ kind, lang }: { kind: Step["demo"]; lang: "fr" | "he" }) {
   switch (kind) {
     case "search":
       return (
-        <div className="td td-search">
-          <span className="td-type">tarte au citron</span>
-          <i className="td-res">✓ Tarte au citron meringuée</i>
+        <div className={`td td-search${lang === "he" ? " he" : ""}`}>
+          <span className="td-type" style={lang === "he" ? { animationTimingFunction: "steps(14)" } : undefined}>
+            {lang === "he" ? "עוגת שוקולד חמה" : "tarte au citron"}
+          </span>
+          <i className="td-res">{lang === "he" ? "✓ עוגת שוקולד חמה עם גלידה" : "✓ Tarte au citron meringuée"}</i>
         </div>
       );
     case "lang":
@@ -364,7 +366,12 @@ export default function Tour({ lang, auto = false }: { lang: "fr" | "he"; auto?:
   const [title, text] = he ? step.he : step.fr;
   const pad = 8;
   const vw = typeof window !== "undefined" ? window.innerWidth : 1200;
-  const vh = typeof window !== "undefined" ? window.innerHeight : 800;
+  // Hauteur réellement visible : la barre d'adresse flottante de Safari / Chrome mobile masque le bas de l'écran
+  const vv = typeof window !== "undefined" ? window.visualViewport : null;
+  const vh =
+    typeof window !== "undefined"
+      ? Math.min(window.innerHeight, vv ? vv.height : window.innerHeight) - (vw < 768 ? 96 : 0)
+      : 800;
   const cardW = Math.min(320, vw - 24);
   let below = true;
   let cx = 12;
