@@ -1220,3 +1220,6 @@ body.gate-on .a2hs{display:none}
 /* annuler / rétablir : compact, à gauche, pour ne plus cacher les boutons image / lien / supprimer (à droite) */
 .ed-undo{right:auto;left:8px;bottom:84px;gap:2px;padding:3px;opacity:.94}
 .ed-undo button{width:36px;height:36px;font-size:19px}
+/* annuler / rétablir : centré en bas de page, au-dessus de la barre du navigateur ; caché quand le clavier est ouvert */
+.ed-undo{left:50%;right:auto;transform:translateX(-50%);bottom:calc(92px + env(safe-area-inset-bottom));transition:opacity .15s}
+.ed-undo.kb{opacity:0;pointer-events:none;visibility:hidden}

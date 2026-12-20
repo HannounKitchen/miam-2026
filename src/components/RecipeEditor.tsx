@@ -358,6 +358,24 @@ export default function RecipeEditor({
     return () => window.clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [photo, title, desc, prep, cook, rest, servings, difficulty, fetes, origins, categories, ings, steps, tip]);
+  // Le bloc annuler / rétablir disparaît quand le clavier est ouvert
+  const [kb, setKb] = useState(false);
+  useEffect(() => {
+    const vv = window.visualViewport;
+    const check = () => {
+      const a = document.activeElement as HTMLElement | null;
+      const typing = !!a && (a.tagName === "TEXTAREA" || (a.tagName === "INPUT" && !["checkbox", "radio", "button", "file", "submit"].includes((a as HTMLInputElement).type)) || a.isContentEditable);
+      const shrunk = vv ? window.innerHeight - vv.height > 120 : false;
+      setKb((typing && window.matchMedia("(pointer: coarse)").matches) || shrunk);
+    };
+    window.addEventListener("focusin", check);
+    window.addEventListener("focusout", () => setTimeout(check, 50));
+    vv?.addEventListener("resize", check);
+    return () => {
+      window.removeEventListener("focusin", check);
+      vv?.removeEventListener("resize", check);
+    };
+  }, []);
   const applySnap = (x: Snap) => {
     hist.current.skip = true;
     setPhoto(x.photo); setTitle(x.title); setDesc(x.desc); setPrep(x.prep); setCook(x.cook); setRest(x.rest);
@@ -722,7 +740,7 @@ export default function RecipeEditor({
 
   return (
     <form className={dragId ? "ed-form is-dragging" : "ed-form"} onSubmit={(e) => e.preventDefault()}>
-      <div className="ed-undo" role="toolbar" aria-label="Annuler / rétablir">
+      <div className={kb ? "ed-undo kb" : "ed-undo"} role="toolbar" aria-label="Annuler / rétablir">
         <button type="button" onClick={undo} disabled={hist.current.past.length === 0 && JSON.stringify(hist.current.last) === JSON.stringify(snap)} aria-label="Annuler la dernière modification" title="Annuler">
           ←
         </button>
