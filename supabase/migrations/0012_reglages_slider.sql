@@ -23,3 +23,7 @@ create policy site_settings_admin on public.site_settings for all
 insert into public.site_settings (key, value)
 values ('slider', '{"category":"pourim","label_fr":"Spécial Pourim","label_he":"מיוחד לפורים","count":12}'::jsonb)
 on conflict (key) do nothing;
+
+-- Droits d'accès (sans eux, la table reste invisible même avec les règles RLS)
+grant select on public.site_settings to anon, authenticated;
+grant insert, update, delete on public.site_settings to authenticated;
