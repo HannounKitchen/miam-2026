@@ -90,7 +90,7 @@ export type EditorLabels = {
   categories: { value: string; label: string }[];
 };
 
-type RLink = { slug: string; title: string };
+type RLink = { slug: string; title: string; title_he?: string | null };
 type Row = { id: number; text: string; note?: string | null; photo?: string | null; link?: RLink | null };
 type IndexItem = { slug: string; fr: string; he: string | null };
 const norm = (t: string) =>
@@ -402,8 +402,8 @@ export default function RecipeEditor({
     const q = norm(linkQ.trim());
     if (!index || !q) return [];
     return index
-      .map((it) => ({ slug: it.slug, title: (L.isHe && it.he ? it.he : it.fr) || it.fr }))
-      .filter((it) => norm(it.title).includes(q))
+      .map((it) => ({ slug: it.slug, fr: it.fr, he: it.he, title: (L.isHe && it.he ? it.he : it.fr) || it.fr }))
+      .filter((it) => norm(it.fr).includes(q) || (it.he ? norm(it.he).includes(q) : false))
       .slice(0, 6);
   })();
 
@@ -999,7 +999,7 @@ export default function RecipeEditor({
                                 <button
                                   type="button"
                                   onClick={() => {
-                                    editRow(setSteps, g.id, r.id, { link: { slug: sg.slug, title: sg.title } });
+                                    editRow(setSteps, g.id, r.id, { link: { slug: sg.slug, title: sg.fr, title_he: sg.he ?? null } });
                                     setLinkOpen(null);
                                   }}
                                 >
@@ -1014,7 +1014,7 @@ export default function RecipeEditor({
                     {r.link && (
                       <div className="ed-linkchip">
                         <span>
-                          {L.linkPhrase} <b>«&nbsp;{r.link.title}&nbsp;»</b>
+                          {L.linkPhrase} <b>«&nbsp;{(L.isHe && r.link.title_he) || r.link.title}&nbsp;»</b>
                         </span>
                         <button type="button" aria-label={L.linkRemove} title={L.linkRemove} onClick={() => editRow(setSteps, g.id, r.id, { link: null })}>
                           {CROSS}

@@ -28,7 +28,7 @@ export type SaveInput = {
   ings: { name: string; rows: { text: string; note: string }[] }[];
   steps: {
     name: string;
-    rows: { text: string; photo: string | null; link: { slug: string; title: string } | null }[];
+    rows: { text: string; photo: string | null; link: { slug: string; title: string; title_he?: string | null } | null }[];
   }[];
 };
 

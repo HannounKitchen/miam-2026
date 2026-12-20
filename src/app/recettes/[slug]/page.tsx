@@ -368,7 +368,7 @@ export default async function RecipePage({
                           {text && <p>{text}</p>}
                           {it.link && (
                             <Link className="step-link" href={`/recettes/${it.link.slug}`}>
-                              {lang === "he" ? "לצפייה במתכון" : "Voir la recette"} «&nbsp;{it.link.title}&nbsp;» →
+                              {lang === "he" ? "לצפייה במתכון" : "Voir la recette"} «&nbsp;{(lang === "he" && it.link.title_he) || it.link.title}&nbsp;» →
                             </Link>
                           )}
                           {it.image && (

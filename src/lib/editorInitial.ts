@@ -6,7 +6,7 @@ export type IRow = {
   text: string;
   note?: string | null;
   photo?: string | null;
-  link?: { slug: string; title: string } | null;
+  link?: { slug: string; title: string; title_he?: string | null } | null;
 };
 export type IGroup = { id: number; name: string; rows: IRow[] };
 export type ITime = { h: string; m: string };
