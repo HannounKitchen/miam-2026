@@ -780,6 +780,41 @@ export default function RecipeEditor({
         ? `${base} ${over.after ? "drop-after" : "drop-before"}`
         : base;
 
+  // Admin : deux boutons d'enregistrement, « Publier sur le site » et « Enregistrer en brouillon »
+  const adminButtons = (after: "pub" | "st") => (
+    <>
+      <div className="ed-pub-actions">
+        <button
+          type="button"
+          className="pbtn"
+          disabled={busy}
+          onClick={async () => {
+            if (await submit("draft")) {
+              if (after === "st") setStDone(true);
+              else say("✓ Enregistré en brouillon");
+            }
+          }}
+        >
+          Enregistrer en brouillon
+        </button>
+        <button
+          type="button"
+          className="pbtn primary"
+          disabled={busy}
+          onClick={async () => {
+            if (await submit("all")) {
+              if (after === "st") setStDone(true);
+              else setPub("all");
+            }
+          }}
+        >
+          {busy ? L.busy : "Publier sur le site"}
+        </button>
+      </div>
+      {quickEdit && <small className="ed-kosher">En brouillon, la recette n&apos;est plus visible sur le site.</small>}
+    </>
+  );
+
   return (
     <form className={dragId ? "ed-form is-dragging" : "ed-form"} onSubmit={(e) => e.preventDefault()}>
       {mounted && createPortal(
@@ -1188,13 +1223,16 @@ export default function RecipeEditor({
             <div className="ed-pub-info">
               <b>{L.stTitle}</b>
             </div>
+            {role === "admin" ? (
+              adminButtons("st")
+            ) : (
+              <>
             <div className="ed-status">
               {(
                 [
                   ["draft", L.stDraft],
                   ["mine", L.stPrivate],
                   ["mod", L.stPending],
-                  ...(role === "admin" ? ([["all", L.stPublished]] as [Intent, string][]) : []),
                 ] as [Intent, string][]
               ).map(([v, label]) => (
                 <label key={v} className={stChoice === v ? "on" : undefined}>
@@ -1224,6 +1262,8 @@ export default function RecipeEditor({
                 {busy ? L.busy : L.stSave}
               </button>
             </div>
+              </>
+            )}
             {stDone && (
               <p className="sugg-ok" role="status">
                 {L.stSaved}
@@ -1242,20 +1282,9 @@ export default function RecipeEditor({
           <>
             <div className="ed-pub-info">
               <b>Enregistrer les modifications</b>
-              <small>La recette est mise à jour sur le site tout de suite.</small>
+              <small>« Publier » met la recette à jour sur le site tout de suite.</small>
             </div>
-            <div className="ed-pub-actions">
-              <button
-                type="button"
-                className="pbtn primary"
-                disabled={busy}
-                onClick={async () => {
-                  if (await submit("all")) setPub("all");
-                }}
-              >
-                {busy ? L.busy : "Sauvegarder et publier"}
-              </button>
-            </div>
+            {adminButtons("pub")}
           </>
         ) : pub === null ? (
           <>
@@ -1263,6 +1292,9 @@ export default function RecipeEditor({
               <b>{L.saveTitle}</b>
               <small>{role === "admin" ? L.infoAdmin : L.infoMember}</small>
             </div>
+            {role === "admin" ? (
+              adminButtons("pub")
+            ) : (
             <div className="ed-pub-actions">
               <button
                 type="button"
@@ -1287,6 +1319,7 @@ export default function RecipeEditor({
                 {busy ? L.busy : L.publishMine}
               </button>
             </div>
+            )}
           </>
         ) : (
           <div className="ed-done" role="status" aria-live="polite" key={pub}>
