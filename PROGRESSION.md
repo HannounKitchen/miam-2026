@@ -255,7 +255,8 @@ Le pourcentage global est pondéré par le temps estimé de chaque phase (34 h a
 ### Statistiques du site (dashboard admin) — décidé le 20 déc. 2026
 - **Décision Noam** : compteur d'audience **exact** (identifiant anonyme dans un cookie « hk_vid », 13 mois), quitte à l'annoncer → remplace l'ancienne règle « aucun cookie de suivi ». Page **/confidentialite** créée (lien dans le pied de page) ; le texte « pas de cookies de suivi » a été retiré de la page de connexion.
 - ✅ Code : onglets Gestion / **Statistiques** dans `/admin` ; chiffres : visiteurs différents, pages vues, visites, pages par visite, temps moyen, nouveaux/qui reviennent, inscrits (total + période), % de visiteurs connectés, recettes les plus vues / les plus en favori, provenance, langue, appareil, graphique par jour (7/30/90 j).
-- ⏳ À faire par Noam : lancer **`0009_statistiques.sql`** dans Supabase. Sans elle, la page affiche « Compteur pas encore activé ». Visites des admins non comptées.
+- ✅ `0009` lancée par Noam. Période « Tout » + historique conservé sans limite (plus d'effacement à 13 mois) : migration **`0010_statistiques_historique_complet.sql`** à lancer par Noam.
+- (ancien) 0009 : Sans elle, la page affiche « Compteur pas encore activé ». Visites des admins non comptées.
 - ⏳ Suite de la liste de modifications du dashboard : en attente des demandes de Noam.
 
 ## 📌 À FAIRE PLUS TARD — liste consolidée (tout ce que tu m'as dit de noter depuis le début)

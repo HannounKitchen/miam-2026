@@ -26,7 +26,9 @@ type Stats = {
   devices: { k: string; n: number }[];
 };
 
-const PERIODS = [7, 30, 90];
+const PERIODS = [7, 30, 90, 0]; // 0 = tout l'historique
+const periodLabel = (p: number) => (p === 0 ? "Tout" : `${p} jours`);
+const periodParam = (p: number) => (p === 0 ? "tout" : String(p));
 const nf = (n: number) => n.toLocaleString("fr-FR");
 const pct = (a: number, b: number) => (b > 0 ? `${Math.round((a / b) * 100)} %` : "—");
 const dur = (s: number) => (s <= 0 ? "—" : s < 60 ? `${s} s` : `${Math.floor(s / 60)} min ${String(s % 60).padStart(2, "0")} s`);
@@ -54,7 +56,8 @@ export default async function StatsPage({ searchParams }: { searchParams: Promis
   if (!me) redirect("/connexion?next=/admin/statistiques");
   if (!isAdmin(me)) redirect("/admin");
 
-  const days = PERIODS.includes(Number((await searchParams).j)) ? Number((await searchParams).j) : 30;
+  const j = (await searchParams).j;
+  const days = j === "tout" ? 0 : PERIODS.includes(Number(j)) ? Number(j) : 30;
   const sb = await createClient();
   const r = await sb.rpc("admin_stats", { p_days: days });
   const st = r.data as Stats | null;
@@ -84,13 +87,26 @@ export default async function StatsPage({ searchParams }: { searchParams: Promis
 }
 
 function Content({ st, days }: { st: Stats; days: number }) {
-  // série complète, jours sans visite = 0
+  // Série du graphique : jours sans visite = 0. Sur « Tout », on part de la 1re visite ;
+  // au-delà de 120 jours, on regroupe par mois (barres plus lisibles).
+  const fmtDay = (dt: Date) => new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris" }).format(dt);
   const byDay = new Map(st.daily.map((d) => [d.d, d]));
-  const series: { d: string; views: number; visitors: number }[] = [];
-  for (let i = days - 1; i >= 0; i--) {
-    const dt = new Date(Date.now() - i * 86400000);
-    const key = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris" }).format(dt);
+  const span = days > 0 ? days : st.daily.length ? Math.ceil((Date.now() - new Date(st.daily[0].d).getTime()) / 86400000) + 1 : 1;
+  let series: { d: string; views: number; visitors: number }[] = [];
+  for (let i = span - 1; i >= 0; i--) {
+    const key = fmtDay(new Date(Date.now() - i * 86400000));
     series.push(byDay.get(key) ?? { d: key, views: 0, visitors: 0 });
+  }
+  if (series.length > 120) {
+    const months = new Map<string, { d: string; views: number; visitors: number }>();
+    for (const s of series) {
+      const k = s.d.slice(0, 7);
+      const m = months.get(k) ?? { d: k, views: 0, visitors: 0 };
+      m.views += s.views;
+      m.visitors += s.visitors;
+      months.set(k, m);
+    }
+    series = [...months.values()];
   }
   const maxV = Math.max(1, ...series.map((s) => s.views));
   const newVisitors = st.visitors - st.returning_visitors;
@@ -99,8 +115,8 @@ function Content({ st, days }: { st: Stats; days: number }) {
     <>
       <div className="st-period">
         {PERIODS.map((p) => (
-          <Link key={p} href={`/admin/statistiques?j=${p}`} className={p === days ? "on" : undefined}>
-            {p} jours
+          <Link key={p} href={`/admin/statistiques?j=${periodParam(p)}`} className={p === days ? "on" : undefined}>
+            {periodLabel(p)}
           </Link>
         ))}
       </div>
@@ -112,15 +128,15 @@ function Content({ st, days }: { st: Stats; days: number }) {
         <div><b>{nf(st.sessions)}</b><span>visites</span></div>
         <div><b>{st.pages_per_session || "—"}</b><span>pages par visite</span></div>
         <div><b>{dur(st.avg_seconds)}</b><span>temps moyen par visite</span></div>
-        <div><b>{nf(newVisitors)}</b><span>nouveaux visiteurs</span></div>
-        <div><b>{nf(st.returning_visitors)}</b><span>visiteurs qui reviennent</span></div>
+        <div><b>{days > 0 ? nf(newVisitors) : nf(st.visitors)}</b><span>{days > 0 ? "nouveaux visiteurs" : "visiteurs depuis le début"}</span></div>
+        <div><b>{days > 0 ? nf(st.returning_visitors) : "—"}</b><span>visiteurs qui reviennent</span></div>
       </div>
 
       <section className="adm-card">
-        <h2 className="serif">Pages vues par jour</h2>
+        <h2 className="serif">{series.length > 0 && series[0].d.length === 7 ? "Pages vues par mois" : "Pages vues par jour"}</h2>
         <div className="st-chart" role="img" aria-label="Pages vues par jour">
           {series.map((s) => (
-            <div key={s.d} className="col" title={`${s.d} : ${s.views} pages vues, ${s.visitors} visiteurs`}>
+            <div key={s.d} className="col" title={`${s.d} : ${s.views} pages vues${s.d.length === 7 ? "" : `, ${s.visitors} visiteurs`}`}>
               <i style={{ height: `${Math.max(2, (s.views / maxV) * 100)}%` }} />
             </div>
           ))}
@@ -131,7 +147,7 @@ function Content({ st, days }: { st: Stats; days: number }) {
       <h2 className="st-h serif">Comptes</h2>
       <div className="adm-stats st-grid">
         <div><b>{nf(st.signups_total)}</b><span>inscrits au total</span></div>
-        <div><b>{nf(st.signups_period)}</b><span>nouveaux inscrits ({days} j)</span></div>
+        <div><b>{nf(st.signups_period)}</b><span>nouveaux inscrits{days > 0 ? ` (${days} j)` : " (depuis le début)"}</span></div>
         <div><b>{pct(st.logged_visitors, st.visitors)}</b><span>des visiteurs se sont connectés</span></div>
         <div><b>{pct(st.signups_period, st.visitors)}</b><span>visiteurs devenus inscrits</span></div>
       </div>
@@ -164,7 +180,7 @@ function Content({ st, days }: { st: Stats; days: number }) {
       </div>
       <p className="st-note">
         Vos propres visites (connecté en administrateur) ne sont pas comptées. Un « visiteur » = un appareil
-        (identifiant anonyme gardé 13 mois).
+        (identifiant anonyme gardé 13 mois sur l'appareil). Les statistiques sont conservées sans limite de durée.
       </p>
     </>
   );
