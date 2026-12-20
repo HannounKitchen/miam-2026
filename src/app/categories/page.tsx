@@ -4,6 +4,7 @@ import { getCategories, getCategoryCounts } from "@/lib/recipes";
 import { getLang, pick, t } from "@/lib/i18n";
 import { mergeHolidays } from "@/lib/holidays";
 import { categoryIcon } from "@/lib/categoryIcons";
+import { categoryArt } from "@/lib/categoryArt";
 import type { CategoryType } from "@/lib/types";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -96,6 +97,7 @@ export default async function CategoriesPage() {
                 return (
                   <Link className="ctile" key={c.id} href={`/categories/${c.slug}`}>
                     <div className={`cph ${GRAD[i % GRAD.length]}`}>
+                      {categoryArt(c.slug)}
                       <span className="cicon">{categoryIcon(c.slug, c.name_fr)}</span>
                       <span className="count">
                         {n} {t("unit.recipesCount", lang)}

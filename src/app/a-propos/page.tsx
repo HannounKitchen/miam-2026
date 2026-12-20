@@ -146,15 +146,6 @@ export default async function AboutPage() {
           </div>
         ))}
       </div>
-
-      <div className="ap-contact">
-        <h2 className="serif">{c.contactH}</h2>
-        <p>{c.contactP}</p>
-        <a className="btn" href="#">
-          {IC.mail}
-          {c.contactBtn}
-        </a>
-      </div>
     </div>
   );
 }
