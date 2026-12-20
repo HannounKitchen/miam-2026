@@ -1211,3 +1211,9 @@ body.gate-on .a2hs{display:none}
 .tour-foot{gap:8px}
 .tour-dots{margin-inline:auto}
 .td-notes.he{direction:rtl}
+/* pied de carte : points sur leur propre ligne → rien ne sort de l'écran, quelle que soit la langue */
+.tour-foot{flex-wrap:wrap;row-gap:12px}
+.tour-dots{order:-1;flex:0 0 100%;justify-content:center;margin:0}
+.tour-foot .tour-btn{margin-inline-start:auto}
+.tour-skip{margin-inline-end:auto}
+.tour-foot .tour-back{order:0}
