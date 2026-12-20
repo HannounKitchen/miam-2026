@@ -1,5 +1,7 @@
 "use client";
 
+import { isBot } from "@/lib/bot";
+
 import { useCallback, useEffect, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 
@@ -229,6 +231,7 @@ export default function Tour({ lang, auto = false }: { lang: "fr" | "he"; auto?:
     return () => window.removeEventListener("hk:langchosen", h);
   }, []);
   const seenTour = () => {
+    if (isBot()) return true;
     let seen = /(?:^|; )hk_tour_seen=1/.test(document.cookie);
     try {
       seen = seen || !!localStorage.getItem("hk_tour_seen");

@@ -12,11 +12,13 @@ export default function RecipeCard({
   lang,
   index = 0,
   showServings = false,
+  priority = false,
 }: {
   recipe: RecipeCardData;
   lang: Lang;
   index?: number;
   showServings?: boolean;
+  priority?: boolean;
 }) {
   const title = pick(recipe.title_fr, recipe.title_he, lang);
   const total =
@@ -40,6 +42,8 @@ export default function RecipeCard({
             alt={title}
             fill
             sizes="(max-width:760px) 45vw, 360px"
+            quality={65}
+            priority={priority}
             style={{ objectFit: "cover" }}
           />
         )}

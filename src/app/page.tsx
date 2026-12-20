@@ -90,7 +90,7 @@ export default async function Home() {
           </div>
           <Rail drift>
             {railRecipes.map((r, i) => (
-              <RecipeCard key={r.id} recipe={r} lang={lang} index={i} showServings />
+              <RecipeCard key={r.id} recipe={r} lang={lang} index={i} showServings priority={i < 2} />
             ))}
           </Rail>
         </div>

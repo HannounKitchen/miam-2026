@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { isBot } from "@/lib/bot";
 import { useRouter } from "next/navigation";
 
 /**
@@ -12,7 +13,7 @@ export default function LangGate({ skip = false }: { skip?: boolean }) {
   const [show, setShow] = useState(false);
 
   useEffect(() => {
-    if (skip) return;
+    if (skip || isBot()) return;
     const hasCookie = /(?:^|; )hk_lang=(fr|he)/.test(document.cookie);
     if (hasCookie) return;
     let saved: string | null = null;

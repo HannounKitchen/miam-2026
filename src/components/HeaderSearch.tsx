@@ -141,6 +141,7 @@ export default function HeaderSearch({
     <div className="qsearch" ref={wrapRef}>
       <button
         className="searchbtn"
+        aria-label={placeholder}
         aria-haspopup="true"
         aria-expanded={open}
         onClick={() => (open ? setOpen(false) : openPanel())}

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { isBot } from "@/lib/bot";
 import type { Lang } from "@/lib/types";
 
 const KEY = "hk_a2hs_dismissed"; // date (ms) du dernier refus / de la dernière proposition
@@ -40,6 +41,7 @@ export default function AddToHome({ lang }: { lang: Lang }) {
   const [forced, setForced] = useState(false);
 
   useEffect(() => {
+    if (isBot()) return;
     // Déjà installé → ne rien montrer
     const standalone =
       window.matchMedia?.("(display-mode: standalone)").matches ||

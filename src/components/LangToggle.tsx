@@ -14,9 +14,12 @@ export default function LangToggle({ lang }: { lang: Lang }) {
 
   return (
     <div className="langtog">
-      <a
+      <button
+        type="button"
         className={lang === "fr" ? "on" : ""}
         title="Français"
+        aria-label="Français"
+        aria-pressed={lang === "fr"}
         onClick={() => setLang("fr")}
       >
         <svg viewBox="0 0 3 2" width="24" height="16">
@@ -24,10 +27,13 @@ export default function LangToggle({ lang }: { lang: Lang }) {
           <rect width="1" height="2" fill="#0055A4" />
           <rect x="2" width="1" height="2" fill="#EF4135" />
         </svg>
-      </a>
-      <a
+      </button>
+      <button
+        type="button"
         className={lang === "he" ? "on" : ""}
         title="עברית"
+        aria-label="עברית"
+        aria-pressed={lang === "he"}
         onClick={() => setLang("he")}
       >
         <svg className="ilflag" viewBox="0 0 220 160" width="24" height="16">
@@ -39,7 +45,7 @@ export default function LangToggle({ lang }: { lang: Lang }) {
             <path d="M110 108 L134 66 L86 66 Z" />
           </g>
         </svg>
-      </a>
+      </button>
     </div>
   );
 }

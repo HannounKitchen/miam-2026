@@ -6,7 +6,7 @@ export default function SiteFooter({ s }: { s: Strings }) {
     <footer>
       <div className="foot">
         <div className="foot-brand">
-          <img className="foot-logo" src="/logo.png" alt="Hannoun's Kitchen" />
+          <img className="foot-logo" src="/logo.png" alt="Hannoun's Kitchen" width={568} height={568} loading="lazy" />
           <div className="logo">
             Hannoun&apos;s <b>Kitchen</b>
           </div>

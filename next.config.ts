@@ -5,6 +5,8 @@ const nextConfig: NextConfig = {
   // automatiquement dynamiques. (On n'utilise pas les fonctionnalités
   // expérimentales cacheComponents / partialPrefetching, sources d'instabilité.)
   images: {
+    formats: ["image/avif", "image/webp"],
+    qualities: [65, 75],
     remotePatterns: [
       // Photos ré-hébergées sur Supabase Storage (bucket public « recipes »).
       { protocol: "https", hostname: "ygygjjmvsnusfcuwfegf.supabase.co" },

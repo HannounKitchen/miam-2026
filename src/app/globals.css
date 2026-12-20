@@ -24,7 +24,7 @@ body>header{position:sticky;top:0;z-index:20;background:rgba(252,249,244,.9);bac
 .fab:hover svg{transform:rotate(90deg)}
 .fab .tip{position:absolute;right:74px;top:50%;transform:translateY(-50%) translateX(6px);background:var(--ink);color:#fff;font-size:13px;font-weight:500;padding:7px 12px;border-radius:9px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
 .fab:hover .tip{opacity:1;transform:translateY(-50%) translateX(0)}
-.logo b{color:var(--accent)}
+.logo b{color:#b9530f}
 nav.links{display:flex;gap:26px;margin-left:14px;font-size:15px;color:var(--muted)}
 nav.links a:hover{color:var(--ink)}
 .right{margin-left:auto;display:flex;align-items:center;gap:10px}
@@ -32,9 +32,9 @@ nav.links a:hover{color:var(--ink)}
 .searchbtn:hover{border-color:var(--accent);color:var(--accent-deep)}
 .searchbtn svg{width:16px;height:16px;flex:none}
 .langtog{display:inline-flex;align-items:center;gap:2px;border:1px solid var(--line);border-radius:999px;padding:4px}
-.langtog a{display:inline-flex;align-items:center;padding:4px 8px;border-radius:999px;cursor:pointer;line-height:0;opacity:.82;transition:opacity .15s,background .15s}
-.langtog a.on{opacity:1;background:#00000012}
-.langtog a:hover{opacity:1;background:#00000008}
+.langtog button{border:0;background:none;font:inherit;color:inherit;display:inline-flex;align-items:center;padding:4px 8px;border-radius:999px;cursor:pointer;line-height:0;opacity:.82;transition:opacity .15s,background .15s}
+.langtog button.on{opacity:1;background:#00000012}
+.langtog button:hover{opacity:1;background:#00000008}
 .langtog svg{display:block;border-radius:2px;outline:1px solid #0000001a;outline-offset:-1px}
 .langtog .ilflag{width:27px;height:18px}
 .burger{display:flex;align-items:center;justify-content:center;width:40px;height:40px;border:1px solid var(--line);border-radius:999px;background:var(--panel);cursor:pointer;color:var(--ink)}
@@ -295,7 +295,7 @@ nav.links .season-link:hover .season-arr{transform:translateX(3px)}
   .fab{right:18px;bottom:18px;width:56px;height:56px}
   .foot-logo{height:112px}
   .bar{gap:6px;padding:14px 18px}
-  .langtog a{padding:3px 6px}
+  .langtog button{padding:3px 6px}
   .langtog svg{width:21px;height:14px}
   .langtog .ilflag{width:24px;height:16px}
   .about{grid-template-columns:1fr}
