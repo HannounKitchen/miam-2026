@@ -131,7 +131,7 @@ nav.links a:hover{color:var(--ink)}
 .about-txt p{color:var(--muted);font-size:16px;line-height:1.85}
 .about-link{display:inline-block;margin-top:20px;color:var(--accent-deep);font-weight:600;font-size:15px}
 .about-link:hover{color:var(--accent)}
-.about-photo{background:linear-gradient(135deg,#e7b07a,#c2702f);min-height:300px}
+.about-photo{position:relative;background:linear-gradient(135deg,#e7b07a,#c2702f);min-height:300px}
 .feat{margin-top:34px;background:linear-gradient(160deg,#fbeede,#f7e6d2);border:1px solid #f0d9bd;border-radius:26px;padding:26px 26px 30px}
 .feat .top{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
 .feat .top .ttl{display:flex;align-items:center;gap:14px}

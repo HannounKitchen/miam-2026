@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import {
   getFeaturedRecipes,
   getLatestRecipes,
@@ -144,7 +145,15 @@ export default async function Home() {
             {s["about.link"]}
           </Link>
         </div>
-        <div className="about-photo" />
+        <div className="about-photo">
+          <Image
+            src="/img/famille-cuisine.jpg"
+            alt={s["about.title"]}
+            fill
+            sizes="(max-width: 760px) 100vw, 50vw"
+            style={{ objectFit: "cover", objectPosition: "center 18%" }}
+          />
+        </div>
       </div>
 
       {/* Cuisiner pour les fêtes — toutes les fêtes, même sans recette */}
