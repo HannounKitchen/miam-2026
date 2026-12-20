@@ -28,14 +28,14 @@ export default async function Home() {
 
   // Slider : recettes choisies à la main (en tête, mises en avant) + recettes au hasard de la catégorie choisie
   const slider = await getSliderSettings();
-  let railRecipes = featured;
+  let railRecipes = featured.slice(0, slider?.count ?? 12);
   if (slider?.category) {
     const pool = (await getRecipesByCategory(slider.category, 80)).filter((r) => !featured.some((f) => f.id === r.id));
     for (let i = pool.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
       [pool[i], pool[j]] = [pool[j], pool[i]];
     }
-    railRecipes = [...featured, ...pool.slice(0, Math.max(slider.count - featured.length, 0))];
+    railRecipes = [...railRecipes, ...pool.slice(0, Math.max(slider.count - railRecipes.length, 0))];
   }
   const season = slider ? ((lang === "he" ? slider.label_he : slider.label_fr) || slider.label_fr) : "";
 
