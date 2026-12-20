@@ -86,7 +86,7 @@ export default function AddToHome({ lang }: { lang: Lang }) {
             <span className="a2hs-step">
               <span className="a2hs-n">1</span>
               <span className="a2hs-t">
-                {he ? "הקישו על" : "Appuyez sur"} <svg className="a2hs-g" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M5 7h14M5 12h14M5 17h9" /></svg> {he ? "משמאל לכתובת" : "à gauche de l'adresse"}
+                {he ? "הקישו על" : "Appuyez sur"} <svg className="a2hs-g" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M5 7h14M5 12h14M5 17h9" /></svg> {he ? "משמאל לכתובת האתר, בתחתית המסך" : "à gauche du lien du site, en bas de l'écran"}
               </span>
             </span>
             <span className="a2hs-step">
