@@ -197,8 +197,9 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
                 <li key={r.id}>
                   <div className="adm-main">
                     <b><span className="adm-tag new">Nouvelle recette</span>{r.title_fr}</b>
-                    <small>
-                      par {(r.author_id && names.get(r.author_id)) || "un membre"} · proposée le {fmt(r.created_at)}
+                    <small className="adm-meta">
+                      <span className="adm-by">par {(r.author_id && names.get(r.author_id)) || "un membre"}</span>
+                      <span className="adm-when">· {fmt(r.created_at)}</span>
                     </small>
                   </div>
                   <div className="adm-acts">
@@ -211,7 +212,10 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
                 <li key={x.id}>
                   <div className="adm-main">
                     <b><span className="adm-tag">Modification</span>{x.recipes?.title_fr ?? "Recette supprimée"}</b>
-                    <small>par {names.get(x.user_id) || "un membre"} · le {fmt(x.created_at)}</small>
+                    <small className="adm-meta">
+                      <span className="adm-by">par {names.get(x.user_id) || "un membre"}</span>
+                      <span className="adm-when">· {fmt(x.created_at)}</span>
+                    </small>
                     <p className="adm-sugg-body">{x.body}</p>
                   </div>
                   <div className="adm-acts row">

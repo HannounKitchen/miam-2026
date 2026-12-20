@@ -1075,3 +1075,6 @@ a.adm-btn{display:inline-block;text-decoration:none;text-align:center}
 .recipe .notes.sugg-card .sugg-btn{font-size:14px;padding:8px 18px}
 .recipe .notes.sugg-card.locked .sugg-btn{font-size:13.5px;padding:9px 16px}
 .recipe .notes.sugg-card .sugg-ok,.recipe .notes.sugg-card .sugg-err{font-size:14px}
+.adm-main .adm-meta{display:flex;gap:6px;align-items:baseline;min-width:0;margin-top:2px}
+.adm-meta .adm-by{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.adm-meta .adm-when{flex:none;white-space:nowrap}

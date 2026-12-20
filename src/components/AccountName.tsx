@@ -21,7 +21,7 @@ export default function AccountName({
   const [err, setErr] = useState(false);
 
   const save = async () => {
-    const n = draft.trim().slice(0, 60);
+    const n = draft.trim().slice(0, 200);
     if (!n) return;
     const { error } = await createClient().from("profiles").update({ display_name: n }).eq("id", userId);
     if (error) return setErr(true);
@@ -40,7 +40,7 @@ export default function AccountName({
             className="acct-input"
             autoFocus
             value={draft}
-            maxLength={60}
+            maxLength={200}
             onChange={(e) => setDraft(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && save()}
           />
