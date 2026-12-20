@@ -3,7 +3,26 @@
 import { useEffect, useState } from "react";
 import type { Lang } from "@/lib/types";
 
-const KEY = "hk_a2hs_dismissed";
+const KEY = "hk_a2hs_dismissed"; // date (ms) du dernier refus / de la dernière proposition
+const INSTALLED = "hk_a2hs_installed";
+const REPROPOSE_DAYS = 7;
+
+/** Doit-on (re)proposer ? Jamais si installé ; sinon seulement 7 jours après la dernière proposition. */
+function due(): boolean {
+  try {
+    if (localStorage.getItem(INSTALLED) === "1") return false;
+    const v = localStorage.getItem(KEY);
+    if (!v) return true;
+    if (v === "1") {
+      // ancien format : on repart de maintenant
+      localStorage.setItem(KEY, String(Date.now()));
+      return false;
+    }
+    return Date.now() - Number(v) > REPROPOSE_DAYS * 24 * 3600 * 1000;
+  } catch {
+    return true;
+  }
+}
 
 type BIPEvent = Event & {
   prompt: () => Promise<void>;
@@ -12,7 +31,7 @@ type BIPEvent = Event & {
 
 /** Invite « Ajouter à l'écran d'accueil » (PWA).
  *  Android/Chrome : bouton Installer réel. iOS : mode d'emploi (pas d'API).
- *  Se ferme et retient le choix ; réaffichable via l'évènement « hk:install ». */
+ *  Se ferme, puis revient après 7 jours tant que le site n'est pas installé ; réaffichable via « hk:install ». */
 export default function AddToHome({ lang }: { lang: Lang }) {
   const he = lang === "he";
   const [deferred, setDeferred] = useState<BIPEvent | null>(null);
@@ -25,7 +44,20 @@ export default function AddToHome({ lang }: { lang: Lang }) {
     const standalone =
       window.matchMedia?.("(display-mode: standalone)").matches ||
       (navigator as Navigator & { standalone?: boolean }).standalone === true;
-    if (standalone) return;
+    if (standalone) {
+      // Ouvert depuis l'écran d'accueil → installé : on ne le reproposera plus
+      try {
+        localStorage.setItem(INSTALLED, "1");
+      } catch {}
+      return;
+    }
+    const onInstalled = () => {
+      try {
+        localStorage.setItem(INSTALLED, "1");
+      } catch {}
+      setShow(false);
+    };
+    window.addEventListener("appinstalled", onInstalled);
 
     const ua = navigator.userAgent || "";
     const ios = /iphone|ipad|ipod/i.test(ua) && !/crios|fxios/i.test(ua);
@@ -34,12 +66,12 @@ export default function AddToHome({ lang }: { lang: Lang }) {
     const onBIP = (e: Event) => {
       e.preventDefault();
       setDeferred(e as BIPEvent);
-      if (localStorage.getItem(KEY) !== "1") setTimeout(() => setShow(true), 2500);
+      if (due()) setTimeout(() => setShow(true), 2500);
     };
     window.addEventListener("beforeinstallprompt", onBIP);
 
     // iOS : pas d'évènement → on propose après un délai si non refusé
-    if (ios && localStorage.getItem(KEY) !== "1") {
+    if (ios && due()) {
       setTimeout(() => setShow(true), 2500);
     }
 
@@ -53,13 +85,14 @@ export default function AddToHome({ lang }: { lang: Lang }) {
     return () => {
       window.removeEventListener("beforeinstallprompt", onBIP);
       window.removeEventListener("hk:install", onForce);
+      window.removeEventListener("appinstalled", onInstalled);
     };
   }, []);
 
   const dismiss = () => {
     setShow(false);
     try {
-      localStorage.setItem(KEY, "1");
+      localStorage.setItem(KEY, String(Date.now()));
     } catch {}
   };
 

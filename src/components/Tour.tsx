@@ -206,9 +206,9 @@ export default function Tour({ lang, auto = false }: { lang: "fr" | "he"; auto?:
   // Première visite (page d'accueil, visiteur non connecté) : la visite démarre toute seule (immédiatement), une seule fois
   useEffect(() => {
     if (!auto || pathname !== "/") return;
-    let seen = true;
+    let seen = /(?:^|; )hk_tour_seen=1/.test(document.cookie);
     try {
-      seen = !!localStorage.getItem("hk_tour_seen");
+      seen = seen || !!localStorage.getItem("hk_tour_seen");
     } catch {}
     if (seen) return;
     const id = window.setTimeout(() => window.dispatchEvent(new Event("hk:tour")), 0);
@@ -219,7 +219,10 @@ export default function Tour({ lang, auto = false }: { lang: "fr" | "he"; auto?:
     const start = () => {
       try {
         localStorage.setItem("hk_tour_seen", "1");
+        // la visite présente déjà « écran d'accueil » : on ne repropose la bannière que dans 7 jours
+        localStorage.setItem("hk_a2hs_dismissed", String(Date.now()));
       } catch {}
+      document.cookie = `hk_tour_seen=1; max-age=${395 * 24 * 3600}; path=/; SameSite=Lax; Secure`;
       setI(0);
       setFinished(false);
       setOn(true);
