@@ -34,7 +34,7 @@ export async function proxy(request: NextRequest) {
     },
   );
   try {
-    await supabase.auth.getUser();
+    await supabase.auth.getClaims(); // rafraîchit le jeton si besoin ; vérification locale sinon
   } catch {
     // Réseau indisponible : on laisse passer, la page se rendra en mode visiteur.
   }

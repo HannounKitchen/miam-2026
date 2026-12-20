@@ -47,11 +47,14 @@ export default async function AdminPage() {
   }
 
   const sb = await createClient();
-  const all = await sb
-    .from("recipes")
-    .select("id,slug,title_fr,status,created_at,author_id,cover_image,is_featured,featured_order")
-    .order("created_at", { ascending: false })
-    .limit(1000);
+  const [all, members] = await Promise.all([
+    sb
+      .from("recipes")
+      .select("id,slug,title_fr,status,created_at,author_id,cover_image,is_featured,featured_order")
+      .order("created_at", { ascending: false })
+      .limit(1000),
+    sb.from("profiles").select("id", { count: "exact", head: true }),
+  ]);
   const recipes = (all.data ?? []) as R[];
 
   const pending = recipes.filter((r) => r.status === "pending");
@@ -67,7 +70,6 @@ export default async function AdminPage() {
     const p = await sb.from("profiles").select("id,display_name").in("id", authorIds);
     (p.data ?? []).forEach((x) => names.set(x.id as string, (x.display_name as string) || "Membre"));
   }
-  const members = await sb.from("profiles").select("id", { count: "exact", head: true });
 
   const count = (s: string) => recipes.filter((r) => r.status === s).length;
 

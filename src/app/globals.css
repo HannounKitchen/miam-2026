@@ -994,3 +994,5 @@ a.pbtn[aria-disabled="true"]{opacity:.55}
 .st-bars .bar i{display:block;height:100%;background:var(--accent);border-radius:99px}
 .st-note{font-size:12.5px;color:var(--muted);margin:6px 0 30px}
 @media (max-width:760px){.st-two,.st-three{grid-template-columns:1fr}.adm-stats.st-grid{grid-template-columns:repeat(2,1fr)}}
+.st-skel{height:78px;border-radius:14px;background:linear-gradient(90deg,var(--accent-soft),#fff7ec,var(--accent-soft));background-size:200% 100%;animation:st-shim 1.2s linear infinite}
+@keyframes st-shim{to{background-position:-200% 0}}
