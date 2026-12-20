@@ -158,12 +158,10 @@ export async function rejectRecipe(formData: FormData) {
 }
 
 export async function unpublishRecipe(formData: FormData) {
-  const { sb, account } = await adminClient();
+  const { sb } = await superClient(); // dépublier : réservé au super admin
   const id = String(formData.get("id") ?? "");
   if (!id) return;
-  const title = await titleOf(sb, id);
   await sb.from("recipes").update({ status: "draft", is_featured: false, featured_order: null }).eq("id", id);
-  await logActivity(sb, account, "unpublished", { id, title });
   refresh();
 }
 

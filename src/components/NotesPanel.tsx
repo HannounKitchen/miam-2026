@@ -98,8 +98,13 @@ export default function NotesPanel({
   };
 
   const suggBox = (
-    <div className="sugg">
-      <div className="sugg-t">{L.suggTitle}</div>
+    <div className={`notes sugg-card ${variant}`}>
+      <div className="nt serif">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+        </svg>
+        {L.suggTitle}
+      </div>
       <textarea
         className="narea"
         value={sugg}
@@ -217,6 +222,7 @@ export default function NotesPanel({
 
   if (!connected) {
     return (
+      <>
       <div className={`notes ${variant} locked`}>
         <div className="nt serif">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -234,12 +240,14 @@ export default function NotesPanel({
             {L.connect}
           </Link>
         </div>
-        {suggBox}
       </div>
+      {suggBox}
+      </>
     );
   }
 
   return (
+    <>
     <div className={`notes ${variant} connected`}>
       <div className="nt serif">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -274,8 +282,8 @@ export default function NotesPanel({
         </button>
       </div>
 
-      {suggBox}
-
     </div>
+    {suggBox}
+    </>
   );
 }

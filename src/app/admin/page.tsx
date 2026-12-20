@@ -306,12 +306,14 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
                 <b>{r.title_fr}</b>
                 <small>{fmt(r.created_at)} · <Link href={`/recettes/${r.slug}`}>ouvrir ↗</Link></small>
               </div>
-              <div className="adm-acts row">
-                <form action={unpublishRecipe}>
-                  <input type="hidden" name="id" value={r.id} />
-                  <button className="adm-btn ghost" type="submit">Dépublier</button>
-                </form>
-              </div>
+              {isSuper && (
+                <div className="adm-acts row">
+                  <form action={unpublishRecipe}>
+                    <input type="hidden" name="id" value={r.id} />
+                    <button className="adm-btn ghost" type="submit">Dépublier</button>
+                  </form>
+                </div>
+              )}
             </li>
           ))}
         </ul>
