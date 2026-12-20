@@ -5,7 +5,7 @@ import { useState } from "react";
 import { aisleOf, cleanIngredientName } from "@/lib/aisles";
 import { addShopItems } from "@/lib/shopping";
 import { sendToTodoist } from "@/lib/todoistClient";
-import { heQty, heUnit, qtyUnit } from "@/lib/heUnits";
+import { heName, heQty, heUnit, qtyUnit } from "@/lib/heUnits";
 
 export type PanelItem = { qty: string; unit: string; name: string; note: string };
 export type PanelSection = { name: string; items: PanelItem[] };
@@ -75,13 +75,17 @@ export default function IngredientsPanel({
 
   const factor = baseServings && baseServings > 0 ? servings / baseServings : 1;
 
+  // Nom affiché (en hébreu : singulier/pluriel selon la quantité)
+  const nameOf = (it: PanelItem) =>
+    lang === "he" ? heName(it.name, scaleQty(it.qty, factor), it.unit) : it.name;
+
   // Construit la liste de courses (quantités ajustées aux portions choisies)
   const buildList = () =>
     sections
       .flatMap((sec) =>
         sec.items.map((it) => {
           const q = qtyUnit(scaleQty(it.qty, factor), it.unit, lang);
-          return (q ? q + " " : "") + it.name;
+          return (q ? q + " " : "") + nameOf(it);
         }),
       )
       .join("\n");
@@ -161,12 +165,12 @@ export default function IngredientsPanel({
                     type="button"
                     className={checked[key] ? "box on" : "box"}
                     aria-pressed={!!checked[key]}
-                    aria-label={it.name}
+                    aria-label={nameOf(it)}
                     onClick={() => setChecked((c) => ({ ...c, [key]: !c[key] }))}
                   />
                   <span className={checked[key] ? "ing-done" : undefined}>
                     {qty && <span className="qty">{qty} </span>}
-                    {it.name}
+                    {nameOf(it)}
                     {it.note && <span className="note-inline"> — {it.note}</span>}
                   </span>
                 </li>
@@ -185,7 +189,7 @@ export default function IngredientsPanel({
               addShopItems(
                 sections.flatMap((sec) =>
                   sec.items.map((it) => ({
-                    name: cleanIngredientName(it.name),
+                    name: cleanIngredientName(nameOf(it)),
                     quantity: lang === "he" ? heQty(scaleQty(it.qty, factor)) : scaleQty(it.qty, factor),
                     unit: lang === "he" ? heUnit(it.unit, scaleQty(it.qty, factor)) : it.unit,
                     aisle: aisleOf(it.name),

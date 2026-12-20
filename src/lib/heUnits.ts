@@ -104,3 +104,34 @@ export function qtyUnit(qty: string, unit: string, lang: "fr" | "he"): string {
   if (lang !== "he") return [qty, unit].filter(Boolean).join(" ").trim();
   return [heQty(qty), heUnit(unit, qty)].filter(Boolean).join(" ").trim();
 }
+
+// ---------- Singulier / pluriel des noms d'ingrédients (« 5 בצלים », « 1 בצל ») ----------
+import nounPairs from "./heNouns.json";
+
+const FORMS = new Map<string, { one: string; many: string }>();
+for (const [one, many] of nounPairs as [string, string][]) {
+  FORMS.set(one, { one, many });
+  FORMS.set(many, { one, many });
+}
+const ESC = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const NOUN_RE = new RegExp(
+  "(^|[\\s,(])(" +
+    [...FORMS.keys()].sort((a, b) => b.length - a.length).map(ESC).join("|") +
+    ")(?=$|[\\s,)])",
+  "g",
+);
+
+/** Met le nom hébreu au singulier ou au pluriel selon la quantité (seulement sans unité). */
+export function heName(name: string, qty: string, unit: string): string {
+  if (unit.trim() || !qty.trim()) return name;
+  const range = /[-–]|\bà\b|\bעד\b/.test(qty);
+  const n = firstNumber(qty);
+  let many: boolean;
+  if (/כמה|quelques/i.test(qty)) many = true;
+  else if (n === null) return name;
+  else many = n > 1 || range;
+  return name.replace(NOUN_RE, (_m, pre: string, w: string) => {
+    const f = FORMS.get(w)!;
+    return pre + (many ? f.many : f.one);
+  });
+}

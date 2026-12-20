@@ -14,7 +14,7 @@ import NotesPanel, { type NotesLabels } from "@/components/NotesPanel";
 import { getAccount } from "@/lib/auth";
 import { todoistToken } from "@/lib/todoist";
 import { estimateNutrition, type NutritionEstimate } from "@/lib/nutrition";
-import { qtyUnit } from "@/lib/heUnits";
+import { heName, qtyUnit } from "@/lib/heUnits";
 
 const RB = ["a", "b", "c", "d", "e", "f"];
 
@@ -69,7 +69,7 @@ function buildJsonLd(r: Recipe, lang: "fr" | "he", nutri: NutritionEstimate | nu
   const title = pick(r.title_fr, r.title_he, lang);
   const ingredients = r.ingredients.flatMap((sec) =>
     sec.items.map((it) =>
-      [qtyUnit(it.quantity, it.unit, lang), pick(it.name_fr, it.name_he, lang)].filter(Boolean).join(" ").trim(),
+      [qtyUnit(it.quantity, it.unit, lang), lang === "he" ? heName(pick(it.name_fr, it.name_he, lang), it.quantity, it.unit) : pick(it.name_fr, it.name_he, lang)].filter(Boolean).join(" ").trim(),
     ),
   );
   const steps = r.steps.flatMap((sec) =>
