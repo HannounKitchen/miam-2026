@@ -23,6 +23,7 @@ export type NotesLabels = {
   suggThanks: string;
   suggError: string;
   suggUnsent: string;
+  suggLockB: string;
   suggSending: string;
   demoNote: string;
   previewLabel: string;
@@ -99,12 +100,32 @@ export default function NotesPanel({
     setSDone(true);
   };
 
-  const suggBox = (
-    <div className={`notes sugg-card ${variant} ${userId ? "connected" : "locked"}`}>
+  const suggIcon = (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+    </svg>
+  );
+  // Visiteur : même aperçu flouté + invitation que « Mes notes »
+  const suggBox = !userId ? (
+    <div className={`notes sugg-card ${variant} locked`}>
       <div className="nt serif">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
-        </svg>
+        {suggIcon}
+        {L.suggTitle}
+      </div>
+      <div className="area">{L.suggPlaceholder}</div>
+      <div className="lock">
+        <span>
+          🔒 <b>{L.lockA}</b> {L.suggLockB}
+        </span>
+        <Link className="cbtn" href={`/connexion?next=${encodeURIComponent(`/recettes/${slug}`)}`}>
+          {L.connect}
+        </Link>
+      </div>
+    </div>
+  ) : (
+    <div className={`notes sugg-card ${variant} connected`}>
+      <div className="nt serif">
+        {suggIcon}
         {L.suggTitle}
       </div>
       <textarea
@@ -117,17 +138,14 @@ export default function NotesPanel({
           setSDone(false);
           setSErr(false);
         }}
-        onFocus={() => {
-          if (!userId) void sendSugg();
-        }}
         rows={3}
         maxLength={2000}
       />
       <div className="nfoot">
         <span className={`nstat ${sBusy ? "saving" : sErr ? "err" : sDone ? "saved" : ""}`} aria-live="polite">
-          {sBusy ? L.suggSending : sErr ? L.suggError : sDone ? `✓ ${L.suggThanks}` : userId && sugg.trim() ? L.suggUnsent : ""}
+          {sBusy ? L.suggSending : sErr ? L.suggError : sDone ? `✓ ${L.suggThanks}` : sugg.trim() ? L.suggUnsent : ""}
         </span>
-        <button type="button" className="nsave" onClick={sendSugg} disabled={!!userId && (sBusy || !sugg.trim())}>
+        <button type="button" className="nsave" onClick={sendSugg} disabled={sBusy || !sugg.trim()}>
           {L.suggSend}
         </button>
       </div>

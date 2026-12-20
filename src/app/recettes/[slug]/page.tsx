@@ -248,6 +248,7 @@ export default async function RecipePage({
     suggSend: he ? "שליחה" : "Envoyer",
     suggThanks: he ? "תודה, ההצעה נשלחה" : "Merci, suggestion envoyée",
     suggSending: he ? "שולח…" : "Envoi…",
+    suggLockB: he ? "כדי להציע שינוי במתכון." : "pour suggérer une modification.",
     suggUnsent: he ? "עדיין לא נשלח" : "Pas encore envoyé",
     suggError: he ? "השליחה נכשלה, נסו שוב" : "Envoi impossible, réessayez",
     demoNote: he
