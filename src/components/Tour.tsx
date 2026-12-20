@@ -160,7 +160,7 @@ function Demo({ kind }: { kind: Step["demo"] }) {
   }
 }
 
-export default function Tour({ lang }: { lang: "fr" | "he" }) {
+export default function Tour({ lang, auto = false }: { lang: "fr" | "he"; auto?: boolean }) {
   const router = useRouter();
   const pathname = usePathname();
   const [on, setOn] = useState(false);
@@ -181,8 +181,23 @@ export default function Tour({ lang }: { lang: "fr" | "he" }) {
     document.body.classList.remove("tour-on");
   }, []);
 
+  // Première visite (page d'accueil, visiteur non connecté) : la visite démarre toute seule, une seule fois
+  useEffect(() => {
+    if (!auto || pathname !== "/") return;
+    let seen = true;
+    try {
+      seen = !!localStorage.getItem("hk_tour_seen");
+    } catch {}
+    if (seen) return;
+    const id = window.setTimeout(() => window.dispatchEvent(new Event("hk:tour")), 1800);
+    return () => window.clearTimeout(id);
+  }, [auto, pathname]);
+
   useEffect(() => {
     const start = () => {
+      try {
+        localStorage.setItem("hk_tour_seen", "1");
+      } catch {}
       setI(0);
       setFinished(false);
       setOn(true);

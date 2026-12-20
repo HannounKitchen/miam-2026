@@ -110,7 +110,7 @@ export default async function RootLayout({
         <SiteFooter s={s} />
         <Fab label={s["fab.add"]} />
         <AddToHome lang={lang} />
-        <Tour lang={lang === "he" ? "he" : "fr"} />
+        <Tour lang={lang === "he" ? "he" : "fr"} auto={!account} />
         <Tracker lang={lang} loggedIn={!!account} disabled={isAdmin(account)} />
       </body>
     </html>
