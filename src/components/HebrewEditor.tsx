@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { saveHebrew, type HeInput } from "@/app/admin/actions";
 import type { IngredientSection, StepSection } from "@/lib/types";
 
@@ -43,15 +43,79 @@ export default function HebrewEditor({
     }
   };
   const touch = () => state !== "idle" && setState("idle");
+
+  // Historique annuler / rétablir : une rafale de frappes (500 ms) = une seule étape
+  const hist = useRef<{ past: HeInput[]; future: HeInput[]; burst: number | null }>({ past: [], future: [], burst: null });
+  const [, bump] = useState(0);
   const upd = (f: (d: HeInput) => void) => {
+    const h = hist.current;
+    if (h.burst === null) {
+      h.past.push(v);
+      if (h.past.length > 100) h.past.shift();
+      h.future = [];
+    } else {
+      window.clearTimeout(h.burst);
+    }
+    h.burst = window.setTimeout(() => {
+      h.burst = null;
+    }, 500);
     const d: HeInput = structuredClone(v);
     f(d);
     setV(d);
     touch();
   };
+  const undo = () => {
+    const h = hist.current;
+    const prev = h.past.pop();
+    if (!prev) return;
+    if (h.burst !== null) window.clearTimeout(h.burst);
+    h.burst = null;
+    h.future.push(v);
+    setV(prev);
+    touch();
+    bump((n) => n + 1);
+  };
+  const redo = () => {
+    const h = hist.current;
+    const next = h.future.pop();
+    if (!next) return;
+    h.past.push(v);
+    setV(next);
+    touch();
+    bump((n) => n + 1);
+  };
+
+  // Le bloc disparaît quand le clavier du téléphone est ouvert
+  const [kb, setKb] = useState(false);
+  useEffect(() => {
+    const vv = window.visualViewport;
+    const check = () => {
+      const a = document.activeElement as HTMLElement | null;
+      const typing = !!a && (a.tagName === "TEXTAREA" || a.tagName === "INPUT");
+      const shrunk = vv ? window.innerHeight - vv.height > 120 : false;
+      setKb((typing && window.matchMedia("(pointer: coarse)").matches) || shrunk);
+    };
+    const fo = () => setTimeout(check, 50);
+    window.addEventListener("focusin", check);
+    window.addEventListener("focusout", fo);
+    vv?.addEventListener("resize", check);
+    return () => {
+      window.removeEventListener("focusin", check);
+      window.removeEventListener("focusout", fo);
+      vv?.removeEventListener("resize", check);
+    };
+  }, []);
 
   return (
     <div className="he-ed">
+      <div className={kb ? "ed-undo kb" : "ed-undo"} role="toolbar" aria-label="Annuler / rétablir">
+        <button type="button" onClick={undo} disabled={hist.current.past.length === 0} aria-label="Annuler la dernière modification" title="Annuler">
+          ←
+        </button>
+        <button type="button" onClick={redo} disabled={hist.current.future.length === 0} aria-label="Rétablir" title="Rétablir">
+          →
+        </button>
+      </div>
       <section className="adm-card">
         <h2 className="serif">Titre et textes</h2>
         <Field label="Titre" ref_={fr.title} value={v.title} onChange={(s) => upd((d) => void (d.title = s))} />
