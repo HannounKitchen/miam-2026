@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 import { getLang } from "@/lib/i18n";
 import RecipeEditor from "@/components/RecipeEditor";
 import { buildEditorLabels } from "./labels";
@@ -15,6 +16,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function AddRecipePage() {
   const lang = await getLang();
   const account = await getAccount();
+  if (!account) redirect("/connexion?next=/ajouter"); // visiteur non connecté : connexion d'abord, puis retour ici
   const he = lang === "he";
 
   const labels = await buildEditorLabels(he);
