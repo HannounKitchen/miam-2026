@@ -63,17 +63,31 @@ export default function AddToHome({ lang }: { lang: Lang }) {
     const ios = /iphone|ipad|ipod/i.test(ua) && !/crios|fxios/i.test(ua);
     setIsIOS(ios);
 
+    // Quand la proposer : jamais pendant le choix de langue ni la visite guidée ; ensuite on laisse le visiteur respirer
+    let timer = 0;
+    const arm = (ms: number) => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        if (due()) setShow(true);
+      }, ms);
+    };
+    const firstVisit = !/(?:^|; )hk_lang=(fr|he)/.test(document.cookie);
+    if (!firstVisit) arm(6000); // visiteur déjà venu : quelques secondes après l'arrivée
+    const onLangChosen = () => arm(20000); // première visite sans visite guidée (page recette) : un peu plus tard
+    const onTourStart = () => {
+      window.clearTimeout(timer);
+      setShow(false);
+    };
+    const onTourDone = () => arm(45000); // 45 s après la fin de la visite guidée
+    window.addEventListener("hk:langchosen", onLangChosen);
+    window.addEventListener("hk:tour", onTourStart);
+    window.addEventListener("hk:tourdone", onTourDone);
+
     const onBIP = (e: Event) => {
       e.preventDefault();
       setDeferred(e as BIPEvent);
-      if (due()) setTimeout(() => setShow(true), 2500);
     };
     window.addEventListener("beforeinstallprompt", onBIP);
-
-    // iOS : pas d'évènement → on propose après un délai si non refusé
-    if (ios && due()) {
-      setTimeout(() => setShow(true), 2500);
-    }
 
     // Réouverture depuis le menu (toujours afficher, instructions génériques au besoin)
     const onForce = () => {
@@ -86,6 +100,10 @@ export default function AddToHome({ lang }: { lang: Lang }) {
       window.removeEventListener("beforeinstallprompt", onBIP);
       window.removeEventListener("hk:install", onForce);
       window.removeEventListener("appinstalled", onInstalled);
+      window.removeEventListener("hk:langchosen", onLangChosen);
+      window.removeEventListener("hk:tour", onTourStart);
+      window.removeEventListener("hk:tourdone", onTourDone);
+      window.clearTimeout(timer);
     };
   }, []);
 

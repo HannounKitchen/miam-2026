@@ -201,6 +201,7 @@ export default function Tour({ lang, auto = false }: { lang: "fr" | "he"; auto?:
     targetRef.current?.classList.remove("tour-zoom");
     targetRef.current = null;
     document.body.classList.remove("tour-on");
+    window.dispatchEvent(new Event("hk:tourdone")); // la bannière « écran d'accueil » peut alors se préparer
   }, []);
 
   // Première visite (page d'accueil, visiteur non connecté) : la visite démarre toute seule, une seule fois,
@@ -238,8 +239,6 @@ export default function Tour({ lang, auto = false }: { lang: "fr" | "he"; auto?:
     const start = () => {
       try {
         localStorage.setItem("hk_tour_seen", "1");
-        // la visite présente déjà « écran d'accueil » : on ne repropose la bannière que dans 7 jours
-        localStorage.setItem("hk_a2hs_dismissed", String(Date.now()));
       } catch {}
       document.cookie = `hk_tour_seen=1; max-age=${395 * 24 * 3600}; path=/; SameSite=Lax; Secure`;
       setI(0);

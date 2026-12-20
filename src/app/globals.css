@@ -1185,17 +1185,22 @@ body.tour-on .a2hs{display:none}
 /* ---------- Choix de la langue (première visite) ---------- */
 .gate-ov{position:fixed;inset:0;z-index:400;background:rgba(36,22,12,.7);backdrop-filter:blur(6px);display:grid;place-items:center;padding:20px;animation:gateIn .35s ease both}
 @keyframes gateIn{from{opacity:0}to{opacity:1}}
-.gate-card{background:var(--panel);border-radius:26px;padding:30px 28px 28px;max-width:420px;width:100%;text-align:center;box-shadow:0 34px 80px -24px rgba(0,0,0,.65);animation:tourPop .5s cubic-bezier(.3,1.3,.4,1) both}
-.gate-logo{font-size:22px;font-weight:600;margin-bottom:16px}
+.gate-card{background:var(--panel);border-radius:28px;padding:28px 26px 26px;max-width:430px;width:100%;text-align:center;box-shadow:0 34px 80px -24px rgba(0,0,0,.65);animation:tourPop .5s cubic-bezier(.3,1.3,.4,1) both}
+.gate-logo{font-size:21px;font-weight:600;margin-bottom:18px;letter-spacing:-.01em}
 .gate-logo b{color:var(--accent)}
-.gate-t{font-family:"Fraunces",serif;font-size:23px;line-height:1.2;margin:0;letter-spacing:-.01em}
-.gate-s{font-size:16px;color:var(--muted);margin:4px 0 0}
-.gate-t.he{font-family:"Frank Ruhl Libre",serif;margin-top:16px;font-size:22px}
-.gate-s.he{font-family:"Heebo",sans-serif}
-.gate-btns{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:24px}
-.gate-btns button{display:flex;flex-direction:column;align-items:center;gap:10px;background:var(--accent-soft);border:2px solid transparent;border-radius:18px;padding:18px 10px;font:inherit;font-size:19px;font-weight:600;color:var(--ink);cursor:pointer;transition:transform .18s,border-color .18s,background .18s}
-.gate-btns button:hover{border-color:var(--accent);background:#fff;transform:translateY(-3px)}
-.gate-btns button svg{border-radius:4px;box-shadow:0 0 0 1px rgba(0,0,0,.12)}
-.gate-btns button:nth-child(2) span{font-family:"Heebo",sans-serif}
+.gate-lang{display:flex;flex-direction:column;gap:5px}
+.gate-t{margin:0;font-size:22px;line-height:1.25;font-weight:600;color:var(--ink);letter-spacing:-.01em;font-family:"Fraunces",serif}
+.gate-s{margin:0;font-size:16px;line-height:1.35;font-weight:400;color:var(--muted);font-family:"Geist",system-ui,sans-serif}
+.gate-lang.he .gate-t{font-family:"Frank Ruhl Libre",serif;font-size:24px;font-weight:700;letter-spacing:0}
+.gate-lang.he .gate-s{font-family:"Heebo",sans-serif;font-size:16px}
+.gate-sep{height:1px;background:linear-gradient(90deg,transparent,var(--line),transparent);margin:16px auto;width:70%}
+.gate-btns{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:22px}
+.gate-btns button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:var(--accent-soft);border:2px solid transparent;border-radius:18px;padding:18px 10px 16px;font:inherit;color:var(--ink);cursor:pointer;transition:transform .18s,border-color .18s,background .18s,box-shadow .18s}
+.gate-btns button:hover{border-color:var(--accent);background:#fff;transform:translateY(-3px);box-shadow:0 10px 22px -12px rgba(180,83,26,.5)}
+.gate-flag{display:flex;align-items:center;justify-content:center;height:34px}
+.gate-flag svg{border-radius:4px;box-shadow:0 0 0 1px rgba(0,0,0,.12)}
+.gate-lbl{font-size:19px;line-height:1.2;font-weight:600;font-family:"Geist",system-ui,sans-serif}
+.gate-btns button:nth-child(2) .gate-lbl{font-family:"Heebo",sans-serif;font-size:20px}
 body.gate-on .a2hs{display:none}
 .td-search,.td-notes{direction:ltr}.td-search .td-res{direction:ltr}
+.gate-t{text-wrap:balance}

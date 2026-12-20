@@ -34,8 +34,6 @@ export default function LangGate({ skip = false }: { skip?: boolean }) {
     document.cookie = `hk_lang=${l};path=/;max-age=31536000;samesite=lax`;
     try {
       localStorage.setItem("hk_lang", l);
-      // la bannière « écran d'accueil » n'arrive pas en même temps : prochaine proposition dans 7 jours
-      localStorage.setItem("hk_a2hs_dismissed", String(Date.now()));
     } catch {}
     setShow(false);
     document.body.classList.remove("gate-on");
@@ -50,21 +48,26 @@ export default function LangGate({ skip = false }: { skip?: boolean }) {
         <div className="gate-logo serif">
           Hannoun&apos;s <b>Kitchen</b>
         </div>
-        <h2 className="gate-t">Première fois sur notre site ?</h2>
-        <p className="gate-s">Choisissez votre langue</p>
-        <h2 className="gate-t he" dir="rtl">פעם ראשונה באתר שלנו?</h2>
-        <p className="gate-s he" dir="rtl">בחרו את השפה שלכם</p>
+        <div className="gate-lang">
+          <h2 className="gate-t">Première fois sur notre&nbsp;site&nbsp;?</h2>
+          <p className="gate-s">Choisissez votre langue</p>
+        </div>
+        <div className="gate-sep" aria-hidden />
+        <div className="gate-lang he" dir="rtl">
+          <h2 className="gate-t">פעם ראשונה באתר&nbsp;שלנו?</h2>
+          <p className="gate-s">בחרו את השפה שלכם</p>
+        </div>
         <div className="gate-btns">
           <button type="button" onClick={() => choose("fr")}>
-            <svg viewBox="0 0 3 2" width="42" height="28" aria-hidden>
+            <span className="gate-flag"><svg viewBox="0 0 3 2" width="44" height="29" aria-hidden>
               <rect width="3" height="2" fill="#fff" />
               <rect width="1" height="2" fill="#0055A4" />
               <rect x="2" width="1" height="2" fill="#EF4135" />
-            </svg>
-            <span>Français</span>
+            </svg></span>
+            <span className="gate-lbl">Français</span>
           </button>
           <button type="button" onClick={() => choose("he")}>
-            <svg viewBox="0 0 220 160" width="42" height="31" aria-hidden>
+            <span className="gate-flag"><svg viewBox="0 0 220 160" width="44" height="32" aria-hidden>
               <rect width="220" height="160" fill="#fff" />
               <rect y="22" width="220" height="26" fill="#1e40af" />
               <rect y="112" width="220" height="26" fill="#1e40af" />
@@ -72,8 +75,8 @@ export default function LangGate({ skip = false }: { skip?: boolean }) {
                 <path d="M110 52 L134 94 L86 94 Z" />
                 <path d="M110 108 L134 66 L86 66 Z" />
               </g>
-            </svg>
-            <span dir="rtl">עברית</span>
+            </svg></span>
+            <span className="gate-lbl" dir="rtl">עברית</span>
           </button>
         </div>
       </div>
