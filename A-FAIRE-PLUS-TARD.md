@@ -4,6 +4,10 @@ _Liste complète de tout ce que tu m'as demandé de noter depuis le début du pr
 
 ## 📌 À FAIRE PLUS TARD — liste consolidée (tout ce que tu m'as dit de noter depuis le début)
 
+**E-mails d'acceptation de recette — service d'envoi (noté le 20 déc. 2026, Noam le fera plus tard ; rappel prévu à 19 h)**
+- Le code est prêt (modération → e-mail à l'auteur avec la liste des modifications). Il manque : 1) la migration `0011` (lecture de l'e-mail de l'auteur) ; 2) un compte **Resend** (resend.com, gratuit jusqu'à 100 e-mails/jour) ; 3) Vercel → Environment Variables : `RESEND_API_KEY` (et plus tard `MAIL_FROM` avec un domaine vérifié) puis redéployer.
+- Sans domaine vérifié, Resend n'envoie qu'à l'adresse du propriétaire du compte : à vérifier avec `miam.hannoun.net`.
+
 **Todoist — activer la connexion (noté le 20 déc. 2026, Noam le fera plus tard)**
 - Le code est prêt (Gestion du compte → Applications ; envoi d'une tâche par article). Il manque les clés.
 - 1) `developer.todoist.com/appconsole.html` → créer l'app « Hannoun's Kitchen ». 2) « OAuth redirect URL » = `https://miam-2026.vercel.app/api/todoist/callback`. 3) Copier identifiant + secret client (ne pas les écrire dans le chat). 4) Vercel → Settings → Environment Variables : `TODOIST_CLIENT_ID` et `TODOIST_CLIENT_SECRET`, puis redéployer.
