@@ -6,6 +6,7 @@ import { getSliderSettings } from "@/lib/siteSettings";
 import SiteFooter from "@/components/SiteFooter";
 import Fab from "@/components/Fab";
 import AddToHome from "@/components/AddToHome";
+import Tour from "@/components/Tour";
 import { getAccount, isAdmin } from "@/lib/auth";
 import Tracker from "@/components/Tracker";
 import { SITE } from "@/lib/site";
@@ -109,6 +110,7 @@ export default async function RootLayout({
         <SiteFooter s={s} />
         <Fab label={s["fab.add"]} />
         <AddToHome lang={lang} />
+        <Tour lang={lang === "he" ? "he" : "fr"} />
         <Tracker lang={lang} loggedIn={!!account} disabled={isAdmin(account)} />
       </body>
     </html>

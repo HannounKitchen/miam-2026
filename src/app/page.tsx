@@ -13,6 +13,7 @@ import { getLang, uiStrings, pick } from "@/lib/i18n";
 import RecipeCard from "@/components/RecipeCard";
 import Rail from "@/components/Rail";
 import RandomButton from "@/components/RandomButton";
+import TourButton from "@/components/TourButton";
 import { mergeHolidays } from "@/lib/holidays";
 import { categoryIcon } from "@/lib/categoryIcons";
 
@@ -69,6 +70,7 @@ export default async function Home() {
           {randomSlugs.length > 0 && (
             <RandomButton slugs={randomSlugs} label={s["home.random"]} />
           )}
+          <TourButton label={lang === "he" ? "סיור מודרך" : "Visite guidée"} />
         </div>
       </div>
 
