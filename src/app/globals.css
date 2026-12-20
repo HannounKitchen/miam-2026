@@ -1219,3 +1219,6 @@ body.gate-on .a2hs{display:none}
 .tour-foot .tour-back{order:0}
 .recipe .notes.sugg-card .narea{background:#f3f0ea}.recipe .notes.sugg-card .narea:focus{background:var(--panel)}
 .recipe .notes.sugg-card .narea{background:#eceae5;border-color:#e2ddd3}.recipe .notes.sugg-card .narea::placeholder{color:#8a8176}.recipe .notes.sugg-card .narea:focus{background:var(--panel);border-color:var(--accent)}
+/* annuler / rétablir : compact, à gauche, pour ne plus cacher les boutons image / lien / supprimer (à droite) */
+.ed-undo{right:auto;left:8px;bottom:84px;gap:2px;padding:3px;opacity:.94}
+.ed-undo button{width:36px;height:36px;font-size:19px}
