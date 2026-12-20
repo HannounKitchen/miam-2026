@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import { getLang } from "@/lib/i18n";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -71,6 +72,14 @@ export default async function AboutPage() {
   return (
     <div className="wrap">
       <div className="ap-banner">
+        <Image
+          src="/img/famille-cuisine.jpg"
+          alt={c.bannerLabel}
+          fill
+          priority
+          sizes="(max-width: 1200px) 100vw, 1200px"
+          style={{ objectFit: "cover", objectPosition: "center 12%" }}
+        />
         <div className="ph-label">{c.bannerLabel}</div>
       </div>
 
