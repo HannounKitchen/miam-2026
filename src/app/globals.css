@@ -372,8 +372,8 @@ nav.links .season-link:hover .season-arr{transform:translateX(3px)}
 .recipe .stats .tx{display:flex;flex-direction:column;min-width:0}
 .recipe .stats .k{font-size:10.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
 .recipe .stats .v{font-family:"Fraunces",serif;font-size:16px;font-weight:600;line-height:1.2;white-space:nowrap}
-.recipe .nutri-note{font-size:12px;color:var(--muted);margin-top:11px;display:flex;align-items:center;gap:6px}
-.recipe .nutri-note svg{width:13px;height:13px;flex:none;opacity:.7}
+.recipe .nutri-note{font-size:12px;color:var(--muted);margin-top:11px;display:block;text-align:center;line-height:1.5;text-wrap:balance}
+.recipe .nutri-note svg{width:13px;height:13px;opacity:.7;display:inline-block;vertical-align:-2px;margin-inline-end:6px}
 .recipe .layout{display:grid;grid-template-columns:340px 1fr;gap:40px;margin-top:40px;align-items:start}
 .recipe .side{display:flex;flex-direction:column;gap:18px}
 .recipe .panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px}

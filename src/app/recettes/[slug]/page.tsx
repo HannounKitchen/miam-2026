@@ -181,8 +181,8 @@ export default async function RecipePage({
       lang === "he" ? `ל-${n} ${t("unit.servings", lang)}` : `Pour ${n} ${t("unit.servings", lang)}`,
     nutri:
       lang === "he"
-        ? "קלוריות וחלבונים מוערכים אוטומטית, לכל מנה."
-        : "Calories et protéines estimées automatiquement, par portion.",
+        ? "קלוריות וחלבונים מוערכים אוטומטית, לכל מנה. ייתכנו טעויות."
+        : "Calories et protéines estimées automatiquement, par portion. Il se peut qu'il y ait des erreurs.",
     others: lang === "he" ? "עוד מתכונים לגלות" : "D'autres recettes à découvrir",
     othersSub:
       lang === "he"
