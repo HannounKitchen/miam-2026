@@ -4,6 +4,10 @@ _Liste complète de tout ce que tu m'as demandé de noter depuis le début du pr
 
 ## 📌 À FAIRE PLUS TARD — liste consolidée (tout ce que tu m'as dit de noter depuis le début)
 
+**Traduction automatique en hébreu des nouvelles recettes (noté le 20 déc. 2026, Noam crée la clé ce soir à 20 h)**
+- Aujourd'hui l'éditeur ne remplit que le français ; les champs hébreux restent vides. À construire après la validation des 126 recettes : bouton « Traduire en hébreu » (éditeur + modération), relecture avant publication, mêmes règles que les recettes existantes (impératif pluriel, « ס״מ », « 180 מעלות »).
+- Il manque : une clé API Anthropic (console.anthropic.com → API keys) à coller par Noam dans Vercel → `ANTHROPIC_API_KEY` (jamais dans le chat). Modèle retenu : **Sonnet 5.5** (qualité largement suffisante pour traduire, moitié moins cher qu'Opus).
+
 **E-mails d'acceptation de recette — service d'envoi (noté le 20 déc. 2026, Noam le fera plus tard ; rappel prévu à 19 h)**
 - Le code est prêt (modération → e-mail à l'auteur avec la liste des modifications). Il manque : 1) la migration `0011` (lecture de l'e-mail de l'auteur) ; 2) un compte **Resend** (resend.com, gratuit jusqu'à 100 e-mails/jour) ; 3) Vercel → Environment Variables : `RESEND_API_KEY` (et plus tard `MAIL_FROM` avec un domaine vérifié) puis redéployer.
 - Sans domaine vérifié, Resend n'envoie qu'à l'adresse du propriétaire du compte : à vérifier avec `miam.hannoun.net`.

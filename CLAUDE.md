@@ -16,7 +16,7 @@ Refonte complète du site de recettes miam.hannoun.net (WordPress + Delicious Re
 - Pas de version imprimable. Notes/commentaires publics et favoris : hors V1.
 - **SEO = objectif majeur** : aujourd'hui le site ne remonte pas sur « Hannoun's Kitchen » / « miam hannoun » (des sites arabes sans rapport sortent). Le nouveau site doit arriver en tête sur son propre nom. Données structurées Recipe, sitemap, Search Console, redirections, titres/descriptions optimisés.
 - Accueil : **slider de recettes mises en avant** choisies par Noam depuis l'admin (ex. sélections par fêtes juives). Pas de filtre Lait/Viande/Neutre. Aucun e-mail OVH à préserver.
-- IA : API Claude (Opus 5.5 pour l'admin : import, traduction ; Haiku 5.5 pour les visiteurs, avec limite d'usage).
+- IA : API Claude (Sonnet 5.5 pour l'admin : traduction, import ; Opus 5.5 seulement si la qualité l'exige ; Haiku 5.5 pour les visiteurs, avec limite d'usage).
 - Photos compressées automatiquement (côté téléphone à l'envoi + optimisation à l'affichage).
 - Liste de courses exportable vers Todoist.
 - Pas de date de lancement : publier quand c'est parfait.
