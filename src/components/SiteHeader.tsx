@@ -30,7 +30,26 @@ export default function SiteHeader({
   const initial = (shown[0] ?? "?").toUpperCase();
   const admin = account?.role === "admin" || account?.role === "super_admin";
   const [open, setOpen] = useState(false);
-  const close = () => setOpen(false);
+  const [lockMsg, setLockMsg] = useState(false);
+  const close = () => {
+    setOpen(false);
+    setLockMsg(false);
+  };
+  // Pages du compte : grisées tant que le visiteur n'est pas connecté
+  const locked = !account;
+  const lockProps = (href: string) =>
+    locked
+      ? {
+          href,
+          className: "locked",
+          "aria-disabled": true as const,
+          onClick: (e: React.MouseEvent) => {
+            e.preventDefault();
+            e.stopPropagation();
+            setLockMsg(true);
+          },
+        }
+      : { href };
 
   return (
     <>
@@ -41,7 +60,7 @@ export default function SiteHeader({
           </Link>
           <nav className="links">
             <Link className="daily-link" href="/categories/quotidien">
-              {lang === "he" ? "יומיומי" : "Quotidien"}
+              {lang === "he" ? "מתכונים יומיומיים" : "Recettes du quotidien"}
             </Link>
             <Link className="season-link" href="/categories">
               <span className="season-star">✦</span>
@@ -103,7 +122,7 @@ export default function SiteHeader({
               <circle cx="12" cy="12" r="4" />
               <path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4" />
             </svg>
-            {lang === "he" ? "יומיומי" : "Quotidien"}
+            {lang === "he" ? "מתכונים יומיומיים" : "Recettes du quotidien"}
           </Link>
           <Link href="/a-propos">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -115,26 +134,26 @@ export default function SiteHeader({
           </Link>
 
           <div className="sep" />
-          <Link href="/mes-recettes">
+          <Link {...lockProps("/mes-recettes")}>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M4 5h16M4 12h16M4 19h10" />
             </svg>
             {lang === "he" ? "המתכונים שלי" : "Mes recettes"}
           </Link>
-          <Link href="/mes-favoris">
+          <Link {...lockProps("/mes-favoris")}>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round">
               <path d="M12 3l2.7 5.8 6.3.8-4.7 4.3 1.3 6.3L12 17.8 6.1 20.6l1.3-6.3L2.7 9.6l6.3-.8z" />
             </svg>
             {lang === "he" ? "המועדפים שלי" : "Mes favoris"}
           </Link>
-          <Link href="/liste-courses">
+          <Link {...lockProps("/liste-courses")}>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <circle cx="9" cy="20" r="1.4" /><circle cx="18" cy="20" r="1.4" />
               <path d="M2 3h2.2l2.2 12.3a1.5 1.5 0 0 0 1.5 1.2h8.6a1.5 1.5 0 0 0 1.5-1.2L20 7H5.5" />
             </svg>
             {lang === "he" ? "רשימת הקניות שלי" : "Ma liste de courses"}
           </Link>
-          <Link href="/gestion-compte">
+          <Link {...lockProps("/gestion-compte")}>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <circle cx="12" cy="8" r="4" />
               <path d="M4 20c0-4 4-6 8-6s8 2 8 6" />
@@ -184,7 +203,12 @@ export default function SiteHeader({
           </>
         ) : (
           <>
-            <Link className="acct" href="/connexion" onClick={close}>
+            {lockMsg && (
+              <p className="lock-msg" role="alert">
+                {he ? "התחברו כדי להשתמש באזור האישי." : "Connectez-vous pour accéder à votre espace personnel."}
+              </p>
+            )}
+            <Link className={`acct${lockMsg ? " attn" : ""}`} href="/connexion" onClick={close}>
               <div className="av">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <circle cx="12" cy="8" r="4" />
@@ -192,7 +216,7 @@ export default function SiteHeader({
                 </svg>
               </div>
               <div>
-                <b>{s["drawer.signIn"]}</b>
+                <b>{he ? "התחברות עם Google" : "Se connecter avec Google"}</b>
                 <small>{s["drawer.signInSub"]}</small>
               </div>
             </Link>

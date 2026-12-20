@@ -946,3 +946,9 @@ nav.links .daily-link:hover{color:var(--accent-deep)}
 .drawer .signout-form{margin-top:8px}
 @media (max-height:700px){.drawer a,.drawer .dnav-btn{padding:6px 12px;font-size:15px}.drawer .acct small{display:none}}
 .drawer .acct,.drawer .connect-pitch + .acct{margin-top:14px}
+.drawer a.locked{opacity:.42;cursor:not-allowed}
+.drawer a.locked:hover{background:none;color:inherit}
+.drawer .lock-msg{margin:12px 2px 0;font-size:13.5px;line-height:1.4;color:#b4452f;background:#fbe9e5;border-radius:10px;padding:9px 12px}
+.drawer .acct.attn{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.drawer .acct small{line-height:1.35}
+@media (max-height:700px){.drawer .acct small{display:block}}
