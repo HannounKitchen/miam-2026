@@ -4,6 +4,12 @@ _Liste complète de tout ce que tu m'as demandé de noter depuis le début du pr
 
 ## 📌 À FAIRE PLUS TARD — liste consolidée (tout ce que tu m'as dit de noter depuis le début)
 
+**Connexion Google — nom affiché (noté le 20 déc. 2026, Noam le fera plus tard)**
+- L'écran Google affiche « to continue to ygygjjmvsnusfcuwfegf.supabase.co » au lieu de « Hannoun's Kitchen ».
+- Solution gratuite : Google Cloud → **Branding** : nom de l'app, e-mail d'assistance, logo (carré, 120 px), page d'accueil `https://miam-2026.vercel.app`, lien **politique de confidentialité**, domaine autorisé `vercel.app`, puis demander la **validation de la marque** (quelques heures à quelques jours).
+- Côté Claude à préparer : page **/confidentialite** (2 phrases : Google sert seulement à t'identifier, pas de cookies de suivi) + logo carré 120 px.
+- Alternative payante (non recommandée pour l'instant) : domaine personnalisé Supabase (~10 $/mois), ex. `auth.hannoun.net`.
+
 **Espace admin / Ajouter une recette (Phase 5)**
 - Éditeur de recettes (mobile + ordinateur), connexion admin, brouillon / aperçu / publication
 - Envoi de photos avec compression automatique ; « Ajouter une photo » dans les étapes aussi
