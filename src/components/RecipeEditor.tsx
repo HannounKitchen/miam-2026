@@ -6,6 +6,7 @@ import { saveRecipe, type Intent, type SaveInput } from "@/app/ajouter/actions";
 import { approveWithEdits } from "@/app/admin/actions";
 import type { EditorInitial } from "@/lib/editorInitial";
 import { uploadPhoto } from "@/lib/photoUpload";
+import PhotoWeight from "./PhotoWeight";
 
 export type EditorLabels = {
   photo: string;
@@ -782,6 +783,7 @@ export default function RecipeEditor({
             </label>
           </div>
         </div>
+        {photo && <PhotoWeight src={photo} he={L.isHe} />}
         {photo && (
           <button type="button" className="ed-photo-rm" onClick={() => setPhoto(null)}>
             {L.photoRemove}
@@ -1043,6 +1045,7 @@ export default function RecipeEditor({
                       <div className="ed-stepimg">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img src={r.photo} alt="" />
+                        <PhotoWeight src={r.photo} he={L.isHe} />
                         <button type="button" onClick={() => editRow(setSteps, g.id, r.id, { photo: null })}>
                           {L.photoRemove}
                         </button>

@@ -1226,3 +1226,7 @@ body.gate-on .a2hs{display:none}
 .ed-undo{bottom:calc(52px + env(safe-area-inset-bottom))}
 .ed-undo{bottom:calc(24px + env(safe-area-inset-bottom))}
 .ed-undo{bottom:calc(6px + env(safe-area-inset-bottom))}
+.ed-photo-wt{font-size:13px;color:var(--muted);margin:8px 0 0}
+.ed-photo-wt b{color:var(--ink);font-weight:600}
+.ed-photo-wt.big b{color:#b5482f}
+.ed-photo-wt span{opacity:.8}
