@@ -6,9 +6,7 @@ import { getAccount, isAdmin } from "@/lib/auth";
 import AdminTabs from "@/components/AdminTabs";
 import {
   addFeatured,
-  approveRecipe,
   moveFeatured,
-  rejectRecipe,
   removeFeatured,
   unpublishRecipe,
 } from "./actions";
@@ -30,7 +28,7 @@ type R = {
 const fmt = (d: string) =>
   new Date(d).toLocaleDateString("fr-FR", { day: "numeric", month: "short", year: "numeric" });
 
-export default async function AdminPage() {
+export default async function AdminPage({ searchParams }: { searchParams: Promise<{ modere?: string; mail?: string }> }) {
   const me = await getAccount();
   if (!me) redirect("/connexion?next=/admin");
   if (!isAdmin(me)) {
@@ -71,6 +69,13 @@ export default async function AdminPage() {
     (p.data ?? []).forEach((x) => names.set(x.id as string, (x.display_name as string) || "Membre"));
   }
 
+  const sp = await searchParams;
+  const mailTxt: Record<string, string> = {
+    sent: "L'auteur a reçu un e-mail.",
+    off: "E-mail non envoyé : l'envoi d'e-mails n'est pas encore activé.",
+    none: "E-mail non envoyé : adresse de l'auteur introuvable.",
+    failed: "L'e-mail n'a pas pu être envoyé.",
+  };
   const count = (s: string) => recipes.filter((r) => r.status === s).length;
 
   return (
@@ -82,6 +87,9 @@ export default async function AdminPage() {
       </header>
 
       <AdminTabs active="gestion" />
+
+      {sp.modere === "ok" && <p className="ed-flash">✓ Recette approuvée. {mailTxt[sp.mail ?? ""] ?? ""}</p>}
+      {sp.modere === "refuse" && <p className="ed-flash">Recette refusée : elle est repassée en privé chez son auteur.</p>}
 
       <div className="adm-stats">
         <div><b>{published.length}</b><span>publiées</span></div>
@@ -106,15 +114,7 @@ export default async function AdminPage() {
                   </small>
                 </div>
                 <div className="adm-acts">
-                  <form action={approveRecipe}>
-                    <input type="hidden" name="id" value={r.id} />
-                    <button className="adm-btn ok" type="submit">Approuver</button>
-                  </form>
-                  <form action={rejectRecipe} className="adm-rej">
-                    <input type="hidden" name="id" value={r.id} />
-                    <input name="note" placeholder="Motif (ex. : non casher)" maxLength={300} />
-                    <button className="adm-btn no" type="submit">Refuser</button>
-                  </form>
+                  <Link className="adm-btn ok" href={`/admin/moderer/${r.id}`}>Modérer</Link>
                 </div>
               </li>
             ))}

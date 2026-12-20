@@ -996,3 +996,9 @@ a.pbtn[aria-disabled="true"]{opacity:.55}
 @media (max-width:760px){.st-two,.st-three{grid-template-columns:1fr}.adm-stats.st-grid{grid-template-columns:repeat(2,1fr)}}
 .st-skel{height:78px;border-radius:14px;background:linear-gradient(90deg,var(--accent-soft),#fff7ec,var(--accent-soft));background-size:200% 100%;animation:st-shim 1.2s linear infinite}
 @keyframes st-shim{to{background-position:-200% 0}}
+.mod-wlist{list-style:none;margin:0 0 8px;padding:0;display:grid;gap:6px}
+.mod-wlist li{display:flex;justify-content:space-between;gap:12px;padding:8px 12px;border-radius:10px;background:#faf6ef;font-size:.92rem}
+.mod-wlist li.big{background:#fcebd9;color:#a4531a}
+.mod-reject{margin-top:22px}
+.ed-mod textarea{width:100%;margin-top:10px}
+a.adm-btn{display:inline-block;text-decoration:none;text-align:center}

@@ -2,7 +2,9 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { saveRecipe, type Intent } from "@/app/ajouter/actions";
+import { saveRecipe, type Intent, type SaveInput } from "@/app/ajouter/actions";
+import { approveWithEdits } from "@/app/admin/actions";
+import type { EditorInitial } from "@/lib/editorInitial";
 import { uploadPhoto } from "@/lib/photoUpload";
 
 export type EditorLabels = {
@@ -259,36 +261,43 @@ export type EditorAccount = { id: string; admin: boolean } | null;
 export default function RecipeEditor({
   labels: L,
   account = null,
+  initial = null,
+  moderation = null,
 }: {
   labels: EditorLabels;
   account?: EditorAccount;
+  /** Modération : valeurs de départ = la recette proposée. */
+  initial?: EditorInitial | null;
+  moderation?: { recipeId: string; authorName: string } | null;
 }) {
   const files = useRef(new Map<string, File>()); // blob: -> fichier choisi
   const uploaded = useRef(new Map<string, string>()); // blob: -> URL publique (évite de renvoyer 2 fois)
-  const recipeId = useRef<string | null>(null);
+  const recipeId = useRef<string | null>(initial?.id ?? null);
+  const [modMsg, setModMsg] = useState("");
+  const [modDone, setModDone] = useState<{ slug: string; mail: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const [needLogin, setNeedLogin] = useState(false);
   const [savedSlug, setSavedSlug] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
-  const nextId = useRef(10);
-  const [photo, setPhoto] = useState<string | null>(null);
-  const [title, setTitle] = useState("");
-  const [desc, setDesc] = useState("");
-  const [prep, setPrep] = useState<Time>({ h: "", m: "" });
-  const [cook, setCook] = useState<Time>({ h: "", m: "" });
-  const [rest, setRest] = useState<Time>({ h: "", m: "" });
-  const [servings, setServings] = useState("");
-  const [difficulty, setDifficulty] = useState("easy");
-  const [fetes, setFetes] = useState<string[]>([]);
-  const [origins, setOrigins] = useState<string[]>([]);
-  const [categories, setCategories] = useState<string[]>([]);
-  const [ings, setIngs] = useState<Group[]>([
-    { id: 1, name: "", rows: [{ id: 2, text: "" }, { id: 3, text: "" }, { id: 4, text: "" }] },
-  ]);
-  const [steps, setSteps] = useState<Group[]>([
-    { id: 5, name: "", rows: [{ id: 6, text: "" }, { id: 7, text: "" }] },
-  ]);
-  const [tip, setTip] = useState("");
+  const nextId = useRef(initial ? 5000 : 10);
+  const [photo, setPhoto] = useState<string | null>(initial?.photo ?? null);
+  const [title, setTitle] = useState(initial?.title ?? "");
+  const [desc, setDesc] = useState(initial?.desc ?? "");
+  const [prep, setPrep] = useState<Time>(initial?.prep ?? { h: "", m: "" });
+  const [cook, setCook] = useState<Time>(initial?.cook ?? { h: "", m: "" });
+  const [rest, setRest] = useState<Time>(initial?.rest ?? { h: "", m: "" });
+  const [servings, setServings] = useState(initial?.servings ?? "");
+  const [difficulty, setDifficulty] = useState<string>(initial?.difficulty ?? "easy");
+  const [fetes, setFetes] = useState<string[]>(initial?.fetes ?? []);
+  const [origins, setOrigins] = useState<string[]>(initial?.origins ?? []);
+  const [categories, setCategories] = useState<string[]>(initial?.categories ?? []);
+  const [ings, setIngs] = useState<Group[]>(
+    initial?.ings ?? [{ id: 1, name: "", rows: [{ id: 2, text: "" }, { id: 3, text: "" }, { id: 4, text: "" }] }],
+  );
+  const [steps, setSteps] = useState<Group[]>(
+    initial?.steps ?? [{ id: 5, name: "", rows: [{ id: 6, text: "" }, { id: 7, text: "" }] }],
+  );
+  const [tip, setTip] = useState(initial?.tip ?? "");
   const [flash, setFlash] = useState("");
   const [dragId, setDragId] = useState<number | null>(null);
   const [over, setOver] = useState<{ id: number; after: boolean } | null>(null);
@@ -511,7 +520,7 @@ export default function RecipeEditor({
         for (const r of g.rows) rows.push({ text: r.text, photo: await up(r.photo), link: r.link ?? null });
         stepsOut.push({ name: g.name, rows });
       }
-      const res = await saveRecipe({
+      const input: SaveInput = {
         id: recipeId.current,
         intent,
         title,
@@ -528,7 +537,18 @@ export default function RecipeEditor({
         cover,
         ings: ings.map((g) => ({ name: g.name, rows: g.rows.map((r) => ({ text: r.text, note: r.note ?? "" })) })),
         steps: stepsOut,
-      });
+      };
+      if (moderation) {
+        // modération : enregistre les corrections, publie, et prévient l'auteur
+        const r = await approveWithEdits({ ...input, intent: "all" }, moderation.recipeId, modMsg);
+        if (!r.ok) {
+          say("Enregistrement impossible, réessayez.");
+          return false;
+        }
+        setModDone({ slug: r.slug, mail: r.mail });
+        return true;
+      }
+      const res = await saveRecipe(input);
       if (!res.ok) {
         say(res.error === "auth" ? L.needLogin : L.failed);
         if (res.error === "auth") setNeedLogin(true);
@@ -566,6 +586,7 @@ export default function RecipeEditor({
     say(L.saved);
   };
   useEffect(() => {
+    if (initial) return; // modération : on part de la recette proposée, pas d'un brouillon local
     try {
       const raw = localStorage.getItem(DRAFT_KEY);
       if (!raw) return;
@@ -946,6 +967,58 @@ export default function RecipeEditor({
         <textarea rows={2} placeholder={L.tipPh} value={tip} onChange={(e) => setTip(e.target.value)} />
       </section>
 
+      {moderation ? (
+        <section className="ed-publish ed-mod">
+          {modDone ? (
+            <div className="ed-done" role="status" aria-live="polite">
+              {CHECK}
+              <div>
+                <b>Recette corrigée et publiée</b>
+                <small className="ed-kosher">
+                  {modDone.mail === "sent"
+                    ? `E-mail envoyé à ${moderation.authorName || "l'auteur"}.`
+                    : modDone.mail === "off"
+                      ? "E-mail non envoyé : l'envoi d'e-mails n'est pas encore activé sur le site."
+                      : modDone.mail === "none"
+                        ? "Pas d'e-mail envoyé : adresse de l'auteur introuvable."
+                        : "L'e-mail n'a pas pu être envoyé."}
+                </small>
+                <Link className="ed-viewit" href={`/recettes/${modDone.slug}`}>Voir la recette →</Link>{" "}
+                <Link className="ed-viewit" href="/admin">Retour à l&apos;administration →</Link>
+              </div>
+            </div>
+          ) : (
+            <>
+              <div className="ed-pub-info">
+                <b>Corriger puis approuver</b>
+                <small>
+                  La recette sera publiée avec vos corrections, et {moderation.authorName || "l'auteur"} recevra un e-mail
+                  qui liste ce que vous avez modifié.
+                </small>
+                <textarea
+                  rows={2}
+                  placeholder="Un petit mot pour l'auteur (facultatif)"
+                  value={modMsg}
+                  onChange={(e) => setModMsg(e.target.value)}
+                />
+              </div>
+              <div className="ed-pub-actions">
+                <button
+                  type="button"
+                  className="pbtn primary"
+                  disabled={busy}
+                  onClick={async () => {
+                    await submit("all");
+                  }}
+                >
+                  {busy ? L.busy : "Enregistrer et approuver"}
+                </button>
+              </div>
+            </>
+          )}
+          {flash && <p className="ed-flash">{flash}</p>}
+        </section>
+      ) : (
       <section className="ed-publish">
         {pub === null ? (
           <>
@@ -1013,6 +1086,7 @@ export default function RecipeEditor({
           </Link>
         )}
       </section>
+      )}
     </form>
   );
 }

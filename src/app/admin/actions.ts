@@ -1,8 +1,13 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getAccount, isAdmin } from "@/lib/auth";
+import { saveRecipe, type SaveInput } from "@/app/ajouter/actions";
+import { approvalMail, sendMail } from "@/lib/mail";
+import { describeChanges, recipeToInitial, type EditorInitial } from "@/lib/editorInitial";
+import { SITE } from "@/lib/site";
 
 /** Vérifie le rôle côté serveur (la base re-vérifie aussi via ses règles RLS). */
 async function adminClient() {
@@ -17,10 +22,41 @@ const refresh = () => {
   revalidatePath("/recherche");
 };
 
+type MailState = "sent" | "off" | "none" | "failed";
+
+/** Prévient l'auteur que sa recette est en ligne (e-mail lu via la fonction SQL réservée aux admins). */
+async function notifyAuthor(
+  sb: Awaited<ReturnType<typeof createClient>>,
+  recipeId: string,
+  changes: string[],
+  message: string,
+): Promise<MailState> {
+  const r = await sb.from("recipes").select("title_fr,slug,author_id").eq("id", recipeId).maybeSingle();
+  if (!r.data) return "none";
+  const em = await sb.rpc("admin_author_email", { p_recipe: recipeId });
+  const to = typeof em.data === "string" ? em.data : null;
+  if (!to) return "none";
+  let name = "";
+  if (r.data.author_id) {
+    const p = await sb.from("profiles").select("display_name").eq("id", r.data.author_id).maybeSingle();
+    name = ((p.data?.display_name as string | null) ?? "").split(" ")[0];
+  }
+  const mail = approvalMail({
+    name,
+    title: r.data.title_fr as string,
+    url: `${SITE}/recettes/${r.data.slug}`,
+    changes,
+    message,
+  });
+  const res = await sendMail(to, mail.subject, mail.text, mail.html);
+  return res.sent ? "sent" : res.reason === "not_configured" ? "off" : "failed";
+}
+
 export async function approveRecipe(formData: FormData) {
   const { sb, me } = await adminClient();
   const id = String(formData.get("id") ?? "");
   if (!id) return;
+  const message = String(formData.get("message") ?? "").trim().slice(0, 500);
   await sb
     .from("recipes")
     .update({
@@ -31,7 +67,60 @@ export async function approveRecipe(formData: FormData) {
       moderated_by: me,
     })
     .eq("id", id);
+  const mail = await notifyAuthor(sb, id, [], message);
   refresh();
+  redirect(`/admin?modere=ok&mail=${mail}`);
+}
+
+/** Corrections faites par l'admin dans l'éditeur → publication + e-mail qui liste les modifications. */
+export async function approveWithEdits(
+  input: SaveInput,
+  recipeId: string,
+  message: string,
+): Promise<{ ok: true; slug: string; mail: MailState } | { ok: false }> {
+  const { sb, me } = await adminClient();
+
+  // état « avant » (recette telle que proposée)
+  const cur = await sb
+    .from("recipes")
+    .select("id,title_fr,description_fr,tip_fr,prep_time_min,cook_time_min,rest_time_min,servings,difficulty,cover_image,ingredients,steps")
+    .eq("id", recipeId)
+    .maybeSingle();
+  if (!cur.data) return { ok: false };
+  const links = await sb.from("recipe_categories").select("categories(slug,type)").eq("recipe_id", recipeId);
+  const cats = ((links.data ?? []) as unknown as { categories: { slug: string; type: string } | null }[])
+    .map((l) => l.categories)
+    .filter((c): c is { slug: string; type: string } => !!c);
+  const before = recipeToInitial(cur.data as Parameters<typeof recipeToInitial>[0], cats);
+
+  const res = await saveRecipe({ ...input, id: recipeId, intent: "all" });
+  if (!res.ok) return { ok: false };
+  await sb
+    .from("recipes")
+    .update({ moderation_note: null, moderated_at: new Date().toISOString(), moderated_by: me })
+    .eq("id", recipeId);
+
+  const t = (min: number) => ({ h: min >= 60 ? String(Math.floor(min / 60)) : "", m: min % 60 ? String(min % 60) : "" });
+  const after: Omit<EditorInitial, "id"> = {
+    title: input.title,
+    desc: input.desc,
+    prep: t(input.prepMin),
+    cook: t(input.cookMin),
+    rest: t(input.restMin),
+    servings: input.servings ? String(input.servings) : "",
+    difficulty: input.difficulty,
+    categories: input.categories,
+    fetes: input.fetes,
+    origins: input.origins,
+    tip: input.tip,
+    photo: input.cover,
+    ings: input.ings.map((g, i) => ({ id: i, name: g.name, rows: g.rows.map((r, j) => ({ id: j, text: r.text })) })),
+    steps: input.steps.map((g, i) => ({ id: i, name: g.name, rows: g.rows.map((r, j) => ({ id: j, text: r.text })) })),
+  };
+  const changes = describeChanges(before, after);
+  const mail = await notifyAuthor(sb, recipeId, changes, message.trim().slice(0, 500));
+  refresh();
+  return { ok: true, slug: res.slug, mail };
 }
 
 export async function rejectRecipe(formData: FormData) {
@@ -49,6 +138,7 @@ export async function rejectRecipe(formData: FormData) {
     })
     .eq("id", id);
   refresh();
+  redirect("/admin?modere=refuse");
 }
 
 export async function unpublishRecipe(formData: FormData) {
