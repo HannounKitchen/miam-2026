@@ -934,3 +934,6 @@ nav.links .daily-link:hover{color:var(--accent-deep)}
 .lg-more summary{cursor:pointer;font-size:13.5px;color:var(--muted);list-style:none;text-align:center}
 .lg-more summary::-webkit-details-marker{display:none}
 .lg-more[open] summary{margin-bottom:14px}
+/* Menu mobile : défilable, et jamais masqué par la barre d'adresse de Safari */
+.drawer{height:100vh;height:100dvh;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-bottom:calc(36px + env(safe-area-inset-bottom))}
+.drawer > *{flex-shrink:0}
