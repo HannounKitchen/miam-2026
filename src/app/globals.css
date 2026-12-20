@@ -1045,7 +1045,9 @@ a.adm-btn{display:inline-block;text-decoration:none;text-align:center}
 .he-ref{font-size:.82rem;color:#8a7d70}
 .he-f input,.he-f textarea{width:100%;font:inherit;border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:#fff}
 .he-row{padding:6px 0;border-bottom:1px dashed var(--line)}
-.he-save{display:flex;align-items:center;justify-content:flex-end;gap:14px;padding:10px 0 96px}
+.he-save{padding:10px 0 96px}
+.he-save-note{margin:0;font-size:14px;color:var(--muted);line-height:1.5}
+.he-save-note a{color:var(--accent-deep);font-weight:600}
 .recipe .notes .nsave{font:inherit;font-weight:600;font-size:14px;padding:8px 18px;border-radius:999px;border:0;background:var(--accent);color:#fff;cursor:pointer}
 .recipe .notes .nsave:disabled{background:var(--line);color:var(--muted);cursor:default}
 .recipe .notes .nsave{font:inherit;font-weight:600;font-size:14px;padding:8px 18px;border-radius:999px;border:0;background:var(--accent);color:#fff;cursor:pointer}
@@ -1230,3 +1232,12 @@ body.gate-on .a2hs{display:none}
 .ed-photo-wt b{color:var(--ink);font-weight:600}
 .ed-photo-wt.big b{color:#b5482f}
 .ed-photo-wt span{opacity:.8}
+/* pop-up « Enregistrer la recette ? » */
+.lg-back{position:fixed;inset:0;z-index:200;background:rgba(40,28,16,.45);display:flex;align-items:center;justify-content:center;padding:20px}
+.lg-modal{background:var(--panel,#fff);border-radius:20px;padding:24px 22px;max-width:380px;width:100%;box-shadow:0 20px 60px rgba(40,28,16,.35)}
+.lg-modal h3{margin:0 0 6px;font-size:22px}
+.lg-modal p{margin:0 0 16px;color:var(--muted);font-size:15px;line-height:1.5}
+.lg-modal .lg-err{color:#b5482f}
+.lg-actions{display:flex;flex-direction:column;gap:10px}
+.lg-actions .pbtn{width:100%;justify-content:center}
+.lg-stay{background:transparent;border:0;color:var(--muted);font:inherit;font-size:14px;padding:8px;cursor:pointer;text-decoration:underline}

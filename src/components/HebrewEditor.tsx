@@ -4,7 +4,7 @@ import { createPortal } from "react-dom";
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { saveHebrew, type HeInput } from "@/app/admin/actions";
+import type { HeInput } from "@/app/admin/actions";
 import type { IngredientSection, StepSection } from "@/lib/types";
 
 function Field({ label, ref_, value, onChange, area }: { label: string; ref_: string; value: string; onChange: (s: string) => void; area?: boolean }) {
@@ -33,18 +33,35 @@ export default function HebrewEditor({
   initial: HeInput;
 }) {
   const [v, setV] = useState<HeInput>(initial);
-  const [state, setState] = useState<"idle" | "busy" | "ok" | "err">("idle");
-
-  const save = async () => {
-    setState("busy");
+  // Pas de bouton d'enregistrement ici : les modifications hébreu sont gardées sur l'appareil
+  // et enregistrées avec « Sauvegarder et publier » de la page française.
+  const draftKey = `hk_he_draft_${id}`;
+  const initialJson = useRef(JSON.stringify(initial));
+  const restored = useRef(false);
+  const [hasDraft, setHasDraft] = useState(false);
+  useEffect(() => {
     try {
-      const r = await saveHebrew(id, v);
-      setState(r.ok ? "ok" : "err");
-    } catch {
-      setState("err");
-    }
-  };
-  const touch = () => state !== "idle" && setState("idle");
+      const d = localStorage.getItem(draftKey);
+      if (d) {
+        setV(JSON.parse(d) as HeInput);
+        setHasDraft(true);
+      }
+    } catch {}
+    restored.current = true;
+  }, [draftKey]);
+  useEffect(() => {
+    if (!restored.current) return;
+    try {
+      if (JSON.stringify(v) === initialJson.current) {
+        localStorage.removeItem(draftKey);
+        setHasDraft(false);
+      } else {
+        localStorage.setItem(draftKey, JSON.stringify(v));
+        setHasDraft(true);
+      }
+    } catch {}
+  }, [v, draftKey]);
+  const touch = () => {};
 
   // Historique annuler / rétablir : une rafale de frappes (500 ms) = une seule étape
   const hist = useRef<{ past: HeInput[]; future: HeInput[]; burst: number | null }>({ past: [], future: [], burst: null });
@@ -173,11 +190,11 @@ export default function HebrewEditor({
       </section>
 
       <div className="he-save">
-        {state === "ok" && <span className="sugg-ok">✓ Enregistré. <Link href={`/recettes/${slug}`}>Voir la recette</Link></span>}
-        {state === "err" && <span className="sugg-err">Enregistrement impossible, réessayez.</span>}
-        <button type="button" className="sugg-btn" onClick={save} disabled={state === "busy"}>
-          {state === "busy" ? "Enregistrement…" : "Enregistrer la version hébreu"}
-        </button>
+        <p className="he-save-note">
+          {hasDraft ? "Modifications gardées sur cet appareil. " : ""}
+          L&apos;enregistrement se fait sur la page française, avec « Sauvegarder et publier ».{" "}
+          <Link href={`/admin/modifier/${id}`}>Aller à la page française →</Link>
+        </p>
       </div>
     </div>
   );

@@ -5,7 +5,8 @@ import { createPortal } from "react-dom";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { saveRecipe, type Intent, type SaveInput } from "@/app/ajouter/actions";
-import { approveWithEdits } from "@/app/admin/actions";
+import { approveWithEdits, saveHebrew } from "@/app/admin/actions";
+import LeaveGuard from "./LeaveGuard";
 import type { EditorInitial } from "@/lib/editorInitial";
 import { uploadPhoto } from "@/lib/photoUpload";
 import PhotoWeight from "./PhotoWeight";
@@ -334,6 +335,17 @@ export default function RecipeEditor({
   };
   const snap: Snap = { photo, title, desc, prep, cook, rest, servings, difficulty, fetes, origins, categories, ings, steps, tip };
   const snapRef = useRef(snap);
+  const baseline = useRef<string | null>(null);
+  if (baseline.current === null) baseline.current = JSON.stringify(snap);
+  const heKey = () => `hk_he_draft_${recipeId.current ?? ""}`;
+  const isDirty = () => {
+    if (JSON.stringify(snapRef.current) !== baseline.current) return true;
+    try {
+      return !!recipeId.current && !!localStorage.getItem(heKey());
+    } catch {
+      return false;
+    }
+  };
   snapRef.current = snap;
   const hist = useRef<{ past: Snap[]; future: Snap[]; last: Snap | null; skip: boolean }>({ past: [], future: [], last: null, skip: false });
   const [, bumpHist] = useState(0);
@@ -646,6 +658,7 @@ export default function RecipeEditor({
           return false;
         }
         setModDone({ slug: r.slug, mail: r.mail });
+        baseline.current = JSON.stringify(snapRef.current);
         return true;
       }
       const res = await saveRecipe(input);
@@ -659,6 +672,20 @@ export default function RecipeEditor({
       try {
         localStorage.removeItem(DRAFT_KEY);
       } catch {}
+      baseline.current = JSON.stringify(snapRef.current);
+      // Modifications hébreu gardées depuis la page hébreu : enregistrées avec la recette
+      if (quickEdit) {
+        try {
+          const hd = localStorage.getItem(heKey());
+          if (hd) {
+            const r2 = await saveHebrew(res.id, JSON.parse(hd));
+            if (r2.ok) localStorage.removeItem(heKey());
+            else say("Recette enregistrée, mais l'hébreu n'a pas pu l'être (la structure a changé). Il reste gardé sur cet appareil.");
+          }
+        } catch {
+          say("Recette enregistrée, mais l'hébreu n'a pas pu l'être (la structure a changé). Il reste gardé sur cet appareil.");
+        }
+      }
       return true;
     } catch {
       say(L.failed);
@@ -757,6 +784,11 @@ export default function RecipeEditor({
         </div>,
         document.body,
       )}
+      <LeaveGuard
+        he={L.isHe}
+        isDirty={isDirty}
+        onSave={moderation ? null : () => submit(statusEdit ? stChoice : quickEdit ? "all" : "draft")}
+      />
       <section className="ed-card">
         <div className="ed-top">
           <button
