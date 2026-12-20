@@ -5,7 +5,8 @@ import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import Fab from "@/components/Fab";
 import AddToHome from "@/components/AddToHome";
-import { getAccount } from "@/lib/auth";
+import { getAccount, isAdmin } from "@/lib/auth";
+import Tracker from "@/components/Tracker";
 import { SITE } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -96,6 +97,7 @@ export default async function RootLayout({
         <SiteFooter s={s} />
         <Fab label={s["fab.add"]} />
         <AddToHome lang={lang} />
+        <Tracker lang={lang} loggedIn={!!account} disabled={isAdmin(account)} />
       </body>
     </html>
   );

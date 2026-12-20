@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
 import { getAccount, isAdmin } from "@/lib/auth";
+import AdminTabs from "@/components/AdminTabs";
 import {
   addFeatured,
   approveRecipe,
@@ -77,6 +78,8 @@ export default async function AdminPage() {
         <h1 className="serif">Tableau de bord</h1>
         <p className="pagehead-sub">Modération, sélection « À la une » et vue d&apos;ensemble du site.</p>
       </header>
+
+      <AdminTabs active="gestion" />
 
       <div className="adm-stats">
         <div><b>{published.length}</b><span>publiées</span></div>

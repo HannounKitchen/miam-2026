@@ -252,6 +252,12 @@ Le pourcentage global est pondéré par le temps estimé de chaque phase (34 h a
 - ✅ La recherche accepte `?q=` (la touche Entrée du bandeau était sans effet).
 - ⏳ Reste : Search Console (vérification du domaine + envoi du sitemap), bascule du domaine miam.hannoun.net, métadonnées dédiées des pages catégories, pages recettes en hébreu indexables (hreflang).
 
+### Statistiques du site (dashboard admin) — décidé le 20 déc. 2026
+- **Décision Noam** : compteur d'audience **exact** (identifiant anonyme dans un cookie « hk_vid », 13 mois), quitte à l'annoncer → remplace l'ancienne règle « aucun cookie de suivi ». Page **/confidentialite** créée (lien dans le pied de page) ; le texte « pas de cookies de suivi » a été retiré de la page de connexion.
+- ✅ Code : onglets Gestion / **Statistiques** dans `/admin` ; chiffres : visiteurs différents, pages vues, visites, pages par visite, temps moyen, nouveaux/qui reviennent, inscrits (total + période), % de visiteurs connectés, recettes les plus vues / les plus en favori, provenance, langue, appareil, graphique par jour (7/30/90 j).
+- ⏳ À faire par Noam : lancer **`0009_statistiques.sql`** dans Supabase. Sans elle, la page affiche « Compteur pas encore activé ». Visites des admins non comptées.
+- ⏳ Suite de la liste de modifications du dashboard : en attente des demandes de Noam.
+
 ## 📌 À FAIRE PLUS TARD — liste consolidée (tout ce que tu m'as dit de noter depuis le début)
 
 **Espace admin / Ajouter une recette (Phase 5)**

@@ -971,3 +971,26 @@ a.pbtn[aria-disabled="true"]{opacity:.55}
 .drawer .admin-btn{margin-top:8px;justify-content:center;gap:9px;border:1px solid #cfdcc0;background:#eef4e6;color:#3f5a2c;font-weight:600;font-size:14.5px;padding:11px 12px}
 .drawer .admin-btn:hover{background:#e3edd8;color:#34501f}
 .drawer .admin-btn svg{width:18px;height:18px;color:inherit}
+/* Administration : onglets + statistiques */
+.adm-tabs{display:flex;gap:6px;margin:4px 0 20px;border-bottom:1px solid var(--line)}
+.adm-tabs a{padding:10px 16px;font-weight:600;font-size:15px;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-1px}
+.adm-tabs a.on{color:var(--accent-deep);border-bottom-color:var(--accent)}
+.st-period{display:flex;gap:8px;margin:0 0 6px}
+.st-period a{padding:7px 14px;border:1px solid var(--line);border-radius:999px;font-size:13.5px;font-weight:600;color:var(--muted);background:var(--panel)}
+.st-period a.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent-deep)}
+.st-h{font-size:22px;margin:22px 0 8px}
+.adm-stats.st-grid{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.st-chart{display:flex;align-items:flex-end;gap:2px;height:150px;margin-top:14px}
+.st-chart .col{flex:1;height:100%;display:flex;align-items:flex-end}
+.st-chart .col i{display:block;width:100%;background:var(--accent);border-radius:3px 3px 0 0;opacity:.85}
+.st-axis{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:6px}
+.st-two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.st-three{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.st-two .adm-card,.st-three .adm-card{margin-bottom:16px}
+.st-bars{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:9px}
+.st-bars li{display:grid;grid-template-columns:minmax(80px,38%) 1fr auto;align-items:center;gap:10px;font-size:14px}
+.st-bars .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.st-bars .bar{height:8px;background:var(--accent-soft);border-radius:99px;overflow:hidden}
+.st-bars .bar i{display:block;height:100%;background:var(--accent);border-radius:99px}
+.st-note{font-size:12.5px;color:var(--muted);margin:6px 0 30px}
+@media (max-width:760px){.st-two,.st-three{grid-template-columns:1fr}.adm-stats.st-grid{grid-template-columns:repeat(2,1fr)}}

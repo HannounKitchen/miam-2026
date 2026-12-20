@@ -11,7 +11,7 @@ Refonte complète du site de recettes miam.hannoun.net (WordPress + Delicious Re
 
 ## Décisions prises
 - Français = langue principale des recettes ; hébreu = langue secondaire ; site affichable entièrement en FR ou HE (RTL).
-- Accès libre, aucun pop-up ni bandeau cookies (pas de cookies de suivi) ; connexion optionnelle (notes personnelles, liste de courses synchronisée).
+- Accès libre, aucun pop-up ni bandeau cookies (exception décidée par Noam le 20 déc. : un cookie anonyme « hk_vid » pour mesurer l'audience avec exactitude, annoncé dans /confidentialite) ; connexion optionnelle (notes personnelles, liste de courses synchronisée).
 - Pas de monétisation → Vercel Hobby. Supabase plan gratuit (+ cron quotidien anti-pause, sauvegardes maison).
 - Pas de version imprimable. Notes/commentaires publics et favoris : hors V1.
 - **SEO = objectif majeur** : aujourd'hui le site ne remonte pas sur « Hannoun's Kitchen » / « miam hannoun » (des sites arabes sans rapport sortent). Le nouveau site doit arriver en tête sur son propre nom. Données structurées Recipe, sitemap, Search Console, redirections, titres/descriptions optimisés.

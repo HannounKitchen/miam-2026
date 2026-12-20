@@ -52,8 +52,8 @@ export default async function LoginPage({
           error: he ? "לא הצלחנו לשלוח את הקישור. נסו שוב בעוד רגע." : "Impossible d'envoyer le lien. Réessayez dans un instant.",
           errorLink: he ? "הקישור פג תוקף או כבר נוצל. בקשו קישור חדש." : "Ce lien a expiré ou a déjà servi. Demandez-en un nouveau.",
           privacy: he
-            ? "בלי סיסמה ובלי עוגיות מעקב. Google משמש רק לזיהוי."
-            : "Pas de mot de passe, pas de cookies de suivi. Google ne sert qu'à vous identifier.",
+            ? "בלי סיסמה. Google משמש רק לזיהוי. לפרטים: מדיניות הפרטיות."
+            : "Pas de mot de passe. Google ne sert qu'à vous identifier. Détails : politique de confidentialité.",
         }}
       />
     </div>

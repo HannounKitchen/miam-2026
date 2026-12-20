@@ -23,6 +23,7 @@ export default function SiteFooter({ s }: { s: Strings }) {
             <h4>{s["footer.site"]}</h4>
             <Link href="/a-propos">{s["nav.about"]}</Link>
             <Link href="/recherche">{s["search.advanced"]}</Link>
+            <Link href="/confidentialite">Confidentialité</Link>
             <span>Français / עברית</span>
           </div>
         </div>
