@@ -23,6 +23,7 @@ export type EditorInitial = {
   fetes: string[];
   origins: string[];
   tip: string;
+  aliases?: string;
   photo: string | null;
   ings: IGroup[];
   steps: IGroup[];

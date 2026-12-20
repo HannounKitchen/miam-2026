@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import type { Lang } from "@/lib/types";
 import { matchScore } from "@/lib/searchMatch";
 
-type Item = { slug: string; fr: string; he: string | null };
+type Item = { slug: string; fr: string; he: string | null; al?: string[] };
 
 const norm = (s: string) =>
   s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
@@ -86,7 +86,7 @@ export default function HeaderSearch({
     nq.length === 0 || !items
       ? []
       : items
-          .map((it) => ({ it, label: lang === "he" && it.he ? it.he : it.fr, score: matchScore(q, it.fr, it.he) }))
+          .map((it) => ({ it, label: lang === "he" && it.he ? it.he : it.fr, score: matchScore(q, it.fr, it.he, ...(it.al ?? [])) }))
           .filter((r) => r.score > 0)
           .sort((a, b) => b.score - a.score)
           .slice(0, 7);

@@ -138,6 +138,7 @@ export interface SearchItem {
   is_featured: boolean;
   cats: string[]; // slugs de catégories
   holiday: boolean;
+  aliases?: string[]; // autres orthographes (recherche seulement)
 }
 
 export interface SearchChip {
@@ -149,6 +150,12 @@ export interface SearchChip {
 /** Index complet pour la recherche instantanée côté client. */
 export async function getSearchIndex(): Promise<{ items: SearchItem[]; chips: SearchChip[] }> {
   const sb = await createClient();
+  const aliasRes = await sb.from("recipes").select("id,search_aliases").eq("status", "published"); // erreur ignorée si la colonne n'existe pas encore
+  const aliasById = new Map<string, string[]>();
+  for (const a of (aliasRes.data ?? []) as { id: string; search_aliases: string | null }[]) {
+    const list = (a.search_aliases ?? "").split(",").map((x) => x.trim()).filter(Boolean);
+    if (list.length) aliasById.set(a.id, list);
+  }
   const [recRes, linkRes] = await Promise.all([
     sb.from("recipes").select(CARD_COLS).eq("status", "published"),
     sb
@@ -191,6 +198,7 @@ export async function getSearchIndex(): Promise<{ items: SearchItem[]; chips: Se
       is_featured: r.is_featured,
       cats: cats.map((c) => c.slug),
       holiday: cats.some((c) => c.type === "holiday"),
+      aliases: aliasById.get(r.id),
     };
   });
 
@@ -206,13 +214,25 @@ export async function searchRecipes(query: string, limit = 30): Promise<RecipeCa
   const q = query.trim();
   if (!q) return [];
   const sb = await createClient();
-  const { data, error } = await sb
+  const safe = q.replace(/[,()%]/g, " ").trim();
+  // titre OU autres orthographes ; si la colonne n'existe pas encore (migration 0019), on retombe sur le titre seul
+  let res = await sb
     .from("recipes")
     .select(CARD_COLS)
     .eq("status", "published")
-    .ilike("title_fr", `%${q}%`)
+    .or(`title_fr.ilike.%${safe}%,search_aliases.ilike.%${safe}%`)
     .order("published_at", { ascending: false })
     .limit(limit);
+  if (res.error) {
+    res = await sb
+      .from("recipes")
+      .select(CARD_COLS)
+      .eq("status", "published")
+      .ilike("title_fr", `%${q}%`)
+      .order("published_at", { ascending: false })
+      .limit(limit);
+  }
+  const { data, error } = res;
   if (error) throw error;
   return (data ?? []) as RecipeCard[];
 }

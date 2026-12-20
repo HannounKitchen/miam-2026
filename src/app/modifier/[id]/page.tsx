@@ -6,6 +6,7 @@ import { getAccount, isAdmin } from "@/lib/auth";
 import { getLang } from "@/lib/i18n";
 import RecipeEditor from "@/components/RecipeEditor";
 import { buildEditorLabels } from "@/app/ajouter/labels";
+import { loadAliases } from "@/lib/aliases";
 import { recipeToInitial } from "@/lib/editorInitial";
 
 export const metadata: Metadata = { title: "Modifier ma recette — Hannoun's Kitchen", robots: { index: false } };
@@ -38,6 +39,7 @@ export default async function ModifierMaRecette({ params }: { params: Promise<{ 
     .map((l) => l.categories)
     .filter((c): c is { slug: string; type: string } => !!c);
   const initial = recipeToInitial(r as Parameters<typeof recipeToInitial>[0], cats);
+  initial.aliases = await loadAliases(id);
   const he = (await getLang()) === "he";
   const labels = await buildEditorLabels(he);
 

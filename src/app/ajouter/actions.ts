@@ -1,5 +1,6 @@
 "use server";
 
+import { normalizeAliases } from "@/lib/aliases";
 import { createClient } from "@/lib/supabase/server";
 import { getAccount, isAdmin } from "@/lib/auth";
 import { logActivity } from "@/lib/activity";
@@ -24,6 +25,7 @@ export type SaveInput = {
   fetes: string[];
   origins: string[];
   tip: string;
+  aliases?: string;
   cover: string | null;
   ings: { name: string; rows: { text: string; note: string }[] }[];
   steps: {
@@ -228,6 +230,11 @@ export async function saveRecipe(input: SaveInput, skipLog = false): Promise<Sav
     await sb.from("recipe_categories").delete().eq("recipe_id", id);
     const links = (cats.data ?? []).map((c) => ({ recipe_id: id as string, category_id: c.id as string }));
     if (links.length) await sb.from("recipe_categories").insert(links);
+  }
+
+  // Autres orthographes (recherche) : écrites à part pour que l'enregistrement marche même avant la migration 0019
+  if (input.aliases !== undefined) {
+    await sb.from("recipes").update({ search_aliases: normalizeAliases(input.aliases) || null }).eq("id", id as string);
   }
 
   if (status === "published" && !skipLog) await logActivity(sb, account, "published", { id: id as string, title });

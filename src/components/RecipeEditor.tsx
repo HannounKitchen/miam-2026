@@ -299,6 +299,7 @@ export default function RecipeEditor({
   const [photo, setPhoto] = useState<string | null>(initial?.photo ?? null);
   const [title, setTitle] = useState(initial?.title ?? "");
   const [desc, setDesc] = useState(initial?.desc ?? "");
+  const [aliases, setAliases] = useState(initial?.aliases ?? "");
   const [prep, setPrep] = useState<Time>(initial?.prep ?? { h: "", m: "" });
   const [cook, setCook] = useState<Time>(initial?.cook ?? { h: "", m: "" });
   const [rest, setRest] = useState<Time>(initial?.rest ?? { h: "", m: "" });
@@ -331,9 +332,9 @@ export default function RecipeEditor({
   // ---- Annuler / rétablir (flèches flottantes) : instantanés du contenu, pris 0,5 s après la dernière frappe
   type Snap = {
     photo: string | null; title: string; desc: string; prep: Time; cook: Time; rest: Time; servings: string;
-    difficulty: string; fetes: string[]; origins: string[]; categories: string[]; ings: Group[]; steps: Group[]; tip: string;
+    difficulty: string; fetes: string[]; origins: string[]; categories: string[]; ings: Group[]; steps: Group[]; tip: string; aliases: string;
   };
-  const snap: Snap = { photo, title, desc, prep, cook, rest, servings, difficulty, fetes, origins, categories, ings, steps, tip };
+  const snap: Snap = { photo, title, desc, prep, cook, rest, servings, difficulty, fetes, origins, categories, ings, steps, tip, aliases };
   const snapRef = useRef(snap);
   const baseline = useRef<string | null>(null);
   if (baseline.current === null) baseline.current = JSON.stringify(snap);
@@ -372,7 +373,7 @@ export default function RecipeEditor({
     }, 500);
     return () => window.clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [photo, title, desc, prep, cook, rest, servings, difficulty, fetes, origins, categories, ings, steps, tip]);
+  }, [photo, title, desc, prep, cook, rest, servings, difficulty, fetes, origins, categories, ings, steps, tip, aliases]);
   // Le bloc annuler / rétablir disparaît quand le clavier est ouvert
   const [kb, setKb] = useState(false);
   const [mounted, setMounted] = useState(false);
@@ -398,7 +399,7 @@ export default function RecipeEditor({
     hist.current.skip = true;
     setPhoto(x.photo); setTitle(x.title); setDesc(x.desc); setPrep(x.prep); setCook(x.cook); setRest(x.rest);
     setServings(x.servings); setDifficulty(x.difficulty); setFetes(x.fetes); setOrigins(x.origins);
-    setCategories(x.categories); setIngs(x.ings); setSteps(x.steps); setTip(x.tip);
+    setCategories(x.categories); setIngs(x.ings); setSteps(x.steps); setTip(x.tip); setAliases(x.aliases);
   };
   const undo = () => {
     commitPending();
@@ -637,6 +638,7 @@ export default function RecipeEditor({
         intent,
         title,
         desc,
+        aliases,
         prepMin: toMin(prep),
         cookMin: toMin(cook),
         restMin: toMin(rest),
@@ -714,7 +716,7 @@ export default function RecipeEditor({
       localStorage.setItem(
         DRAFT_KEY,
         JSON.stringify({
-          title, desc, prep, cook, rest, servings, difficulty, categories, fetes, origins, ings, tip,
+          title, desc, aliases, prep, cook, rest, servings, difficulty, categories, fetes, origins, ings, tip,
           steps: steps.map((g) => ({ ...g, rows: g.rows.map((r) => ({ id: r.id, text: r.text, link: r.link ?? null })) })),
         }),
       );
@@ -873,6 +875,21 @@ export default function RecipeEditor({
             <label className="fld">
               <span>{L.desc}</span>
               <textarea rows={2} placeholder={L.descPh} value={desc} onChange={(e) => setDesc(e.target.value)} />
+            </label>
+            <label className="fld">
+              <span>{L.isHe ? "כתיבים נוספים (לחיפוש)" : "Autres orthographes (pour la recherche)"}</span>
+              <input
+                type="text"
+                dir="auto"
+                placeholder={L.isHe ? "למשל: תפינה, טפינה, tfina, tefina" : "Ex. tfina, tefina, tafina, תפינה"}
+                value={aliases}
+                onChange={(e) => setAliases(e.target.value)}
+              />
+              <small className="ed-hint">
+                {L.isHe
+                  ? "הפרידו בפסיקים. לא יוצג במתכון, רק עוזר למצוא אותו בחיפוש."
+                  : "Séparez par des virgules (espaces facultatifs). Jamais affiché sur la recette : sert seulement à la retrouver dans la recherche."}
+              </small>
             </label>
           </div>
         </div>

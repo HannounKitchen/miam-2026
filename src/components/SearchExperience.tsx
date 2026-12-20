@@ -68,7 +68,7 @@ export default function SearchExperience({
     const scores = new Map<string, number>();
     const list = items.filter((it) => {
       if (q) {
-        const sc = matchScore(q, it.title_fr, it.title_he);
+        const sc = matchScore(q, it.title_fr, it.title_he, ...(it.aliases ?? []));
         if (!sc) return false;
         scores.set(it.id, sc);
       }

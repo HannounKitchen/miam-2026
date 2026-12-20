@@ -8,6 +8,7 @@ export async function GET() {
     slug: it.slug,
     fr: it.title_fr,
     he: it.title_he,
+    al: it.aliases ?? [],
   }));
   return NextResponse.json(slim, {
     headers: { "Cache-Control": "public, max-age=300, s-maxage=600" },
