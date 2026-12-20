@@ -196,6 +196,8 @@ export default function Tour({ lang, auto = false }: { lang: "fr" | "he"; auto?:
   const [rect, setRect] = useState<{ x: number; y: number; w: number; h: number } | null>(null);
   const [finished, setFinished] = useState(false);
   const cardRef = useRef<HTMLDivElement>(null);
+  const [ch, setCh] = useState(290); // hauteur réelle de la carte (mesurée)
+  const chRef = useRef(290);
   const targetRef = useRef<HTMLElement | null>(null);
   const t = L[lang];
   const he = lang === "he";
@@ -296,7 +298,7 @@ export default function Tour({ lang, auto = false }: { lang: "fr" | "he"; auto?:
       const fixed = !!el.closest(".bar, .fab, .drawer");
       if (!fixed && step.above) {
         // cible dans le bas de l'écran, avec la place de la carte au-dessus
-        const want = Math.min(330, window.innerHeight * 0.5);
+        const want = Math.min(chRef.current + 80, window.innerHeight * 0.55);
         if (Math.abs(r0.top - want) > 40) window.scrollTo({ top: Math.max(0, window.scrollY + r0.top - want), behavior: "smooth" });
       } else if (!fixed && (r0.top < 90 || r0.bottom > window.innerHeight - 200)) {
         const y = window.scrollY + r0.top - (window.innerHeight / 2 - Math.min(r0.height, 300) / 2);
@@ -364,6 +366,15 @@ export default function Tour({ lang, auto = false }: { lang: "fr" | "he"; auto?:
     } else setI(i + 1);
   }
 
+  // mesure la carte après chaque affichage (sa hauteur change selon la langue et l'étape)
+  useEffect(() => {
+    const h = cardRef.current?.offsetHeight;
+    if (h && Math.abs(h - chRef.current) > 2) {
+      chRef.current = h;
+      setCh(h);
+    }
+  });
+
   if (!on) return null;
 
   if (finished) {
@@ -401,10 +412,10 @@ export default function Tour({ lang, auto = false }: { lang: "fr" | "he"; auto?:
   let cy = 0;
   let arrowX = 0;
   if (rect) {
-    below = step.above ? rect.y < 250 : rect.y + rect.h + 230 < vh || rect.y < 260;
+    below = step.above ? rect.y < ch + 40 : rect.y + rect.h + ch + 24 < vh || rect.y < ch + 50;
     cx = Math.max(12, Math.min(vw - cardW - 12, rect.x + rect.w / 2 - cardW / 2));
-    cy = below ? rect.y + rect.h + pad + 44 : rect.y - pad - 44 - 215;
-    cy = Math.max(12, Math.min(vh - 230, cy));
+    cy = below ? rect.y + rect.h + pad + 48 : rect.y - pad - 48 - ch;
+    cy = Math.max(12, Math.min(vh - ch - 8, cy));
     arrowX = rect.x + rect.w / 2;
   }
 
