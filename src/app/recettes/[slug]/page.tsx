@@ -240,9 +240,11 @@ export default async function RecipePage({
       : "Ex. : un peu moins de sucre, 5 min de plus au four…",
     saving: he ? "שומר…" : "Enregistrement…",
     saved: he ? "נשמר" : "Enregistré",
-    chipTip: he ? "טיפ" : "Astuce",
-    chipVariant: he ? "וריאציה" : "Variante",
-    chipTime: he ? "זמן אמיתי" : "Temps réel",
+    suggTitle: he ? "הצעת שינוי" : "Suggérer une modification",
+    suggPlaceholder: he ? "מה כדאי לתקן או לשנות במתכון?" : "Que faudrait-il corriger ou changer dans cette recette ?",
+    suggSend: he ? "שליחה" : "Envoyer",
+    suggThanks: he ? "תודה, ההצעה נשלחה" : "Merci, suggestion envoyée",
+    suggError: he ? "השליחה נכשלה, נסו שוב" : "Envoi impossible, réessayez",
     demoNote: he
       ? "הדגמה: ההערה נשמרת כרגע במכשיר. עם ההתחברות היא תישמר בחשבון שלך."
       : "Démo : la note est gardée sur cet appareil. Avec la connexion, elle sera enregistrée dans votre compte.",

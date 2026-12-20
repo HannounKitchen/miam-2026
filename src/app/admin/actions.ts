@@ -208,3 +208,14 @@ export async function saveSlider(formData: FormData) {
   revalidatePath("/", "layout");
   redirect("/admin?slider=ok#une");
 }
+
+/** Suggestion de modification : marquée « traitée » ou « refusée » (elle disparaît de la liste à modérer). */
+export async function handleSuggestion(formData: FormData) {
+  const { sb, me } = await adminClient();
+  const id = String(formData.get("id") ?? "");
+  const status = formData.get("status") === "rejected" ? "rejected" : "done";
+  if (!id) return;
+  await sb.from("recipe_suggestions").update({ status, handled_at: new Date().toISOString(), handled_by: me }).eq("id", id);
+  revalidatePath("/admin");
+  redirect("/admin?f=modifs#moderation");
+}

@@ -10,6 +10,7 @@ import { getSliderSettings } from "@/lib/siteSettings";
 import {
   addFeatured,
   moveFeatured,
+  handleSuggestion,
   removeFeatured,
   saveSlider,
   unpublishRecipe,
@@ -32,7 +33,7 @@ type R = {
 const fmt = (d: string) =>
   new Date(d).toLocaleDateString("fr-FR", { day: "numeric", month: "short", year: "numeric" });
 
-export default async function AdminPage({ searchParams }: { searchParams: Promise<{ modere?: string; mail?: string; slider?: string }> }) {
+export default async function AdminPage({ searchParams }: { searchParams: Promise<{ modere?: string; mail?: string; slider?: string; f?: string }> }) {
   const me = await getAccount();
   if (!me) redirect("/connexion?next=/admin");
   if (!isAdmin(me)) {
@@ -49,14 +50,22 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
   }
 
   const sb = await createClient();
-  const [all, members] = await Promise.all([
+  const [all, members, suggRes] = await Promise.all([
     sb
       .from("recipes")
       .select("id,slug,title_fr,status,created_at,author_id,cover_image,is_featured,featured_order")
       .order("created_at", { ascending: false })
       .limit(1000),
     sb.from("profiles").select("id", { count: "exact", head: true }),
+    sb
+      .from("recipe_suggestions")
+      .select("id,recipe_id,user_id,body,created_at,recipes(slug,title_fr)")
+      .eq("status", "pending")
+      .order("created_at", { ascending: false })
+      .limit(200),
   ]);
+  type Sugg = { id: string; recipe_id: string; user_id: string; body: string; created_at: string; recipes: { slug: string; title_fr: string } | null };
+  const suggs = (suggRes.error ? [] : (suggRes.data ?? [])) as unknown as Sugg[]; // vide tant que la migration 0015 n'est pas lancée
   const recipes = (all.data ?? []) as R[];
 
   const pending = recipes.filter((r) => r.status === "pending");
@@ -66,7 +75,9 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
     .sort((a, b) => (a.featured_order ?? 999) - (b.featured_order ?? 999));
   const candidates = published.filter((r) => !r.is_featured).sort((a, b) => a.title_fr.localeCompare(b.title_fr, "fr"));
 
-  const authorIds = [...new Set(pending.map((r) => r.author_id).filter(Boolean))] as string[];
+  const authorIds = [
+    ...new Set([...pending.map((r) => r.author_id), ...suggs.map((x) => x.user_id)].filter(Boolean)),
+  ] as string[];
   const names = new Map<string, string>();
   if (authorIds.length) {
     const p = await sb.from("profiles").select("id,display_name").in("id", authorIds);
@@ -74,6 +85,10 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
   }
 
   const sp = await searchParams;
+  const filter = sp.f === "recettes" || sp.f === "modifs" ? sp.f : "tout";
+  const todo = pending.length + suggs.length;
+  const showRecipes = filter !== "modifs";
+  const showSuggs = filter !== "recettes";
   const mailTxt: Record<string, string> = {
     sent: "L'auteur a reçu un e-mail.",
     off: "E-mail non envoyé : l'envoi d'e-mails n'est pas encore activé.",
@@ -99,30 +114,59 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
 
       <div className="adm-stats">
         <div><b>{published.length}</b><span>publiées</span></div>
-        <div className={pending.length ? "hot" : ""}><b>{pending.length}</b><span>à modérer</span></div>
+        <div className={todo ? "hot" : ""}><b>{todo}</b><span>à modérer</span></div>
         <div><b>{count("private") + count("draft")}</b><span>privées / brouillons</span></div>
         <div><b>{members.count ?? 0}</b><span>membres</span></div>
       </div>
 
       <section className="adm-card" id="moderation">
-        <h2 className="serif">À modérer {pending.length > 0 && <em>{pending.length}</em>}</h2>
-        {pending.length === 0 ? (
-          <p className="adm-empty">Aucune recette en attente. Tout est à jour ✓</p>
+        <h2 className="serif">À modérer {todo > 0 && <em>{todo}</em>}</h2>
+        <nav className="adm-filter" aria-label="Filtrer">
+          <Link href="/admin#moderation" className={filter === "tout" ? "on" : undefined}>Tout ({todo})</Link>
+          <Link href="/admin?f=recettes#moderation" className={filter === "recettes" ? "on" : undefined}>Nouvelles recettes ({pending.length})</Link>
+          <Link href="/admin?f=modifs#moderation" className={filter === "modifs" ? "on" : undefined}>Modifications ({suggs.length})</Link>
+        </nav>
+        {(showRecipes ? pending.length : 0) + (showSuggs ? suggs.length : 0) === 0 ? (
+          <p className="adm-empty">Rien à modérer ici. Tout est à jour ✓</p>
         ) : (
           <ul className="adm-list">
-            {pending.map((r) => (
-              <li key={r.id}>
-                <div className="adm-main">
-                  <b>{r.title_fr}</b>
-                  <small>
-                    par {(r.author_id && names.get(r.author_id)) || "un membre"} · proposée le {fmt(r.created_at)}
-                  </small>
-                </div>
-                <div className="adm-acts">
-                  <Link className="adm-btn ok" href={`/admin/moderer/${r.id}`}>Modérer</Link>
-                </div>
-              </li>
-            ))}
+            {showRecipes &&
+              pending.map((r) => (
+                <li key={r.id}>
+                  <div className="adm-main">
+                    <b><span className="adm-tag new">Nouvelle recette</span>{r.title_fr}</b>
+                    <small>
+                      par {(r.author_id && names.get(r.author_id)) || "un membre"} · proposée le {fmt(r.created_at)}
+                    </small>
+                  </div>
+                  <div className="adm-acts">
+                    <Link className="adm-btn ok" href={`/admin/moderer/${r.id}`}>Modérer</Link>
+                  </div>
+                </li>
+              ))}
+            {showSuggs &&
+              suggs.map((x) => (
+                <li key={x.id}>
+                  <div className="adm-main">
+                    <b><span className="adm-tag">Modification</span>{x.recipes?.title_fr ?? "Recette supprimée"}</b>
+                    <small>par {names.get(x.user_id) || "un membre"} · le {fmt(x.created_at)}</small>
+                    <p className="adm-sugg-body">{x.body}</p>
+                  </div>
+                  <div className="adm-acts row">
+                    {x.recipes && <Link className="adm-btn ok" href={`/admin/modifier/${x.recipe_id}`}>Modifier la recette</Link>}
+                    <form action={handleSuggestion}>
+                      <input type="hidden" name="id" value={x.id} />
+                      <input type="hidden" name="status" value="done" />
+                      <button className="adm-btn ghost" type="submit">Traitée</button>
+                    </form>
+                    <form action={handleSuggestion}>
+                      <input type="hidden" name="id" value={x.id} />
+                      <input type="hidden" name="status" value="rejected" />
+                      <button className="adm-btn no" type="submit">Refuser</button>
+                    </form>
+                  </div>
+                </li>
+              ))}
           </ul>
         )}
       </section>

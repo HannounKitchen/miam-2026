@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 
@@ -14,9 +15,11 @@ export type NotesLabels = {
   placeholder: string;
   saving: string;
   saved: string;
-  chipTip: string;
-  chipVariant: string;
-  chipTime: string;
+  suggTitle: string;
+  suggPlaceholder: string;
+  suggSend: string;
+  suggThanks: string;
+  suggError: string;
   demoNote: string;
   previewLabel: string;
   asVisitor: string;
@@ -51,6 +54,79 @@ export default function NotesPanel({
   const [at, setAt] = useState<number | null>(null);
   const timer = useRef<number | undefined>(undefined);
   const area = useRef<HTMLTextAreaElement>(null);
+  const router = useRouter();
+  const sKey = `hk_sugg_${slug}`;
+  const [sugg, setSugg] = useState("");
+  const [sBusy, setSBusy] = useState(false);
+  const [sDone, setSDone] = useState(false);
+  const [sErr, setSErr] = useState(false);
+
+  // Après connexion, on retrouve le texte déjà tapé
+  useEffect(() => {
+    if (!userId) return;
+    try {
+      const t = localStorage.getItem(sKey);
+      if (t) {
+        setSugg(t);
+        localStorage.removeItem(sKey);
+      }
+    } catch {}
+  }, [userId, sKey]);
+
+  const sendSugg = async () => {
+    const t = sugg.trim();
+    if (!userId) {
+      try {
+        if (t) localStorage.setItem(sKey, t);
+      } catch {}
+      router.push(`/connexion?next=${encodeURIComponent(`/recettes/${slug}`)}`);
+      return;
+    }
+    if (!t || sBusy) return;
+    setSBusy(true);
+    setSErr(false);
+    const r = await createClient().from("recipe_suggestions").insert({ recipe_id: recipeId, user_id: userId, body: t.slice(0, 2000) });
+    setSBusy(false);
+    if (r.error) {
+      setSErr(true);
+      return;
+    }
+    setSugg("");
+    setSDone(true);
+    window.setTimeout(() => setSDone(false), 4000);
+  };
+
+  const suggBox = (
+    <div className="sugg">
+      <div className="sugg-t">{L.suggTitle}</div>
+      <textarea
+        className="narea"
+        value={sugg}
+        placeholder={L.suggPlaceholder}
+        onChange={(e) => setSugg(e.target.value)}
+        onFocus={() => {
+          if (!userId) void sendSugg();
+        }}
+        rows={3}
+        maxLength={2000}
+      />
+      <div className="sugg-foot">
+        {sDone && (
+          <span className="sugg-ok" role="status">
+            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+              <circle cx="12" cy="12" r="11" fill="#2f7d4f" />
+              <path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+            {L.suggThanks}
+          </span>
+        )}
+        {sErr && <span className="sugg-err">{L.suggError}</span>}
+        <button type="button" className="sugg-btn" onClick={sendSugg} disabled={sBusy}>
+          {L.suggSend}
+        </button>
+      </div>
+    </div>
+  );
 
   // Relit la note enregistrée (compte si connecté)
   useEffect(() => {
@@ -126,18 +202,6 @@ export default function NotesPanel({
     }, 600);
   };
 
-  const insert = (prefix: string) => {
-    const sep = text && !text.endsWith("\n") ? "\n" : "";
-    change(`${text}${sep}${prefix} `);
-    requestAnimationFrame(() => {
-      const el = area.current;
-      if (el) {
-        el.focus();
-        el.setSelectionRange(el.value.length, el.value.length);
-      }
-    });
-  };
-
   const time = at
     ? new Date(at).toLocaleTimeString(L.locale, { hour: "2-digit", minute: "2-digit" })
     : "";
@@ -161,6 +225,7 @@ export default function NotesPanel({
             {L.connect}
           </Link>
         </div>
+        {suggBox}
       </div>
     );
   }
@@ -174,18 +239,6 @@ export default function NotesPanel({
         </svg>
         {L.title}
         <span className="ntag">🔒 {L.privateTag}</span>
-      </div>
-
-      <div className="nchips">
-        <button type="button" onClick={() => insert("💡")}>
-          💡 {L.chipTip}
-        </button>
-        <button type="button" onClick={() => insert("🔁")}>
-          🔁 {L.chipVariant}
-        </button>
-        <button type="button" onClick={() => insert("⏱")}>
-          ⏱ {L.chipTime}
-        </button>
       </div>
 
       <textarea
@@ -203,6 +256,8 @@ export default function NotesPanel({
         </span>
         <span className="ncount">{text.length}</span>
       </div>
+
+      {suggBox}
 
     </div>
   );
