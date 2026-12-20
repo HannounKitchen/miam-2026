@@ -1217,3 +1217,4 @@ body.gate-on .a2hs{display:none}
 .tour-foot .tour-btn{margin-inline-start:auto}
 .tour-skip{margin-inline-end:auto}
 .tour-foot .tour-back{order:0}
+.recipe .notes.sugg-card .narea{background:#f3f0ea}.recipe .notes.sugg-card .narea:focus{background:var(--panel)}
