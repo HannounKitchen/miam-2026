@@ -2,6 +2,7 @@
 
 import { createClient } from "@/lib/supabase/server";
 import { getAccount, isAdmin } from "@/lib/auth";
+import { logActivity } from "@/lib/activity";
 import { estimateNutrition } from "@/lib/nutrition";
 import type { IngredientSection, StepSection } from "@/lib/types";
 import { ingredientText } from "@/lib/editorInitial";
@@ -67,7 +68,7 @@ const slugify = (s: string) =>
 
 const DIFF = { easy: "facile", medium: "moyen", hard: "difficile" } as const;
 
-export async function saveRecipe(input: SaveInput): Promise<SaveResult> {
+export async function saveRecipe(input: SaveInput, skipLog = false): Promise<SaveResult> {
   const account = await getAccount();
   if (!account) return { ok: false, error: "auth" };
   const title = input.title.trim().slice(0, 140);
@@ -247,6 +248,8 @@ export async function saveRecipe(input: SaveInput): Promise<SaveResult> {
     const links = (cats.data ?? []).map((c) => ({ recipe_id: id as string, category_id: c.id as string }));
     if (links.length) await sb.from("recipe_categories").insert(links);
   }
+
+  if (status === "published" && !skipLog) await logActivity(sb, account, "published", { id: id as string, title });
 
   return { ok: true, id: id as string, slug, status };
 }

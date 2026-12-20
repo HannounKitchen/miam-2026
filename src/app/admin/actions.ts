@@ -8,12 +8,25 @@ import { saveRecipe, type SaveInput } from "@/app/ajouter/actions";
 import { approvalMail, sendMail } from "@/lib/mail";
 import { describeChanges, recipeToInitial, type EditorInitial } from "@/lib/editorInitial";
 import { SITE } from "@/lib/site";
+import { logActivity } from "@/lib/activity";
 
 /** Vérifie le rôle côté serveur (la base re-vérifie aussi via ses règles RLS). */
 async function adminClient() {
   const a = await getAccount();
   if (!isAdmin(a)) throw new Error("forbidden");
-  return { sb: await createClient(), me: a!.id };
+  return { sb: await createClient(), me: a!.id, account: a! };
+}
+
+/** Réservé au super admin (slider « À la une », journal d'activité). */
+async function superClient() {
+  const a = await getAccount();
+  if (!a || a.role !== "super_admin") throw new Error("forbidden");
+  return { sb: await createClient(), me: a.id };
+}
+
+async function titleOf(sb: Awaited<ReturnType<typeof createClient>>, id: string) {
+  const r = await sb.from("recipes").select("title_fr").eq("id", id).maybeSingle();
+  return ((r.data?.title_fr as string | undefined) ?? "") || "Recette";
 }
 
 const refresh = () => {
@@ -53,7 +66,7 @@ async function notifyAuthor(
 }
 
 export async function approveRecipe(formData: FormData) {
-  const { sb, me } = await adminClient();
+  const { sb, me, account } = await adminClient();
   const id = String(formData.get("id") ?? "");
   if (!id) return;
   const message = String(formData.get("message") ?? "").trim().slice(0, 500);
@@ -68,6 +81,7 @@ export async function approveRecipe(formData: FormData) {
     })
     .eq("id", id);
   const mail = await notifyAuthor(sb, id, [], message);
+  await logActivity(sb, account, "approved", { id, title: await titleOf(sb, id) });
   refresh();
   redirect(`/admin?modere=ok&mail=${mail}`);
 }
@@ -78,7 +92,7 @@ export async function approveWithEdits(
   recipeId: string,
   message: string,
 ): Promise<{ ok: true; slug: string; mail: MailState } | { ok: false }> {
-  const { sb, me } = await adminClient();
+  const { sb, me, account } = await adminClient();
 
   // état « avant » (recette telle que proposée)
   const cur = await sb
@@ -93,7 +107,7 @@ export async function approveWithEdits(
     .filter((c): c is { slug: string; type: string } => !!c);
   const before = recipeToInitial(cur.data as Parameters<typeof recipeToInitial>[0], cats);
 
-  const res = await saveRecipe({ ...input, id: recipeId, intent: "all" });
+  const res = await saveRecipe({ ...input, id: recipeId, intent: "all" }, true);
   if (!res.ok) return { ok: false };
   await sb
     .from("recipes")
@@ -119,12 +133,13 @@ export async function approveWithEdits(
   };
   const changes = describeChanges(before, after);
   const mail = await notifyAuthor(sb, recipeId, changes, message.trim().slice(0, 500));
+  await logActivity(sb, account, "approved_edits", { id: recipeId, title: input.title }, changes.slice(0, 6).join(" · "));
   refresh();
   return { ok: true, slug: res.slug, mail };
 }
 
 export async function rejectRecipe(formData: FormData) {
-  const { sb, me } = await adminClient();
+  const { sb, me, account } = await adminClient();
   const id = String(formData.get("id") ?? "");
   const note = String(formData.get("note") ?? "").trim().slice(0, 300);
   if (!id) return;
@@ -137,20 +152,23 @@ export async function rejectRecipe(formData: FormData) {
       moderated_by: me,
     })
     .eq("id", id);
+  await logActivity(sb, account, "rejected", { id, title: await titleOf(sb, id) }, note || undefined);
   refresh();
   redirect("/admin?modere=refuse");
 }
 
 export async function unpublishRecipe(formData: FormData) {
-  const { sb } = await adminClient();
+  const { sb, account } = await adminClient();
   const id = String(formData.get("id") ?? "");
   if (!id) return;
+  const title = await titleOf(sb, id);
   await sb.from("recipes").update({ status: "draft", is_featured: false, featured_order: null }).eq("id", id);
+  await logActivity(sb, account, "unpublished", { id, title });
   refresh();
 }
 
 export async function addFeatured(formData: FormData) {
-  const { sb } = await adminClient();
+  const { sb } = await superClient();
   const id = String(formData.get("id") ?? "");
   if (!id) return;
   const last = await sb
@@ -166,7 +184,7 @@ export async function addFeatured(formData: FormData) {
 }
 
 export async function removeFeatured(formData: FormData) {
-  const { sb } = await adminClient();
+  const { sb } = await superClient();
   const id = String(formData.get("id") ?? "");
   if (!id) return;
   await sb.from("recipes").update({ is_featured: false, featured_order: null }).eq("id", id);
@@ -175,7 +193,7 @@ export async function removeFeatured(formData: FormData) {
 
 /** Monte (-1) ou descend (+1) une recette dans le slider « À la une ». */
 export async function moveFeatured(formData: FormData) {
-  const { sb } = await adminClient();
+  const { sb } = await superClient();
   const id = String(formData.get("id") ?? "");
   const dir = Number(formData.get("dir") ?? 0);
   if (!id || !dir) return;
@@ -197,7 +215,7 @@ export async function moveFeatured(formData: FormData) {
 
 /** Réglages du slider d'accueil : catégorie (tirage au hasard) + texte d'affiche (FR/HE) + nombre de cartes. */
 export async function saveSlider(formData: FormData) {
-  const { sb } = await adminClient();
+  const { sb } = await superClient();
   const category = String(formData.get("category") ?? "").trim() || null;
   const label_fr = String(formData.get("label_fr") ?? "").trim().slice(0, 40);
   const label_he = String(formData.get("label_he") ?? "").trim().slice(0, 40);
@@ -230,7 +248,7 @@ export type HeInput = {
 
 /** Enregistre la version hébreu d'une recette (la structure et le français ne changent pas). */
 export async function saveHebrew(recipeId: string, input: HeInput): Promise<{ ok: boolean; slug?: string }> {
-  const { sb } = await adminClient();
+  const { sb, account } = await adminClient();
   const cur = await sb.from("recipes").select("slug,ingredients,steps").eq("id", recipeId).maybeSingle();
   if (!cur.data) return { ok: false };
   const ings = (cur.data.ingredients ?? []) as import("@/lib/types").IngredientSection[];
@@ -264,6 +282,17 @@ export async function saveHebrew(recipeId: string, input: HeInput): Promise<{ ok
     })
     .eq("id", recipeId);
   if (up.error) return { ok: false };
+  await logActivity(sb, account, "hebrew_edit", { id: recipeId, title: await titleOf(sb, recipeId) });
   revalidatePath(`/recettes/${cur.data.slug}`);
   return { ok: true, slug: cur.data.slug as string };
+}
+
+/** Journal d'activité des admins : marquer comme vu (une entrée, ou toutes). */
+export async function markActivitySeen(formData: FormData) {
+  const { sb } = await superClient();
+  const id = String(formData.get("id") ?? "");
+  const q = sb.from("admin_activity").update({ seen_at: new Date().toISOString() }).is("seen_at", null);
+  await (id ? q.eq("id", id) : q);
+  revalidatePath("/admin");
+  redirect("/admin#activite");
 }

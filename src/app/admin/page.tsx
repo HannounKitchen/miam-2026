@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
 import { getAccount, isAdmin } from "@/lib/auth";
+import { ACTIVITY_LABEL } from "@/lib/activity";
 import AdminTabs from "@/components/AdminTabs";
 import FeaturedPicker from "@/components/FeaturedPicker";
 import { getCategories } from "@/lib/recipes";
@@ -11,6 +12,7 @@ import {
   addFeatured,
   moveFeatured,
   handleSuggestion,
+  markActivitySeen,
   removeFeatured,
   saveSlider,
   unpublishRecipe,
@@ -68,6 +70,20 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
   const suggs = (suggRes.error ? [] : (suggRes.data ?? [])) as unknown as Sugg[]; // vide tant que la migration 0015 n'est pas lancée
   const recipes = (all.data ?? []) as R[];
 
+  // Journal des actions des admins : visible seulement par le super admin
+  const isSuper = me.role === "super_admin";
+  type Act = { id: string; admin_id: string; action: string; recipe_id: string | null; recipe_title: string | null; detail: string | null; created_at: string };
+  let acts: Act[] = [];
+  if (isSuper) {
+    const a = await sb
+      .from("admin_activity")
+      .select("id,admin_id,action,recipe_id,recipe_title,detail,created_at")
+      .is("seen_at", null)
+      .order("created_at", { ascending: false })
+      .limit(100);
+    acts = a.error ? [] : ((a.data ?? []) as Act[]);
+  }
+
   const pending = recipes.filter((r) => r.status === "pending");
   const published = recipes.filter((r) => r.status === "published");
   const featured = recipes
@@ -76,7 +92,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
   const candidates = published.filter((r) => !r.is_featured).sort((a, b) => a.title_fr.localeCompare(b.title_fr, "fr"));
 
   const authorIds = [
-    ...new Set([...pending.map((r) => r.author_id), ...suggs.map((x) => x.user_id)].filter(Boolean)),
+    ...new Set([...pending.map((r) => r.author_id), ...suggs.map((x) => x.user_id), ...acts.map((x) => x.admin_id)].filter(Boolean)),
   ] as string[];
   const names = new Map<string, string>();
   if (authorIds.length) {
@@ -117,7 +133,44 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
         <div className={todo ? "hot" : ""}><b>{todo}</b><span>à modérer</span></div>
         <div><b>{count("private") + count("draft")}</b><span>privées / brouillons</span></div>
         <div><b>{members.count ?? 0}</b><span>membres</span></div>
+        {isSuper && <div className={acts.length ? "hot" : ""}><b>{acts.length}</b><span>actions d&apos;admins à voir</span></div>}
       </div>
+
+      {isSuper && (
+        <section className={"adm-card" + (acts.length ? " adm-act-hot" : "")} id="activite">
+          <h2 className="serif">Activité des admins {acts.length > 0 && <em>{acts.length}</em>}</h2>
+          {acts.length === 0 ? (
+            <p className="adm-empty">Aucune nouvelle action d&apos;un admin. Tout est à jour ✓</p>
+          ) : (
+            <>
+              <ul className="adm-list">
+                {acts.map((x) => (
+                  <li key={x.id}>
+                    <div className="adm-main">
+                      <b>
+                        {names.get(x.admin_id) || "Un admin"} {ACTIVITY_LABEL[x.action] ?? x.action}{" "}
+                        {x.recipe_id ? <Link href={`/recettes/${recipes.find((r) => r.id === x.recipe_id)?.slug ?? ""}`}>« {x.recipe_title} »</Link> : `« ${x.recipe_title} »`}
+                      </b>
+                      <small>le {fmt(x.created_at)} à {new Date(x.created_at).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}</small>
+                      {x.detail && <p className="adm-sugg-body">{x.detail}</p>}
+                    </div>
+                    <div className="adm-acts row">
+                      {x.recipe_id && x.action !== "rejected" && <Link className="adm-btn" href={`/admin/modifier/${x.recipe_id}`}>Revoir</Link>}
+                      <form action={markActivitySeen}>
+                        <input type="hidden" name="id" value={x.id} />
+                        <button className="adm-btn ghost" type="submit">Vu</button>
+                      </form>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+              <form action={markActivitySeen}>
+                <button className="adm-btn ok" type="submit">Tout marquer comme vu</button>
+              </form>
+            </>
+          )}
+        </section>
+      )}
 
       <section className="adm-card" id="moderation">
         <h2 className="serif">À modérer {todo > 0 && <em>{todo}</em>}</h2>
@@ -171,6 +224,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
         )}
       </section>
 
+      {isSuper && (
       <section className="adm-card" id="une">
         <h2 className="serif">Slider « À la une » <em>{featured.length}</em></h2>
         {sp.slider === "ok" && <p className="ed-flash">✓ Slider enregistré.</p>}
@@ -241,6 +295,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
         )}
         <FeaturedPicker options={candidates.map((r) => ({ id: r.id, title: r.title_fr }))} action={addFeatured} />
       </section>
+      )}
 
       <section className="adm-card" id="publiees">
         <h2 className="serif">Dernières recettes publiées</h2>

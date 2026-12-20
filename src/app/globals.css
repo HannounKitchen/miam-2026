@@ -888,7 +888,7 @@ nav.links .daily-link:hover{color:var(--accent-deep)}
 
 /* ---- Administration ---- */
 .adm{padding-bottom:50px}
-.adm-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:6px 0 22px}
+.adm-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin:6px 0 22px}
 .adm-stats>div{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 14px;text-align:center}
 .adm-stats b{display:block;font-family:"Fraunces",serif;font-size:30px;line-height:1.1}
 .adm-stats span{font-size:12.5px;color:var(--muted)}
@@ -1056,3 +1056,4 @@ a.adm-btn{display:inline-block;text-decoration:none;text-align:center}
 .ed-undo button{width:44px;height:44px;border-radius:50%;border:0;background:transparent;color:var(--accent-deep);font:inherit;font-size:22px;font-weight:700;cursor:pointer}
 .ed-undo button:hover:not(:disabled){background:var(--accent-soft)}
 .ed-undo button:disabled{opacity:.3;cursor:default}
+.adm-act-hot{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
