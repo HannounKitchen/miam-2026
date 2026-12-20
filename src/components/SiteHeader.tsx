@@ -160,15 +160,6 @@ export default function SiteHeader({
             </svg>
             {lang === "he" ? "ניהול החשבון" : "Gestion du compte"}
           </Link>
-          {admin && (
-            <Link href="/admin">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M12 3l8 3v6c0 4.500-3.400 8-8 9-4.600-1-8-4.500-8-9V6z" />
-                <path d="M9 12l2 2 4-4" />
-              </svg>
-              {he ? "ניהול האתר" : "Administration"}
-            </Link>
-          )}
 
           <button
             type="button"
@@ -195,6 +186,15 @@ export default function SiteHeader({
                 <small>{admin ? (he ? "מנהל/ת" : "Administrateur") : he ? "ניהול החשבון" : "Gestion du compte"}</small>
               </div>
             </Link>
+            {admin && (
+              <Link className="admin-btn" href="/admin" onClick={close}>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M12 3l8 3v6c0 4.500-3.400 8-8 9-4.600-1-8-4.500-8-9V6z" />
+                  <path d="M9 12l2 2 4-4" />
+                </svg>
+                {he ? "ניהול האתר" : "Gérer le site"}
+              </Link>
+            )}
             <form action="/auth/signout" method="post" className="signout-form">
               <button type="submit" className="signout-btn">
                 {he ? "התנתקות" : "Se déconnecter"}

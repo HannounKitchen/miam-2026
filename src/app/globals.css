@@ -968,3 +968,6 @@ nav.links .daily-link:hover{color:var(--accent-deep)}
 .app-flash.ok{background:#e9f1e2;color:#3f5a2c}
 .app-flash.err{background:#fbe9e5;color:#b4452f}
 a.pbtn[aria-disabled="true"]{opacity:.55}
+.drawer .admin-btn{margin-top:8px;justify-content:center;gap:9px;border:1px solid #cfdcc0;background:#eef4e6;color:#3f5a2c;font-weight:600;font-size:14.5px;padding:11px 12px}
+.drawer .admin-btn:hover{background:#e3edd8;color:#34501f}
+.drawer .admin-btn svg{width:18px;height:18px;color:inherit}
