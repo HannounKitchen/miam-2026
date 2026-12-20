@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import type { Lang } from "@/lib/types";
 import type { Strings } from "@/lib/i18n";
@@ -33,6 +33,12 @@ export default function SiteHeader({
   const admin = account?.role === "admin" || account?.role === "super_admin";
   const [open, setOpen] = useState(false);
   const [lockMsg, setLockMsg] = useState(false);
+  // La visite guidée ouvre / ferme le menu pour montrer « Ajouter à l'écran d'accueil »
+  useEffect(() => {
+    const h = (e: Event) => setOpen(!!(e as CustomEvent).detail);
+    window.addEventListener("hk:drawer", h);
+    return () => window.removeEventListener("hk:drawer", h);
+  }, []);
   const close = () => {
     setOpen(false);
     setLockMsg(false);
@@ -178,7 +184,7 @@ export default function SiteHeader({
           </button>
           <button
             type="button"
-            className="dnav-btn"
+            className="dnav-btn install-btn"
             onClick={() => {
               close();
               window.dispatchEvent(new Event("hk:install"));

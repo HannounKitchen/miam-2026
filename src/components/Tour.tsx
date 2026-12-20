@@ -12,7 +12,8 @@ import { usePathname, useRouter } from "next/navigation";
 type Step = {
   sel: string[]; // sélecteurs essayés dans l'ordre (le premier visible gagne)
   page: "any" | "recipe";
-  demo: "search" | "lang" | "login" | "add" | "portions" | "fav" | "list" | "notes";
+  drawer?: boolean;
+  demo: "search" | "lang" | "login" | "add" | "install" | "portions" | "fav" | "list" | "notes";
   fr: [string, string];
   he: [string, string];
 };
@@ -47,6 +48,14 @@ const STEPS: Step[] = [
     he: ["כתבו מתכונים", "שמרו לעצמכם, או הציעו לאתר."],
   },
   {
+    sel: [".drawer .install-btn"],
+    page: "any",
+    drawer: true,
+    demo: "install",
+    fr: ["Utilisez-le comme une appli", "Ajoutez le site à l'écran d'accueil : il s'ouvre en un tap, plein écran."],
+    he: ["השתמשו בו כמו אפליקציה", "הוסיפו את האתר למסך הבית: נפתח בנגיעה, במסך מלא."],
+  },
+  {
     sel: [".ingr .portions"],
     page: "recipe",
     demo: "portions",
@@ -64,8 +73,8 @@ const STEPS: Step[] = [
     sel: [".ingr .add"],
     page: "recipe",
     demo: "list",
-    fr: ["Liste de courses", "Ajoutez les ingrédients d'un clic, puis exportez vers Todoist."],
-    he: ["רשימת קניות", "מוסיפים את המצרכים בקליק, ומייצאים ל-Todoist."],
+    fr: ["Liste de courses", "Ajoutez les ingrédients d'un clic, puis envoyez-les vers vos applis de notes ou de tâches préférées."],
+    he: ["רשימת קניות", "מוסיפים את המצרכים בקליק, ושולחים לאפליקציות הרשימות והמשימות האהובות עליכם."],
   },
   {
     sel: [".notes .nt", ".notes"],
@@ -93,7 +102,7 @@ function findEl(sels: string[]): HTMLElement | null {
   return null;
 }
 
-function Demo({ kind }: { kind: Step["demo"] }) {
+function Demo({ kind, lang }: { kind: Step["demo"]; lang: "fr" | "he" }) {
   switch (kind) {
     case "search":
       return (
@@ -128,6 +137,18 @@ function Demo({ kind }: { kind: Step["demo"] }) {
           <i />
         </div>
       );
+    case "install":
+      return (
+        <div className="td td-install">
+          <span className="ph">
+            <i />
+            <i />
+            <i />
+            <i />
+            <b>＋</b>
+          </span>
+        </div>
+      );
     case "portions":
       return (
         <div className="td td-port">
@@ -148,7 +169,7 @@ function Demo({ kind }: { kind: Step["demo"] }) {
           <span>farine</span>
           <span>œufs</span>
           <span>sucre</span>
-          <b>→ Todoist</b>
+          <b>→ {lang === "he" ? "האפליקציות שלכם" : "vos applis"}</b>
         </div>
       );
     default:
@@ -173,6 +194,7 @@ export default function Tour({ lang, auto = false }: { lang: "fr" | "he"; auto?:
   const he = lang === "he";
 
   const stop = useCallback(() => {
+    window.dispatchEvent(new CustomEvent("hk:drawer", { detail: false }));
     setOn(false);
     setFinished(false);
     setRect(null);
@@ -181,7 +203,7 @@ export default function Tour({ lang, auto = false }: { lang: "fr" | "he"; auto?:
     document.body.classList.remove("tour-on");
   }, []);
 
-  // Première visite (page d'accueil, visiteur non connecté) : la visite démarre toute seule, une seule fois
+  // Première visite (page d'accueil, visiteur non connecté) : la visite démarre toute seule (immédiatement), une seule fois
   useEffect(() => {
     if (!auto || pathname !== "/") return;
     let seen = true;
@@ -189,7 +211,7 @@ export default function Tour({ lang, auto = false }: { lang: "fr" | "he"; auto?:
       seen = !!localStorage.getItem("hk_tour_seen");
     } catch {}
     if (seen) return;
-    const id = window.setTimeout(() => window.dispatchEvent(new Event("hk:tour")), 1800);
+    const id = window.setTimeout(() => window.dispatchEvent(new Event("hk:tour")), 0);
     return () => window.clearTimeout(id);
   }, [auto, pathname]);
 
@@ -211,6 +233,7 @@ export default function Tour({ lang, auto = false }: { lang: "fr" | "he"; auto?:
   useEffect(() => {
     if (!on || finished) return;
     const step = STEPS[i];
+    window.dispatchEvent(new CustomEvent("hk:drawer", { detail: !!step.drawer }));
     const isRecipe = pathname?.startsWith("/recettes/");
     if (step.page === "recipe" && !isRecipe) {
       router.push(SAMPLE);
@@ -234,7 +257,7 @@ export default function Tour({ lang, auto = false }: { lang: "fr" | "he"; auto?:
       targetRef.current = el;
       el.classList.add("tour-zoom");
       const r0 = el.getBoundingClientRect();
-      const fixed = !!el.closest(".bar, .fab");
+      const fixed = !!el.closest(".bar, .fab, .drawer");
       if (!fixed && (r0.top < 90 || r0.bottom > window.innerHeight - 200)) {
         const y = window.scrollY + r0.top - (window.innerHeight / 2 - Math.min(r0.height, 300) / 2);
         window.scrollTo({ top: Math.max(0, y), behavior: "smooth" });
@@ -288,6 +311,7 @@ export default function Tour({ lang, auto = false }: { lang: "fr" | "he"; auto?:
 
   function next() {
     if (i + 1 >= STEPS.length) {
+      window.dispatchEvent(new CustomEvent("hk:drawer", { detail: false }));
       targetRef.current?.classList.remove("tour-zoom");
       setFinished(true);
       setRect(null);
@@ -354,7 +378,7 @@ export default function Tour({ lang, auto = false }: { lang: "fr" | "he"; auto?:
           <div ref={cardRef} className="tour-card" key={i} dir={he ? "rtl" : "ltr"} style={{ left: cx, top: cy, width: cardW }}>
             <h3 className="serif">{title}</h3>
             <p>{text}</p>
-            <Demo kind={step.demo} />
+            <Demo kind={step.demo} lang={lang} />
             <div className="tour-foot">
               <button type="button" className="tour-skip" onClick={stop}>
                 {t.skip}
