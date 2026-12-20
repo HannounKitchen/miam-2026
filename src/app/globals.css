@@ -1069,3 +1069,9 @@ a.adm-btn{display:inline-block;text-decoration:none;text-align:center}
 .adm-dd-menu a:hover{background:var(--cream)}
 .adm-dd-menu a.on{background:var(--accent-soft);color:var(--accent-deep);font-weight:600}
 .adm-dd-menu a span{color:var(--muted);font-size:.85rem}
+/* « Suggérer une modification » : mêmes tailles de police que « Mes notes » (visiteur : 14 px ; connecté : 16 px) */
+.recipe .notes.sugg-card.locked .narea{font-size:14px;line-height:1.5;min-height:76px;padding:12px 14px}
+.recipe .notes.sugg-card.locked .narea::placeholder{color:var(--muted)}
+.recipe .notes.sugg-card .sugg-btn{font-size:14px;padding:8px 18px}
+.recipe .notes.sugg-card.locked .sugg-btn{font-size:13.5px;padding:9px 16px}
+.recipe .notes.sugg-card .sugg-ok,.recipe .notes.sugg-card .sugg-err{font-size:14px}

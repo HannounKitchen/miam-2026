@@ -98,7 +98,7 @@ export default function NotesPanel({
   };
 
   const suggBox = (
-    <div className={`notes sugg-card ${variant}`}>
+    <div className={`notes sugg-card ${variant} ${userId ? "connected" : "locked"}`}>
       <div className="nt serif">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
           <path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
