@@ -1,10 +1,13 @@
 "use client";
 
+import { usePathname, useRouter } from "next/navigation";
 import { toggleFavorite, useFavorites } from "@/lib/favorites";
 
-/** Étoile favori sur les cartes : base de données si connecté, sinon sur l'appareil. */
+/** Étoile favori sur les cartes : réservée aux comptes connectés (sinon renvoi vers la connexion, puis retour sur la page). */
 export default function FavStar({ label, recipeId }: { label: string; recipeId: string }) {
-  const { ids } = useFavorites();
+  const { ids, ready, loggedIn } = useFavorites();
+  const router = useRouter();
+  const path = usePathname();
   const on = ids.has(recipeId);
   return (
     <button
@@ -16,7 +19,11 @@ export default function FavStar({ label, recipeId }: { label: string; recipeId: 
       onClick={(e) => {
         e.preventDefault();
         e.stopPropagation();
-        toggleFavorite(recipeId);
+        if (!on && ready && !loggedIn) {
+          router.push(`/connexion?next=${encodeURIComponent(path)}`);
+          return;
+        }
+        if (ready) toggleFavorite(recipeId);
       }}
     >
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round">
