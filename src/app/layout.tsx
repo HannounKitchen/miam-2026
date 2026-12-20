@@ -10,23 +10,31 @@ import { getAccount, isAdmin } from "@/lib/auth";
 import Tracker from "@/components/Tracker";
 import { SITE } from "@/lib/site";
 
-export const metadata: Metadata = {
-  metadataBase: new URL(SITE),
-  title: "Hannoun's Kitchen — Recettes de cuisine familiale",
-  description:
-    "Hannoun's Kitchen (Miam Hannoun) : recettes de cuisine casher française, séfarade, ashkénaze et du Moyen-Orient, transmises en famille.",
-  applicationName: "Hannoun's Kitchen",
-  keywords: ["Hannoun's Kitchen", "Miam Hannoun", "recettes casher", "cuisine séfarade", "cuisine ashkénaze", "recettes de famille"],
-  alternates: { canonical: "/" },
-  openGraph: {
-    type: "website",
-    siteName: "Hannoun's Kitchen",
-    title: "Hannoun's Kitchen — Recettes de cuisine familiale",
-    description: "Recettes de cuisine casher française, séfarade, ashkénaze et du Moyen-Orient, transmises en famille.",
-    locale: "fr_FR",
-    url: SITE,
-  },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const he = (await getLang()) === "he";
+  const title = he ? "Hannoun's Kitchen — מתכוני בישול משפחתיים" : "Hannoun's Kitchen — Recettes de cuisine familiale";
+  const description = he
+    ? "Hannoun's Kitchen (מיאם הנון): מתכוני בישול כשרים — צרפתי, ספרדי, אשכנזי ומזרח־תיכוני — שעוברים במשפחה מדור לדור."
+    : "Hannoun's Kitchen (Miam Hannoun) : recettes de cuisine casher française, séfarade, ashkénaze et du Moyen-Orient, transmises en famille.";
+  return {
+    metadataBase: new URL(SITE),
+    title,
+    description,
+    applicationName: "Hannoun's Kitchen",
+    keywords: ["Hannoun's Kitchen", "Miam Hannoun", "recettes casher", "cuisine séfarade", "cuisine ashkénaze", "recettes de famille"],
+    alternates: { canonical: "/" },
+    openGraph: {
+      type: "website",
+      siteName: "Hannoun's Kitchen",
+      title,
+      description: he
+        ? "מתכוני בישול כשרים — צרפתי, ספרדי, אשכנזי ומזרח־תיכוני — שעוברים במשפחה מדור לדור."
+        : "Recettes de cuisine casher française, séfarade, ashkénaze et du Moyen-Orient, transmises en famille.",
+      locale: he ? "he_IL" : "fr_FR",
+      url: SITE,
+    },
+  };
+}
 
 // Données structurées « site » : aident Google à associer le nom « Hannoun's Kitchen » à ce site.
 const siteJsonLd = {

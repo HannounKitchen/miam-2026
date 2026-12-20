@@ -1,7 +1,9 @@
 # Hannoun's Kitchen 2026 — Progression du projet
 
-**Avancement global : 79 %** (mis à jour le 20 déc. 2026)
-`███████████████████░░░░░` 79 %
+**Avancement global : 81 %** (mis à jour le 20 déc. 2026)
+`███████████████████░░░░░` 81 %
+
+> **Chantier en cours — hébreu + français des recettes** : les 126 recettes sont corrigées (français) et traduites (hébreu) **en brouillon, sans rien écrire dans la base**. Noam doit relire `RECETTES-MODIFICATIONS.html` (+ `RECETTES-HEBREU.md`) et répondre « OK / OK sauf n°… » + les 21 questions. Prochaine action : générer le SQL par lots de ~20 recettes une fois validé. Côté site : unités/quantités en hébreu (singulier/pluriel) et titre du site en hébreu faits.
 
 > **20 déc. 2026** : connexion Google, espace admin, éditeur, modération (page « Modérer » + e-mail à l'auteur), liste de courses réelle, statistiques complètes, slider réglable, SEO de base : **faits et en ligne**. **Reste** : e-mails (Resend), Todoist, nom Google, hébreu des recettes + IA, contenu (photos, textes), Search Console + bascule du domaine. Détail dans « À faire plus tard ».
 

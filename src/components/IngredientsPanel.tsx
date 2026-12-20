@@ -5,6 +5,7 @@ import { useState } from "react";
 import { aisleOf, cleanIngredientName } from "@/lib/aisles";
 import { addShopItems } from "@/lib/shopping";
 import { sendToTodoist } from "@/lib/todoistClient";
+import { heQty, heUnit, qtyUnit } from "@/lib/heUnits";
 
 export type PanelItem = { qty: string; unit: string; name: string; note: string };
 export type PanelSection = { name: string; items: PanelItem[] };
@@ -56,6 +57,7 @@ export default function IngredientsPanel({
   recipeId,
   recipeTitle,
   todoist = false,
+  lang = "fr",
 }: {
   sections: PanelSection[];
   baseServings: number | null;
@@ -63,6 +65,7 @@ export default function IngredientsPanel({
   recipeId: string;
   recipeTitle: string;
   todoist?: boolean;
+  lang?: "fr" | "he";
 }) {
   const [servings, setServings] = useState(baseServings ?? 0);
   const [checked, setChecked] = useState<Record<string, boolean>>({});
@@ -77,7 +80,7 @@ export default function IngredientsPanel({
     sections
       .flatMap((sec) =>
         sec.items.map((it) => {
-          const q = [scaleQty(it.qty, factor), it.unit].filter(Boolean).join(" ").trim();
+          const q = qtyUnit(scaleQty(it.qty, factor), it.unit, lang);
           return (q ? q + " " : "") + it.name;
         }),
       )
@@ -151,10 +154,7 @@ export default function IngredientsPanel({
           <ul>
             {sec.items.map((it, ii) => {
               const key = `${si}-${ii}`;
-              const qty = [scaleQty(it.qty, factor), it.unit]
-                .filter(Boolean)
-                .join(" ")
-                .trim();
+              const qty = qtyUnit(scaleQty(it.qty, factor), it.unit, lang);
               return (
                 <li key={ii}>
                   <button
@@ -186,8 +186,8 @@ export default function IngredientsPanel({
                 sections.flatMap((sec) =>
                   sec.items.map((it) => ({
                     name: cleanIngredientName(it.name),
-                    quantity: scaleQty(it.qty, factor),
-                    unit: it.unit,
+                    quantity: lang === "he" ? heQty(scaleQty(it.qty, factor)) : scaleQty(it.qty, factor),
+                    unit: lang === "he" ? heUnit(it.unit, scaleQty(it.qty, factor)) : it.unit,
                     aisle: aisleOf(it.name),
                     recipeId,
                     from: recipeTitle,
