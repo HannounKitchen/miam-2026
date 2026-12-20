@@ -1028,3 +1028,6 @@ a.adm-btn{display:inline-block;text-decoration:none;text-align:center}
 .st-mini{grid-template-columns:1fr 1fr!important;margin-bottom:6px}
 .st-grid>div b{white-space:nowrap}
 @media(max-width:700px){.st-grid>div b{font-size:clamp(22px,7vw,30px)}}
+.adm-bar{position:fixed;left:16px;bottom:18px;z-index:60;display:flex;flex-wrap:wrap;gap:8px;max-width:calc(100vw - 32px)}
+.adm-bar-btn{font:inherit;font-weight:600;font-size:14px;padding:11px 16px;border-radius:999px;border:1.5px solid var(--accent);background:#fff;color:var(--accent-deep);box-shadow:0 6px 20px rgba(120,60,10,.25);cursor:pointer;text-decoration:none;display:inline-block}
+.adm-bar-btn.main{background:var(--accent);color:#fff}

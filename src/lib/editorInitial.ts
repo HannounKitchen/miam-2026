@@ -71,7 +71,7 @@ export function recipeToInitial(r: RecipeRow, cats: { slug: string; type: string
     name: g.section_fr ?? "",
     rows: (g.items ?? []).map((it) => ({
       id: id++,
-      text: it.text_fr ?? "",
+      text: (it.title_fr || it.text_fr || "").trim(),
       photo: it.image || null,
       link: it.link ?? null,
     })),

@@ -3,7 +3,8 @@
 import { createClient } from "@/lib/supabase/server";
 import { getAccount, isAdmin } from "@/lib/auth";
 import { estimateNutrition } from "@/lib/nutrition";
-import type { IngredientSection } from "@/lib/types";
+import type { IngredientSection, StepSection } from "@/lib/types";
+import { ingredientText } from "@/lib/editorInitial";
 
 export type Intent = "draft" | "mine" | "mod" | "all";
 
@@ -79,29 +80,113 @@ export async function saveRecipe(input: SaveInput): Promise<SaveResult> {
 
   const sb = await createClient();
 
+  // Recette existante : on garde ce que l'éditeur ne montre pas (traductions hébreu, notes d'étapes, quantités d'origine).
+  type OldRow = {
+    title_fr: string;
+    description_fr: string | null;
+    tip_fr: string | null;
+    status: string;
+    ingredients: IngredientSection[] | null;
+    steps: StepSection[] | null;
+  };
+  let old = null as OldRow | null;
+  if (input.id) {
+    const o = await sb
+      .from("recipes")
+      .select("title_fr,description_fr,tip_fr,status,ingredients,steps")
+      .eq("id", input.id)
+      .maybeSingle();
+    old = (o.data as OldRow | null) ?? null;
+  }
+
+  const oldIngItems = (old?.ingredients ?? []).flatMap((g) => g.items ?? []);
+  const usedIng = new Set<unknown>();
   const ingredients: IngredientSection[] = input.ings
-    .map((g) => ({
-      section_fr: g.name.trim(),
-      section_he: "",
-      items: g.rows.filter((r) => r.text.trim()).map((r) => parseIngredient(r.text, r.note)),
-    }))
+    .map((g, gi) => {
+      const oldSec = (old?.ingredients ?? []).find((x) => (x.section_fr ?? "").trim() === g.name.trim() && g.name.trim()) ?? null;
+      void gi;
+      return {
+        section_fr: g.name.trim(),
+        section_he: oldSec?.section_he ?? "",
+        items: g.rows
+          .filter((r) => r.text.trim())
+          .map((r) => {
+            const text = r.text.trim();
+            const hit = oldIngItems.find((it) => !usedIng.has(it) && ingredientText(it).trim() === text);
+            if (hit) {
+              usedIng.add(hit);
+              const same = r.note.trim() === (hit.notes_fr ?? "").trim();
+              return { ...hit, notes_fr: r.note.trim(), notes_he: same ? hit.notes_he ?? "" : "" };
+            }
+            return parseIngredient(r.text, r.note);
+          }),
+      };
+    })
     .filter((g) => g.items.length > 0);
 
+  // Étapes : l'éditeur montre « titre sinon texte » ; la note (texte) des étapes à deux champs est conservée.
+  type OldStep = StepSection["items"][number];
+  const instr = (it: OldStep) => (it.title_fr || it.text_fr || "").trim();
+  const oldSteps = old?.steps ?? [];
+  const usedStep = new Set<unknown>();
+  const matched: (OldStep | null)[][] = input.steps.map((g) =>
+    g.rows.map((r) => {
+      const t = r.text.trim();
+      if (!t) return null;
+      const hit = oldSteps.flatMap((x) => x.items ?? []).find((it) => !usedStep.has(it) && instr(it) === t);
+      if (hit) usedStep.add(hit);
+      return hit ?? null;
+    }),
+  );
   const steps = input.steps
-    .map((g) => ({
-      section_fr: g.name.trim(),
-      section_he: "",
-      items: g.rows
-        .filter((r) => r.text.trim())
-        .map((r) => ({
-          title_fr: "",
-          title_he: "",
-          text_fr: r.text.trim(),
-          text_he: "",
-          image: r.photo ?? "",
-          ...(r.link ? { link: r.link } : {}),
-        })),
-    }))
+    .map((g, si) => {
+      const oldSec = oldSteps.find((x) => (x.section_fr ?? "").trim() === g.name.trim() && g.name.trim()) ?? null;
+      return {
+        section_fr: g.name.trim(),
+        section_he: oldSec?.section_he ?? "",
+        items: g.rows
+          .map((r, ri) => ({ r, ri }))
+          .filter(({ r }) => r.text.trim())
+          .map(({ r, ri }) => {
+            const t = r.text.trim();
+            const exact = matched[si][ri];
+            let base: OldStep | null = exact;
+            let edited = false;
+            if (!base) {
+              const pos = oldSteps[si]?.items?.[ri];
+              const stillThere = input.steps.some((gg) => gg.rows.some((rr) => rr.text.trim() === instr(pos ?? ({} as OldStep))));
+              if (pos && !usedStep.has(pos) && !stillThere) {
+                usedStep.add(pos);
+                base = pos;
+                edited = true;
+              }
+            }
+            const { link: _l, ...rest } = (base ?? {}) as OldStep & { link?: unknown };
+            void _l;
+            if (!base) {
+              return {
+                title_fr: "",
+                title_he: "",
+                text_fr: t,
+                text_he: "",
+                image: r.photo ?? "",
+                ...(r.link ? { link: r.link } : {}),
+              };
+            }
+            const item = { ...rest, image: r.photo ?? "", ...(r.link ? { link: r.link } : {}) } as OldStep;
+            if (edited) {
+              if (base.title_fr) {
+                item.title_fr = t;
+                item.title_he = "";
+              } else {
+                item.text_fr = t;
+                item.text_he = "";
+              }
+            }
+            return item;
+          }),
+      };
+    })
     .filter((g) => g.items.length > 0);
 
   const nutri = estimateNutrition(ingredients, input.servings);
@@ -121,7 +206,11 @@ export async function saveRecipe(input: SaveInput): Promise<SaveResult> {
     steps,
     cover_image: input.cover,
     status,
-    ...(status === "published" ? { published_at: new Date().toISOString() } : {}),
+    ...(status === "published" && old?.status !== "published" ? { published_at: new Date().toISOString() } : {}),
+    // texte français modifié → l'ancienne traduction n'est plus valable (retour au français jusqu'à retraduction)
+    ...(old && old.title_fr !== title ? { title_he: null } : {}),
+    ...(old && (old.description_fr ?? "") !== (input.desc.trim() || "") ? { description_he: null } : {}),
+    ...(old && (old.tip_fr ?? "") !== (input.tip.trim() || "") ? { tip_he: null } : {}),
   };
 
   let id = input.id ?? null;
