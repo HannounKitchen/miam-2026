@@ -771,8 +771,8 @@ nav.links .season-link:hover .season-arr{transform:translateX(3px)}
 [dir="rtl"] .ap-c b,[dir="rtl"] .ap-sign,[dir="rtl"] .ed-ttl,[dir="rtl"] .ed-pub-info b{font-family:"Frank Ruhl Libre","Fraunces",serif;font-style:normal}
 
 /* ---- Mes notes : état connecté (démo) ---- */
-.recipe .notes.connected .nt{flex-wrap:wrap}
-.recipe .notes .ntag{margin-left:auto;font-family:"Geist",system-ui,sans-serif;font-weight:500;font-size:12px;color:var(--sage);background:var(--sage-soft);border-radius:999px;padding:3px 10px}
+.recipe .notes.connected .nt{flex-wrap:wrap;row-gap:10px}
+.recipe .notes .ntag{margin-left:0;margin-inline-end:auto;font-family:"Geist",system-ui,sans-serif;font-weight:500;font-size:12px;color:var(--sage);background:var(--sage-soft);border-radius:999px;padding:3px 10px}
 .recipe .notes .narea{display:block;width:100%;margin-top:12px;min-height:120px;resize:none;overflow:hidden;border:1px solid var(--line);border-radius:12px;background:var(--cream);padding:13px 14px;font:inherit;font-size:16px;line-height:1.6;color:var(--ink);outline:none;transition:border-color .15s,box-shadow .15s,background .15s}
 .recipe .notes .narea:focus{border-color:var(--accent);box-shadow:0 0 0 4px var(--accent-soft);background:var(--panel)}
 .recipe .notes .nfoot{display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:12.5px;color:var(--muted);min-height:18px}
