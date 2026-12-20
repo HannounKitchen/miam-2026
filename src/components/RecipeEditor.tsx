@@ -263,12 +263,14 @@ export default function RecipeEditor({
   account = null,
   initial = null,
   moderation = null,
+  quickEdit = false,
 }: {
   labels: EditorLabels;
   account?: EditorAccount;
   /** Modération : valeurs de départ = la recette proposée. */
   initial?: EditorInitial | null;
   moderation?: { recipeId: string; authorName: string } | null;
+  quickEdit?: boolean;
 }) {
   const files = useRef(new Map<string, File>()); // blob: -> fichier choisi
   const uploaded = useRef(new Map<string, string>()); // blob: -> URL publique (évite de renvoyer 2 fois)
@@ -1020,7 +1022,26 @@ export default function RecipeEditor({
         </section>
       ) : (
       <section className="ed-publish">
-        {pub === null ? (
+        {pub === null && quickEdit ? (
+          <>
+            <div className="ed-pub-info">
+              <b>Enregistrer les modifications</b>
+              <small>La recette est mise à jour sur le site tout de suite.</small>
+            </div>
+            <div className="ed-pub-actions">
+              <button
+                type="button"
+                className="pbtn primary"
+                disabled={busy}
+                onClick={async () => {
+                  if (await submit("all")) setPub("all");
+                }}
+              >
+                {busy ? L.busy : "Sauvegarder et publier"}
+              </button>
+            </div>
+          </>
+        ) : pub === null ? (
           <>
             <div className="ed-pub-info">
               <b>{L.saveTitle}</b>

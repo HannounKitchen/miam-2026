@@ -93,7 +93,7 @@ export default async function ModifierPage({ params, searchParams }: { params: P
         </p>
       </header>
       {toggle}
-      <RecipeEditor labels={labels} account={{ id: account.id, admin: true }} initial={initial} />
+      <RecipeEditor labels={labels} account={{ id: account.id, admin: true }} initial={initial} quickEdit />
     </div>
   );
 }
