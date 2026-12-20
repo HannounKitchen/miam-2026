@@ -975,7 +975,7 @@ a.pbtn[aria-disabled="true"]{opacity:.55}
 .adm-tabs{display:flex;gap:6px;margin:4px 0 20px;border-bottom:1px solid var(--line)}
 .adm-tabs a{padding:10px 16px;font-weight:600;font-size:15px;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-1px}
 .adm-tabs a.on{color:var(--accent-deep);border-bottom-color:var(--accent)}
-.st-period{display:flex;gap:8px;margin:0 0 6px}
+.st-period{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 6px}
 .st-period a{padding:7px 14px;border:1px solid var(--line);border-radius:999px;font-size:13.5px;font-weight:600;color:var(--muted);background:var(--panel)}
 .st-period a.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent-deep)}
 .st-h{font-size:22px;margin:22px 0 8px}
@@ -1026,3 +1026,5 @@ a.adm-btn{display:inline-block;text-decoration:none;text-align:center}
 .st-hist .hc i{display:block;width:100%;background:var(--accent);border-radius:4px 4px 0 0;opacity:.85}
 .st-hist .hc small{font-size:.66rem;color:#8a7d70;height:14px;white-space:nowrap;margin-top:3px}
 .st-mini{grid-template-columns:1fr 1fr!important;margin-bottom:6px}
+.st-grid>div b{white-space:nowrap}
+@media(max-width:700px){.st-grid>div b{font-size:clamp(22px,7vw,30px)}}

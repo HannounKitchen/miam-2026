@@ -36,12 +36,12 @@ type Stats = {
   top_searches?: { k: string; n: number; empty: boolean }[];
 };
 
-const PERIODS = [7, 30, 90, 0]; // 0 = tout l'historique
-const periodLabel = (p: number) => (p === 0 ? "Tout" : `${p} jours`);
-const periodParam = (p: number) => (p === 0 ? "tout" : String(p));
+const PERIODS = [-1, 7, 30, 90, 0]; // -1 = aujourd'hui, 0 = tout l'historique
+const periodLabel = (p: number) => (p === 0 ? "Tout" : p === -1 ? "Aujourd'hui" : `${p} jours`);
+const periodParam = (p: number) => (p === 0 ? "tout" : p === -1 ? "jour" : String(p));
 const nf = (n: number) => n.toLocaleString("fr-FR");
 const pct = (a: number, b: number) => (b > 0 ? `${Math.round((a / b) * 100)} %` : "—");
-const dur = (s: number) => (s <= 0 ? "—" : s < 60 ? `${s} s` : `${Math.floor(s / 60)} min ${String(s % 60).padStart(2, "0")} s`);
+const dur = (s: number) => (s <= 0 ? "—" : s < 60 ? `${s}s` : `${Math.floor(s / 60)}m${String(s % 60).padStart(2, "0")}s`);
 const LANG: Record<string, string> = { fr: "Français", he: "Hébreu" };
 const DEV: Record<string, string> = { mobile: "Téléphone", desktop: "Ordinateur" };
 
@@ -78,7 +78,7 @@ export default async function StatsPage({ searchParams }: { searchParams: Promis
   if (!isAdmin(me)) redirect("/admin");
 
   const j = (await searchParams).j;
-  const days = j === "tout" ? 0 : PERIODS.includes(Number(j)) ? Number(j) : 30;
+  const days = j === "tout" ? 0 : j === "jour" ? -1 : PERIODS.includes(Number(j)) ? Number(j) : 30;
   const sb = await createClient();
   const r = await sb.rpc("admin_stats", { p_days: days });
   const st = r.data as Stats | null;
@@ -126,7 +126,7 @@ function Content({ st, days }: { st: Stats; days: number }) {
   // au-delà de 120 jours, on regroupe par mois (barres plus lisibles).
   const fmtDay = (dt: Date) => new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris" }).format(dt);
   const byDay = new Map(st.daily.map((d) => [d.d, d]));
-  const span = days > 0 ? days : st.daily.length ? Math.ceil((Date.now() - new Date(st.daily[0].d).getTime()) / 86400000) + 1 : 1;
+  const span = days === -1 ? 1 : days > 0 ? days : st.daily.length ? Math.ceil((Date.now() - new Date(st.daily[0].d).getTime()) / 86400000) + 1 : 1;
   let series: { d: string; views: number; visitors: number }[] = [];
   for (let i = span - 1; i >= 0; i--) {
     const key = fmtDay(new Date(Date.now() - i * 86400000));
@@ -163,10 +163,11 @@ function Content({ st, days }: { st: Stats; days: number }) {
         <div><b>{nf(st.sessions)}</b><span>visites</span><Delta cur={st.sessions} prev={st.prev?.sessions} /></div>
         <div><b>{st.pages_per_session || "—"}</b><span>pages par visite</span></div>
         <div><b>{dur(st.avg_seconds)}</b><span>temps moyen par visite</span><Delta cur={st.avg_seconds} prev={st.prev?.avg_seconds} /></div>
-        <div><b>{days > 0 ? nf(newVisitors) : nf(st.visitors)}</b><span>{days > 0 ? "nouveaux visiteurs" : "visiteurs depuis le début"}</span></div>
-        <div><b>{days > 0 ? nf(st.returning_visitors) : "—"}</b><span>visiteurs qui reviennent</span></div>
+        <div><b>{days !== 0 ? nf(newVisitors) : nf(st.visitors)}</b><span>{days !== 0 ? "nouveaux visiteurs" : "visiteurs depuis le début"}</span></div>
+        <div><b>{days !== 0 ? nf(st.returning_visitors) : "—"}</b><span>visiteurs qui reviennent</span></div>
       </div>
 
+      {days !== -1 && (
       <section className="adm-card">
         <h2 className="serif">{series.length > 0 && series[0].d.length === 7 ? "Pages vues par mois" : "Pages vues par jour"}</h2>
         <div className="st-chart" role="img" aria-label="Pages vues par jour">
@@ -178,9 +179,10 @@ function Content({ st, days }: { st: Stats; days: number }) {
         </div>
         <div className="st-axis"><span>{series[0].d}</span><span>{series[series.length - 1].d}</span></div>
       </section>
+      )}
 
-      {days > 0 && st.prev && (
-        <p className="st-note">Les flèches comparent avec les {days} jours précédents.</p>
+      {days !== 0 && st.prev && (
+        <p className="st-note">{days === -1 ? "Les flèches comparent avec hier, à la même heure." : `Les flèches comparent avec les ${days} jours précédents.`}</p>
       )}
 
       {st.hours && st.dows && (
@@ -199,7 +201,7 @@ function Content({ st, days }: { st: Stats; days: number }) {
       <h2 className="st-h serif">Comptes</h2>
       <div className="adm-stats st-grid">
         <div><b>{nf(st.signups_total)}</b><span>inscrits au total</span></div>
-        <div><b>{nf(st.signups_period)}</b><span>nouveaux inscrits{days > 0 ? ` (${days} j)` : " (depuis le début)"}</span><Delta cur={st.signups_period} prev={st.prev?.signups} /></div>
+        <div><b>{nf(st.signups_period)}</b><span>nouveaux inscrits{days > 0 ? ` (${days} j)` : days === -1 ? " (aujourd'hui)" : " (depuis le début)"}</span><Delta cur={st.signups_period} prev={st.prev?.signups} /></div>
         <div><b>{pct(st.logged_visitors, st.visitors)}</b><span>des visiteurs se sont connectés</span></div>
         <div><b>{pct(st.signups_period, st.visitors)}</b><span>visiteurs devenus inscrits</span></div>
       </div>
