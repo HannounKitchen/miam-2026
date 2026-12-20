@@ -1,5 +1,7 @@
 "use client";
 
+import { createPortal } from "react-dom";
+
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { saveRecipe, type Intent, type SaveInput } from "@/app/ajouter/actions";
@@ -361,13 +363,14 @@ export default function RecipeEditor({
   }, [photo, title, desc, prep, cook, rest, servings, difficulty, fetes, origins, categories, ings, steps, tip]);
   // Le bloc annuler / rétablir disparaît quand le clavier est ouvert
   const [kb, setKb] = useState(false);
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
   useEffect(() => {
     const vv = window.visualViewport;
     const check = () => {
       const a = document.activeElement as HTMLElement | null;
       const typing = !!a && (a.tagName === "TEXTAREA" || (a.tagName === "INPUT" && !["checkbox", "radio", "button", "file", "submit"].includes((a as HTMLInputElement).type)) || a.isContentEditable);
-      const shrunk = vv ? window.innerHeight - vv.height > 120 : false;
-      setKb((typing && window.matchMedia("(pointer: coarse)").matches) || shrunk);
+      setKb((typing && window.matchMedia("(pointer: coarse)").matches));
     };
     window.addEventListener("focusin", check);
     window.addEventListener("focusout", () => setTimeout(check, 50));
@@ -741,14 +744,17 @@ export default function RecipeEditor({
 
   return (
     <form className={dragId ? "ed-form is-dragging" : "ed-form"} onSubmit={(e) => e.preventDefault()}>
-      <div className={kb ? "ed-undo kb" : "ed-undo"} role="toolbar" aria-label="Annuler / rétablir">
-        <button type="button" onClick={undo} disabled={hist.current.past.length === 0 && JSON.stringify(hist.current.last) === JSON.stringify(snap)} aria-label="Annuler la dernière modification" title="Annuler">
-          ←
-        </button>
-        <button type="button" onClick={redo} disabled={hist.current.future.length === 0} aria-label="Rétablir" title="Rétablir">
-          →
-        </button>
-      </div>
+      {mounted && createPortal(
+        <div className={kb ? "ed-undo kb" : "ed-undo"} role="toolbar" aria-label="Annuler / rétablir">
+          <button type="button" onClick={undo} disabled={hist.current.past.length === 0 && JSON.stringify(hist.current.last) === JSON.stringify(snap)} aria-label="Annuler la dernière modification" title="Annuler">
+            ←
+          </button>
+          <button type="button" onClick={redo} disabled={hist.current.future.length === 0} aria-label="Rétablir" title="Rétablir">
+            →
+          </button>
+        </div>,
+        document.body,
+      )}
       <section className="ed-card">
         <div className="ed-top">
           <button

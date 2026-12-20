@@ -1,5 +1,7 @@
 "use client";
 
+import { createPortal } from "react-dom";
+
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { saveHebrew, type HeInput } from "@/app/admin/actions";
@@ -87,13 +89,14 @@ export default function HebrewEditor({
 
   // Le bloc disparaît quand le clavier du téléphone est ouvert
   const [kb, setKb] = useState(false);
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
   useEffect(() => {
     const vv = window.visualViewport;
     const check = () => {
       const a = document.activeElement as HTMLElement | null;
       const typing = !!a && (a.tagName === "TEXTAREA" || a.tagName === "INPUT");
-      const shrunk = vv ? window.innerHeight - vv.height > 120 : false;
-      setKb((typing && window.matchMedia("(pointer: coarse)").matches) || shrunk);
+      setKb((typing && window.matchMedia("(pointer: coarse)").matches));
     };
     const fo = () => setTimeout(check, 50);
     window.addEventListener("focusin", check);
@@ -108,14 +111,17 @@ export default function HebrewEditor({
 
   return (
     <div className="he-ed">
-      <div className={kb ? "ed-undo kb" : "ed-undo"} role="toolbar" aria-label="Annuler / rétablir">
-        <button type="button" onClick={undo} disabled={hist.current.past.length === 0} aria-label="Annuler la dernière modification" title="Annuler">
-          ←
-        </button>
-        <button type="button" onClick={redo} disabled={hist.current.future.length === 0} aria-label="Rétablir" title="Rétablir">
-          →
-        </button>
-      </div>
+      {mounted && createPortal(
+        <div className={kb ? "ed-undo kb" : "ed-undo"} role="toolbar" aria-label="Annuler / rétablir">
+          <button type="button" onClick={undo} disabled={hist.current.past.length === 0} aria-label="Annuler la dernière modification" title="Annuler">
+            ←
+          </button>
+          <button type="button" onClick={redo} disabled={hist.current.future.length === 0} aria-label="Rétablir" title="Rétablir">
+            →
+          </button>
+        </div>,
+        document.body,
+      )}
       <section className="adm-card">
         <h2 className="serif">Titre et textes</h2>
         <Field label="Titre" ref_={fr.title} value={v.title} onChange={(s) => upd((d) => void (d.title = s))} />

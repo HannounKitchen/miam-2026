@@ -1045,7 +1045,7 @@ a.adm-btn{display:inline-block;text-decoration:none;text-align:center}
 .he-ref{font-size:.82rem;color:#8a7d70}
 .he-f input,.he-f textarea{width:100%;font:inherit;border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:#fff}
 .he-row{padding:6px 0;border-bottom:1px dashed var(--line)}
-.he-save{display:flex;align-items:center;justify-content:flex-end;gap:14px;position:sticky;bottom:12px;padding:10px 0}
+.he-save{display:flex;align-items:center;justify-content:flex-end;gap:14px;padding:10px 0 96px}
 .recipe .notes .nsave{font:inherit;font-weight:600;font-size:14px;padding:8px 18px;border-radius:999px;border:0;background:var(--accent);color:#fff;cursor:pointer}
 .recipe .notes .nsave:disabled{background:var(--line);color:var(--muted);cursor:default}
 .recipe .notes .nsave{font:inherit;font-weight:600;font-size:14px;padding:8px 18px;border-radius:999px;border:0;background:var(--accent);color:#fff;cursor:pointer}
