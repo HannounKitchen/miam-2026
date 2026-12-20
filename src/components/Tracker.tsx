@@ -53,6 +53,7 @@ function sourceOf(): string {
 export default function Tracker({ lang, loggedIn, disabled }: { lang: string; loggedIn: boolean; disabled: boolean }) {
   const path = usePathname();
   const cur = useRef<{ id: string; since: number; acc: number } | null>(null);
+  if (typeof window !== "undefined") (window as unknown as { __hkOff?: boolean }).__hkOff = disabled;
 
   const flush = (keepalive = true) => {
     const c = cur.current;

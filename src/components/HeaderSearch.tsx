@@ -1,5 +1,6 @@
 "use client";
 
+import { trackSearch } from "@/lib/trackSearch";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { Lang } from "@/lib/types";
@@ -91,6 +92,10 @@ export default function HeaderSearch({
   useEffect(() => {
     setHl(0);
   }, [q]);
+
+  useEffect(() => {
+    if (items) trackSearch(q, results.length);
+  }, [q, items, results.length]);
 
   // Ferme le panneau ET retire le focus du champ → le clavier du téléphone se replie
   const dismiss = () => {

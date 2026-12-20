@@ -1019,3 +1019,10 @@ a.adm-btn{display:inline-block;text-decoration:none;text-align:center}
 .mod-approve{display:grid;gap:10px;margin-top:12px}
 .mod-approve textarea{width:100%;font:inherit;border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:#fff}
 .mod-approve .pbtn{justify-self:start}
+.dl{display:block;font-style:normal;font-size:.78rem;font-weight:600;margin-top:2px}
+.dl.up{color:#2f7d4f}.dl.down{color:#b5482f}.dl.flat{color:#8a7d70}
+.st-hist{display:flex;align-items:flex-end;gap:3px;height:120px;margin-top:10px}
+.st-hist .hc{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;min-width:0}
+.st-hist .hc i{display:block;width:100%;background:var(--accent);border-radius:4px 4px 0 0;opacity:.85}
+.st-hist .hc small{font-size:.66rem;color:#8a7d70;height:14px;white-space:nowrap;margin-top:3px}
+.st-mini{grid-template-columns:1fr 1fr!important;margin-bottom:6px}

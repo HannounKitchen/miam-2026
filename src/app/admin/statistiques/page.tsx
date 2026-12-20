@@ -24,6 +24,16 @@ type Stats = {
   sources: { k: string; n: number }[];
   langs: { k: string; n: number }[];
   devices: { k: string; n: number }[];
+  // ajoutés par la migration 0013 (absents tant qu'elle n'est pas lancée)
+  prev?: { views: number; visitors: number; sessions: number; avg_seconds: number; signups: number } | null;
+  hours?: { k: number; n: number }[];
+  dows?: { k: number; n: number }[];
+  favs_period?: number;
+  top_shop?: { slug: string; title: string; n: number }[];
+  shop_period?: number;
+  searches_total?: number;
+  searches_empty?: number;
+  top_searches?: { k: string; n: number; empty: boolean }[];
 };
 
 const PERIODS = [7, 30, 90, 0]; // 0 = tout l'historique
@@ -34,6 +44,17 @@ const pct = (a: number, b: number) => (b > 0 ? `${Math.round((a / b) * 100)} %` 
 const dur = (s: number) => (s <= 0 ? "—" : s < 60 ? `${s} s` : `${Math.floor(s / 60)} min ${String(s % 60).padStart(2, "0")} s`);
 const LANG: Record<string, string> = { fr: "Français", he: "Hébreu" };
 const DEV: Record<string, string> = { mobile: "Téléphone", desktop: "Ordinateur" };
+
+/** Évolution par rapport à la période précédente de même durée. */
+function Delta({ cur, prev }: { cur: number; prev?: number | null }) {
+  if (prev == null) return null;
+  if (prev === 0) return <em className="dl flat">{cur > 0 ? "nouveau" : "="}</em>;
+  const p = Math.round(((cur - prev) / prev) * 100);
+  if (p === 0) return <em className="dl flat">= stable</em>;
+  return <em className={"dl " + (p > 0 ? "up" : "down")}>{p > 0 ? "▲ +" : "▼ "}{p} %</em>;
+}
+
+const DOW = ["lun.", "mar.", "mer.", "jeu.", "ven.", "sam.", "dim."];
 
 function Bars({ rows, label }: { rows: { k: string; n: number }[]; label?: (k: string) => string }) {
   const max = Math.max(1, ...rows.map((r) => r.n));
@@ -86,6 +107,20 @@ export default async function StatsPage({ searchParams }: { searchParams: Promis
   );
 }
 
+function Hist({ rows, every }: { rows: { k: string; n: number }[]; every: number }) {
+  const max = Math.max(1, ...rows.map((r) => r.n));
+  return (
+    <div className="st-hist">
+      {rows.map((r, i) => (
+        <div key={r.k} className="hc" title={`${r.k} : ${r.n} pages vues`}>
+          <i style={{ height: `${Math.max(3, (r.n / max) * 100)}%` }} />
+          <small>{i % every === 0 ? r.k : ""}</small>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 function Content({ st, days }: { st: Stats; days: number }) {
   // Série du graphique : jours sans visite = 0. Sur « Tout », on part de la 1re visite ;
   // au-delà de 120 jours, on regroupe par mois (barres plus lisibles).
@@ -123,11 +158,11 @@ function Content({ st, days }: { st: Stats; days: number }) {
 
       <h2 className="st-h serif">Audience</h2>
       <div className="adm-stats st-grid">
-        <div><b>{nf(st.visitors)}</b><span>visiteurs différents</span></div>
-        <div><b>{nf(st.views)}</b><span>pages vues</span></div>
-        <div><b>{nf(st.sessions)}</b><span>visites</span></div>
+        <div><b>{nf(st.visitors)}</b><span>visiteurs différents</span><Delta cur={st.visitors} prev={st.prev?.visitors} /></div>
+        <div><b>{nf(st.views)}</b><span>pages vues</span><Delta cur={st.views} prev={st.prev?.views} /></div>
+        <div><b>{nf(st.sessions)}</b><span>visites</span><Delta cur={st.sessions} prev={st.prev?.sessions} /></div>
         <div><b>{st.pages_per_session || "—"}</b><span>pages par visite</span></div>
-        <div><b>{dur(st.avg_seconds)}</b><span>temps moyen par visite</span></div>
+        <div><b>{dur(st.avg_seconds)}</b><span>temps moyen par visite</span><Delta cur={st.avg_seconds} prev={st.prev?.avg_seconds} /></div>
         <div><b>{days > 0 ? nf(newVisitors) : nf(st.visitors)}</b><span>{days > 0 ? "nouveaux visiteurs" : "visiteurs depuis le début"}</span></div>
         <div><b>{days > 0 ? nf(st.returning_visitors) : "—"}</b><span>visiteurs qui reviennent</span></div>
       </div>
@@ -144,10 +179,27 @@ function Content({ st, days }: { st: Stats; days: number }) {
         <div className="st-axis"><span>{series[0].d}</span><span>{series[series.length - 1].d}</span></div>
       </section>
 
+      {days > 0 && st.prev && (
+        <p className="st-note">Les flèches comparent avec les {days} jours précédents.</p>
+      )}
+
+      {st.hours && st.dows && (
+        <div className="st-two">
+          <section className="adm-card">
+            <h2 className="serif">Heures d&apos;affluence</h2>
+            <Hist rows={Array.from({ length: 24 }, (_, h) => ({ k: `${h} h`, n: st.hours!.find((x) => x.k === h)?.n ?? 0 }))} every={3} />
+          </section>
+          <section className="adm-card">
+            <h2 className="serif">Jours de la semaine</h2>
+            <Hist rows={DOW.map((d, i) => ({ k: d, n: st.dows!.find((x) => x.k === i + 1)?.n ?? 0 }))} every={1} />
+          </section>
+        </div>
+      )}
+
       <h2 className="st-h serif">Comptes</h2>
       <div className="adm-stats st-grid">
         <div><b>{nf(st.signups_total)}</b><span>inscrits au total</span></div>
-        <div><b>{nf(st.signups_period)}</b><span>nouveaux inscrits{days > 0 ? ` (${days} j)` : " (depuis le début)"}</span></div>
+        <div><b>{nf(st.signups_period)}</b><span>nouveaux inscrits{days > 0 ? ` (${days} j)` : " (depuis le début)"}</span><Delta cur={st.signups_period} prev={st.prev?.signups} /></div>
         <div><b>{pct(st.logged_visitors, st.visitors)}</b><span>des visiteurs se sont connectés</span></div>
         <div><b>{pct(st.signups_period, st.visitors)}</b><span>visiteurs devenus inscrits</span></div>
       </div>
@@ -164,7 +216,7 @@ function Content({ st, days }: { st: Stats; days: number }) {
           )}
         </section>
         <section className="adm-card">
-          <h2 className="serif">Recettes les plus en favori</h2>
+          <h2 className="serif">Recettes les plus mises en favori</h2>
           {st.top_favs.length === 0 ? (
             <p className="adm-empty">Aucun favori pour l&apos;instant.</p>
           ) : (
@@ -172,6 +224,39 @@ function Content({ st, days }: { st: Stats; days: number }) {
           )}
         </section>
       </div>
+
+      {st.top_searches && (
+        <div className="st-two">
+          <section className="adm-card">
+            <h2 className="serif">Ce que les visiteurs cherchent</h2>
+            {st.top_searches.length === 0 ? (
+              <p className="adm-empty">Pas encore de recherche enregistrée.</p>
+            ) : (
+              <>
+                <Bars rows={st.top_searches.map((x) => ({ k: x.empty ? `${x.k} (aucun résultat)` : x.k, n: x.n }))} />
+                <p className="adm-hint">
+                  {nf(st.searches_total ?? 0)} recherches, dont {nf(st.searches_empty ?? 0)} sans résultat : ce sont des
+                  idées de recettes à ajouter.
+                </p>
+              </>
+            )}
+          </section>
+          <section className="adm-card">
+            <h2 className="serif">Favoris et listes de courses</h2>
+            <div className="adm-stats st-mini">
+              <div><b>{nf(st.favs_period ?? 0)}</b><span>ajouts en favori</span></div>
+              <div><b>{nf(st.shop_period ?? 0)}</b><span>recettes mises en liste de courses</span></div>
+            </div>
+            <h3 className="sl-sub">Les plus ajoutées en liste de courses</h3>
+            {(st.top_shop ?? []).length === 0 ? (
+              <p className="adm-empty">Aucune pour l&apos;instant.</p>
+            ) : (
+              <Bars rows={(st.top_shop ?? []).map((x) => ({ k: x.title, n: x.n }))} />
+            )}
+            <p className="adm-hint">Seuls les membres connectés sont comptés ici : la liste d&apos;un visiteur reste sur son téléphone.</p>
+          </section>
+        </div>
+      )}
 
       <div className="st-three">
         <section className="adm-card"><h2 className="serif">D&apos;où ils viennent</h2><Bars rows={st.sources} /></section>

@@ -1,6 +1,7 @@
 "use client";
 
-import { Fragment, useMemo, useState } from "react";
+import { Fragment, useEffect, useMemo, useState } from "react";
+import { trackSearch } from "@/lib/trackSearch";
 import Link from "next/link";
 import Image from "next/image";
 import FavStar from "@/components/FavStar";
@@ -82,6 +83,10 @@ export default function SearchExperience({
       }
     });
   }, [items, query, filter]);
+
+  useEffect(() => {
+    trackSearch(query, results.length);
+  }, [query, results.length]);
 
   const isActive = (f: Filter) =>
     f.kind === filter.kind && (f.kind !== "cat" || (filter.kind === "cat" && f.slug === filter.slug));
