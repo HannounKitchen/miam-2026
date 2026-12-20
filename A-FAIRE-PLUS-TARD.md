@@ -4,6 +4,11 @@ _Liste complète de tout ce que tu m'as demandé de noter depuis le début du pr
 
 ## 📌 À FAIRE PLUS TARD — liste consolidée (tout ce que tu m'as dit de noter depuis le début)
 
+**Todoist — activer la connexion (noté le 20 déc. 2026, Noam le fera plus tard)**
+- Le code est prêt (Gestion du compte → Applications ; envoi d'une tâche par article). Il manque les clés.
+- 1) `developer.todoist.com/appconsole.html` → créer l'app « Hannoun's Kitchen ». 2) « OAuth redirect URL » = `https://miam-2026.vercel.app/api/todoist/callback`. 3) Copier identifiant + secret client (ne pas les écrire dans le chat). 4) Vercel → Settings → Environment Variables : `TODOIST_CLIENT_ID` et `TODOIST_CLIENT_SECRET`, puis redéployer.
+- À tester ensuite de bout en bout (connexion, choix du projet, envoi depuis la liste de courses et depuis une recette).
+
 **Connexion Google — nom affiché (noté le 20 déc. 2026, Noam le fera plus tard)**
 - L'écran Google affiche « to continue to ygygjjmvsnusfcuwfegf.supabase.co » au lieu de « Hannoun's Kitchen ».
 - Solution gratuite : Google Cloud → **Branding** : nom de l'app, e-mail d'assistance, logo (carré, 120 px), page d'accueil `https://miam-2026.vercel.app`, lien **politique de confidentialité**, domaine autorisé `vercel.app`, puis demander la **validation de la marque** (quelques heures à quelques jours).
