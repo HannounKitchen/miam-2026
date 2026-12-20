@@ -240,6 +240,8 @@ export default async function RecipePage({
       : "Ex. : un peu moins de sucre, 5 min de plus au four…",
     saving: he ? "שומר…" : "Enregistrement…",
     saved: he ? "נשמר" : "Enregistré",
+    save: he ? "שמירה" : "Enregistrer",
+    unsaved: he ? "לא נשמר עדיין" : "Pas encore enregistré",
     suggTitle: he ? "הצעת שינוי" : "Suggérer une modification",
     suggPlaceholder: he ? "מה כדאי לתקן או לשנות במתכון?" : "Que faudrait-il corriger ou changer dans cette recette ?",
     suggSend: he ? "שליחה" : "Envoyer",

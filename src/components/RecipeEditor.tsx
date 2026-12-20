@@ -310,6 +310,66 @@ export default function RecipeEditor({
   const [linkQ, setLinkQ] = useState("");
   const [index, setIndex] = useState<IndexItem[] | null>(null);
 
+  // ---- Annuler / rétablir (flèches flottantes) : instantanés du contenu, pris 0,5 s après la dernière frappe
+  type Snap = {
+    photo: string | null; title: string; desc: string; prep: Time; cook: Time; rest: Time; servings: string;
+    difficulty: string; fetes: string[]; origins: string[]; categories: string[]; ings: Group[]; steps: Group[]; tip: string;
+  };
+  const snap: Snap = { photo, title, desc, prep, cook, rest, servings, difficulty, fetes, origins, categories, ings, steps, tip };
+  const snapRef = useRef(snap);
+  snapRef.current = snap;
+  const hist = useRef<{ past: Snap[]; future: Snap[]; last: Snap | null; skip: boolean }>({ past: [], future: [], last: null, skip: false });
+  const [, bumpHist] = useState(0);
+  const commitPending = () => {
+    const h = hist.current;
+    const cur = snapRef.current;
+    if (h.last && JSON.stringify(h.last) !== JSON.stringify(cur)) {
+      h.past.push(h.last);
+      if (h.past.length > 100) h.past.shift();
+      h.future = [];
+    }
+    h.last = cur;
+  };
+  useEffect(() => {
+    const t = window.setTimeout(() => {
+      const h = hist.current;
+      if (h.skip) {
+        h.skip = false;
+        h.last = snapRef.current;
+      } else {
+        commitPending();
+      }
+      bumpHist((n) => n + 1);
+    }, 500);
+    return () => window.clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [photo, title, desc, prep, cook, rest, servings, difficulty, fetes, origins, categories, ings, steps, tip]);
+  const applySnap = (x: Snap) => {
+    hist.current.skip = true;
+    setPhoto(x.photo); setTitle(x.title); setDesc(x.desc); setPrep(x.prep); setCook(x.cook); setRest(x.rest);
+    setServings(x.servings); setDifficulty(x.difficulty); setFetes(x.fetes); setOrigins(x.origins);
+    setCategories(x.categories); setIngs(x.ings); setSteps(x.steps); setTip(x.tip);
+  };
+  const undo = () => {
+    commitPending();
+    const h = hist.current;
+    const prev = h.past.pop();
+    if (!prev) return;
+    h.future.push(snapRef.current);
+    h.last = prev;
+    applySnap(prev);
+    bumpHist((n) => n + 1);
+  };
+  const redo = () => {
+    const h = hist.current;
+    const next = h.future.pop();
+    if (!next) return;
+    h.past.push(snapRef.current);
+    h.last = next;
+    applySnap(next);
+    bumpHist((n) => n + 1);
+  };
+
   type SetG = React.Dispatch<React.SetStateAction<Group[]>>;
   const newId = () => nextId.current++;
 
@@ -648,6 +708,14 @@ export default function RecipeEditor({
 
   return (
     <form className={dragId ? "ed-form is-dragging" : "ed-form"} onSubmit={(e) => e.preventDefault()}>
+      <div className="ed-undo" role="toolbar" aria-label="Annuler / rétablir">
+        <button type="button" onClick={undo} disabled={hist.current.past.length === 0 && JSON.stringify(hist.current.last) === JSON.stringify(snap)} aria-label="Annuler la dernière modification" title="Annuler">
+          ←
+        </button>
+        <button type="button" onClick={redo} disabled={hist.current.future.length === 0} aria-label="Rétablir" title="Rétablir">
+          →
+        </button>
+      </div>
       <section className="ed-card">
         <div className="ed-top">
           <button

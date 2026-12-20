@@ -14,6 +14,8 @@ export type NotesLabels = {
   privateTag: string;
   placeholder: string;
   saving: string;
+  save: string;
+  unsaved: string;
   saved: string;
   suggTitle: string;
   suggPlaceholder: string;
@@ -50,9 +52,8 @@ export default function NotesPanel({
   const key = `hk_note_${slug}`;
   const connected = !!userId;
   const [text, setText] = useState("");
-  const [status, setStatus] = useState<"idle" | "saving" | "saved">("idle");
+  const [status, setStatus] = useState<"idle" | "dirty" | "saving" | "saved">("idle");
   const [at, setAt] = useState<number | null>(null);
-  const timer = useRef<number | undefined>(undefined);
   const area = useRef<HTMLTextAreaElement>(null);
   const router = useRouter();
   const sKey = `hk_sugg_${slug}`;
@@ -163,7 +164,7 @@ export default function NotesPanel({
       if (d.slug === slug && d.src !== me) {
         setText(d.t);
         setAt(d.at);
-        setStatus("saved");
+        setStatus(d.st);
       }
     };
     window.addEventListener(SYNC, h);
@@ -178,28 +179,36 @@ export default function NotesPanel({
     el.style.height = `${Math.max(el.scrollHeight, 120)}px`;
   }, [text, connected]);
 
+  const broadcast = (t: string, a: number | null, st: string) =>
+    window.dispatchEvent(new CustomEvent(SYNC, { detail: { slug, t, at: a, st, src: me } }));
+
+  // Rien n'est enregistré tant qu'on ne clique pas sur « Enregistrer »
   const change = (v: string) => {
     setText(v);
+    setStatus("dirty");
+    broadcast(v, at, "dirty");
+  };
+
+  const save = async () => {
+    if (status === "saving") return;
+    const now = Date.now();
     setStatus("saving");
-    window.clearTimeout(timer.current);
-    timer.current = window.setTimeout(() => {
-      const now = Date.now();
-      if (userId) {
-        createClient()
-          .from("recipe_notes")
-          .upsert({ user_id: userId, recipe_id: recipeId, body: v, updated_at: new Date(now).toISOString() })
-          .then((r) => {
-            if (r.error) setStatus("idle");
-          });
-      } else {
-        try {
-          localStorage.setItem(key, JSON.stringify({ t: v, at: now }));
-        } catch {}
+    if (userId) {
+      const r = await createClient()
+        .from("recipe_notes")
+        .upsert({ user_id: userId, recipe_id: recipeId, body: text, updated_at: new Date(now).toISOString() });
+      if (r.error) {
+        setStatus("dirty");
+        return;
       }
-      setAt(now);
-      setStatus("saved");
-      window.dispatchEvent(new CustomEvent(SYNC, { detail: { slug, t: v, at: now, src: me } }));
-    }, 600);
+    } else {
+      try {
+        localStorage.setItem(key, JSON.stringify({ t: text, at: now }));
+      } catch {}
+    }
+    setAt(now);
+    setStatus("saved");
+    broadcast(text, now, "saved");
   };
 
   const time = at
@@ -252,9 +261,17 @@ export default function NotesPanel({
 
       <div className="nfoot">
         <span className={`nstat ${status}`} aria-live="polite">
-          {status === "saving" ? L.saving : status === "saved" ? `✓ ${L.saved}${time ? ` · ${time}` : ""}` : ""}
+          {status === "saving"
+            ? L.saving
+            : status === "saved"
+              ? `✓ ${L.saved}${time ? ` · ${time}` : ""}`
+              : status === "dirty"
+                ? L.unsaved
+                : ""}
         </span>
-        <span className="ncount">{text.length}</span>
+        <button type="button" className="nsave" onClick={save} disabled={status !== "dirty"}>
+          {L.save}
+        </button>
       </div>
 
       {suggBox}
