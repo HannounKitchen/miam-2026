@@ -1,7 +1,9 @@
 # Hannoun's Kitchen 2026 — Progression du projet
 
-**Avancement global : 60 %**
-`██████████████░░░░░░░░░░` 60 %
+**Avancement global : 79 %** (mis à jour le 20 déc. 2026)
+`███████████████████░░░░░` 79 %
+
+> **20 déc. 2026** : connexion Google, espace admin, éditeur, modération (page « Modérer » + e-mail à l'auteur), liste de courses réelle, statistiques complètes, slider réglable, SEO de base : **faits et en ligne**. **Reste** : e-mails (Resend), Todoist, nom Google, hébreu des recettes + IA, contenu (photos, textes), Search Console + bascule du domaine. Détail dans « À faire plus tard ».
 
 > Mise à jour 15 déc. 2026 (soir) — **lot de corrections & finitions** : sliders **fluides** (animation GPU, fini le saccadé) ; **bug corrigé** du titre de page qui recouvrait le bandeau (règle `header` sticky trop large) ; **icônes dessinées** sur les catégories + **toutes les fêtes** affichées même vides ; **nutriments calculés automatiquement** (calories + protéines par portion, sans donnée source, `src/lib/nutrition.ts`) ; page recette : **bouton favori** (icône seule sur mobile), **« Mes notes »** verrouillé, **recos refaites** + sous-titre ; **recherche d'entête instantanée** (clavier + résultats en place, sans changer de page) ; **boutons liste de courses cliquables** (copie + ouverture appli) ; **pop-up « Ajouter à l'écran d'accueil »** (PWA : manifeste + icônes, Android/iOS) ; **4 pages compte rendues visibles** sans connexion (aperçu maquette : favoris, mes recettes, liste de courses, gestion du compte). Tout vérifié au navigateur, en ligne.
 >
