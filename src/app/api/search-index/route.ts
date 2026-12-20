@@ -11,6 +11,6 @@ export async function GET() {
     al: it.aliases ?? [],
   }));
   return NextResponse.json(slim, {
-    headers: { "Cache-Control": "public, max-age=300, s-maxage=600" },
+    headers: { "Cache-Control": "public, max-age=60, s-maxage=60, stale-while-revalidate=120" },
   });
 }
