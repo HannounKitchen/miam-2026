@@ -203,14 +203,33 @@ export default function Tour({ lang, auto = false }: { lang: "fr" | "he"; auto?:
     document.body.classList.remove("tour-on");
   }, []);
 
-  // Première visite (page d'accueil, visiteur non connecté) : la visite démarre toute seule (immédiatement), une seule fois
+  // Première visite (page d'accueil, visiteur non connecté) : la visite démarre toute seule, une seule fois,
+  // dès que la langue est choisie (fenêtre « Choisissez votre langue »).
+  const [wait, setWait] = useState<string | null>(null);
   useEffect(() => {
-    if (!auto || pathname !== "/") return;
+    const h = (e: Event) => setWait((e as CustomEvent).detail as string);
+    window.addEventListener("hk:langchosen", h);
+    return () => window.removeEventListener("hk:langchosen", h);
+  }, []);
+  const seenTour = () => {
     let seen = /(?:^|; )hk_tour_seen=1/.test(document.cookie);
     try {
       seen = seen || !!localStorage.getItem("hk_tour_seen");
     } catch {}
-    if (seen) return;
+    return seen;
+  };
+  useEffect(() => {
+    // le choix vient d'être fait : on attend que la page soit rendue dans cette langue
+    if (!wait || wait !== lang) return;
+    setWait(null);
+    if (auto && pathname === "/" && !seenTour()) {
+      window.setTimeout(() => window.dispatchEvent(new Event("hk:tour")), 150);
+    }
+  }, [wait, lang, auto, pathname]);
+  useEffect(() => {
+    if (!auto || pathname !== "/") return;
+    if (!/(?:^|; )hk_lang=(fr|he)/.test(document.cookie)) return; // langue pas encore choisie : le choix déclenchera la visite
+    if (seenTour()) return;
     const id = window.setTimeout(() => window.dispatchEvent(new Event("hk:tour")), 0);
     return () => window.clearTimeout(id);
   }, [auto, pathname]);

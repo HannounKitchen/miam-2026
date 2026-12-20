@@ -7,6 +7,7 @@ import SiteFooter from "@/components/SiteFooter";
 import Fab from "@/components/Fab";
 import AddToHome from "@/components/AddToHome";
 import Tour from "@/components/Tour";
+import LangGate from "@/components/LangGate";
 import { getAccount, isAdmin } from "@/lib/auth";
 import Tracker from "@/components/Tracker";
 import { SITE } from "@/lib/site";
@@ -110,6 +111,7 @@ export default async function RootLayout({
         <SiteFooter s={s} />
         <Fab label={s["fab.add"]} />
         <AddToHome lang={lang} />
+        <LangGate skip={!!account} />
         <Tour lang={lang === "he" ? "he" : "fr"} auto={!account} />
         <Tracker lang={lang} loggedIn={!!account} disabled={isAdmin(account)} />
       </body>
