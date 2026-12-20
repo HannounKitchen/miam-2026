@@ -67,8 +67,10 @@ nav.links a:hover{color:var(--ink)}
 .a2hs-go:hover{background:var(--accent-deep)}
 .a2hs-x{background:none;border:0;color:var(--muted);font-size:24px;line-height:1;cursor:pointer;padding:0 4px}
 .a2hs-ios{display:flex;flex-direction:column;gap:5px;margin-top:2px}
-.a2hs-step{display:flex;align-items:center;gap:6px;color:var(--ink);font-size:13px}
-.a2hs-n{flex:none;width:18px;height:18px;border-radius:50%;background:var(--accent);color:#fff;font-size:11px;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
+.a2hs-step{display:flex;align-items:flex-start;gap:9px;color:var(--ink);font-size:13px;line-height:1.4}
+.a2hs-t{flex:1;min-width:0;text-wrap:pretty}
+.a2hs-t .a2hs-g{display:inline-block;vertical-align:-4px;margin:0 2px}
+.a2hs-n{flex:none;margin-top:1px;width:18px;height:18px;border-radius:50%;background:var(--accent);color:#fff;font-size:11px;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
 .a2hs-g{width:17px;height:17px;color:var(--accent-deep);flex:none}
 .a2hs-arrow{position:absolute;left:50%;bottom:-9px;transform:translateX(-50%);width:0;height:0;border-left:10px solid transparent;border-right:10px solid transparent;border-top:10px solid var(--panel);filter:drop-shadow(0 2px 1px rgba(70,45,20,.12))}
 .drawer .sep{height:1px;background:var(--line);margin:10px 4px}
@@ -956,3 +958,13 @@ nav.links .daily-link:hover{color:var(--accent-deep)}
 .drawer .acct.login:hover{border-color:var(--accent)}
 .drawer .acct.login .av{background:#fff}
 .drawer .acct.login small{color:#6b4a2a}
+.app-row .app-ico{flex:none;width:40px;height:40px;border-radius:10px}
+.app-on{font-style:normal;color:#4f6b3a;font-weight:600;font-size:13px}
+.app-proj{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:13px;color:var(--muted)}
+.app-proj select{font:inherit;font-size:14px;border:1px solid var(--line);border-radius:10px;padding:7px 10px;background:var(--cream);max-width:100%}
+.app-warn{display:block;color:#b4452f;margin-top:4px}
+.app-tag{flex:none;font-size:12.5px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:5px 11px}
+.app-flash{margin:14px 0 2px;font-size:13.5px;border-radius:10px;padding:9px 12px}
+.app-flash.ok{background:#e9f1e2;color:#3f5a2c}
+.app-flash.err{background:#fbe9e5;color:#b4452f}
+a.pbtn[aria-disabled="true"]{opacity:.55}

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { aisleOf, cleanIngredientName } from "@/lib/aisles";
 import { addShopItems } from "@/lib/shopping";
+import { sendToTodoist } from "@/lib/todoistClient";
 
 export type PanelItem = { qty: string; unit: string; name: string; note: string };
 export type PanelSection = { name: string; items: PanelItem[] };
@@ -16,6 +17,8 @@ type Labels = {
   exportTo: string;
   copied: string;
   viewList: string;
+  todoSent: string;
+  todoFail: string;
 };
 
 /** Met à l'échelle une quantité numérique (« 300 », « 1/2 », « 1,5 »).
@@ -52,17 +55,20 @@ export default function IngredientsPanel({
   labels,
   recipeId,
   recipeTitle,
+  todoist = false,
 }: {
   sections: PanelSection[];
   baseServings: number | null;
   labels: Labels;
   recipeId: string;
   recipeTitle: string;
+  todoist?: boolean;
 }) {
   const [servings, setServings] = useState(baseServings ?? 0);
   const [checked, setChecked] = useState<Record<string, boolean>>({});
   const [exported, setExported] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [note, setNote] = useState("");
 
   const factor = baseServings && baseServings > 0 ? servings / baseServings : 1;
 
@@ -102,7 +108,13 @@ export default function IngredientsPanel({
       copyList();
     }
   };
-  const toTodoist = () => {
+  const toTodoist = async () => {
+    if (todoist) {
+      const r = await sendToTodoist(buildList().split("\n"));
+      setNote(r === "ok" ? labels.todoSent : labels.todoFail);
+      setTimeout(() => setNote(""), 3200);
+      return;
+    }
     window.open(
       "https://todoist.com/add?content=" + encodeURIComponent(buildList()),
       "_blank",
@@ -206,6 +218,7 @@ export default function IngredientsPanel({
               </button>
             </div>
             {copied && <div className="export-copied">✓ {labels.copied}</div>}
+            {note && <div className="export-copied">{note}</div>}
           </div>
         )}
       </div>

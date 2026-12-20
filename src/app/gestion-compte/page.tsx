@@ -4,6 +4,8 @@ import { redirect } from "next/navigation";
 import { getLang } from "@/lib/i18n";
 import { getAccount, isAdmin } from "@/lib/auth";
 import AccountName from "@/components/AccountName";
+import AppsPanel from "@/components/AppsPanel";
+import { todoistConfigured, todoistToken } from "@/lib/todoist";
 
 export async function generateMetadata(): Promise<Metadata> {
   const lang = await getLang();
@@ -13,11 +15,17 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-export default async function GestionComptePage() {
+export default async function GestionComptePage({
+  searchParams,
+}: {
+  searchParams: Promise<{ todoist?: string }>;
+}) {
+  const flag = (await searchParams).todoist ?? null;
   const lang = await getLang();
   const he = lang === "he";
   const account = await getAccount();
   if (!account) redirect("/connexion?next=/gestion-compte");
+  const todoistOn = !!(await todoistToken());
   const shown = account.name || account.email?.split("@")[0] || "";
   const T = {
     kicker: he ? "החשבון שלי" : "Mon compte",
@@ -39,6 +47,7 @@ export default async function GestionComptePage() {
   const nav = [
     ["profil", T.profil],
     ["secu", T.secu],
+    ["apps", he ? "אפליקציות" : "Applications"],
     ["pref", T.pref],
   ];
 
@@ -127,6 +136,33 @@ export default async function GestionComptePage() {
                 <button type="submit" className="pbtn">{he ? "התנתקות" : "Se déconnecter"}</button>
               </form>
             </div>
+          </section>
+
+          <section className="acct-card" id="apps">
+            <div className="acct-ttl">{he ? "אפליקציות" : "Applications"}</div>
+            <AppsPanel
+              connected={todoistOn}
+              configured={todoistConfigured()}
+              flag={flag}
+              labels={{
+                todoistSub: he ? "כל פריט ברשימת הקניות הופך למשימה בפרויקט שבחרתם." : "Chaque article de votre liste devient une tâche, dans le projet de votre choix.",
+                connect: he ? "חיבור" : "Connecter",
+                disconnect: he ? "ניתוק" : "Déconnecter",
+                connected: he ? "מחובר" : "connecté",
+                project: he ? "פרויקט" : "Projet",
+                inbox: he ? "תיבת הדואר הנכנס" : "Boîte de réception",
+                loading: he ? "טוען…" : "Chargement…",
+                expired: he ? "החיבור פג — חברו מחדש." : "Connexion expirée : reconnectez-vous.",
+                missing: he ? "החיבור ל-Todoist עדיין לא הוגדר באתר." : "La connexion Todoist n'est pas encore activée sur le site.",
+                error: he ? "החיבור ל-Todoist נכשל. נסו שוב." : "La connexion à Todoist a échoué. Réessayez.",
+                ok: he ? "Todoist מחובר." : "Todoist est connecté.",
+                keepSub: he ? "שליחה בלחיצה: הרשימה מועתקת ו-Keep נפתח." : "Envoi en un geste : la liste est copiée et Keep s'ouvre.",
+                notesSub: he ? "שליחה דרך תפריט השיתוף של האייפון." : "Envoi via le menu Partager de l'iPhone.",
+                share: he ? "שיתוף" : "Par partage",
+                shareDone: "",
+                soon: "",
+              }}
+            />
           </section>
 
           <section className="acct-card" id="pref">

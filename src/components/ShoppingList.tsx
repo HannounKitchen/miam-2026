@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { AISLE_LABEL, AISLE_ORDER, aisleOf } from "@/lib/aisles";
+import { sendToTodoist } from "@/lib/todoistClient";
 import { addShopItems, clearChecked, toggleShopItem, useShopping } from "@/lib/shopping";
 
 const Check = () => (
@@ -13,10 +14,12 @@ const Check = () => (
 
 export default function ShoppingList({
   lang,
+  todoist,
   labels,
 }: {
   lang: "fr" | "he";
-  labels: { clear: string; copy: string; copied: string; add: string; todo: string; empty: string; loginHint: string; loginCta: string };
+  todoist: boolean;
+  labels: { clear: string; copy: string; copied: string; add: string; todo: string; empty: string; loginHint: string; loginCta: string; todoSent: string; todoFail: string };
 }) {
   const { items, ready, loggedIn } = useShopping();
   const [copied, setCopied] = useState(false);
@@ -52,12 +55,17 @@ export default function ShoppingList({
     addShopItems([{ name: n, quantity: "", unit: "", aisle: aisleOf(n) }]);
   };
 
-  const openTodoist = () => {
-    const content = items
-      .filter((it) => !it.checked)
-      .map((it) => `${it.name}${it.qty ? " " + it.qty : ""}`)
-      .join("\n");
-    window.open("https://todoist.com/add?content=" + encodeURIComponent(content), "_blank", "noopener");
+  const [todoMsg, setTodoMsg] = useState("");
+  const openTodoist = async () => {
+    const lines = items.filter((it) => !it.checked).map((it) => `${it.name}${it.qty ? " " + it.qty : ""}`);
+    if (!todoist) {
+      // pas encore connecté : ouverture simple de Todoist avec la liste en une seule tâche
+      window.open("https://todoist.com/add?content=" + encodeURIComponent(lines.join("\n")), "_blank", "noopener");
+      return;
+    }
+    const r = await sendToTodoist(lines);
+    setTodoMsg(r === "ok" ? labels.todoSent : labels.todoFail);
+    setTimeout(() => setTodoMsg(""), 3200);
   };
 
   return (
@@ -85,6 +93,7 @@ export default function ShoppingList({
         </button>
       </div>
       {copied && <p className="sl-copied">✓ {labels.copied}</p>}
+      {todoMsg && <p className="sl-copied">{todoMsg}</p>}
 
       {ready && !loggedIn && (
         <p className="fc-login">

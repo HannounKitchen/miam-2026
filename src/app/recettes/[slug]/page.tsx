@@ -12,6 +12,7 @@ import FavButton from "@/components/FavButton";
 import ShareWhatsApp from "@/components/ShareWhatsApp";
 import NotesPanel, { type NotesLabels } from "@/components/NotesPanel";
 import { getAccount } from "@/lib/auth";
+import { todoistToken } from "@/lib/todoist";
 import { estimateNutrition, type NutritionEstimate } from "@/lib/nutrition";
 
 const RB = ["a", "b", "c", "d", "e", "f"];
@@ -330,9 +331,12 @@ export default async function RecipePage({
               exportTo: L.exportTo,
               copied: L.copied,
               viewList: lang === "he" ? "לרשימת הקניות שלי" : "Voir ma liste de courses",
+              todoSent: lang === "he" ? "✓ נשלח ל-Todoist" : "✓ Envoyé vers Todoist",
+              todoFail: lang === "he" ? "השליחה נכשלה — בדקו את החיבור בניהול החשבון." : "Envoi impossible : vérifiez la connexion dans Gestion du compte.",
             }}
             recipeId={recipe.id}
             recipeTitle={title}
+            todoist={!!(await todoistToken())}
           />
           {notesPanel("notes-side")}
         </div>

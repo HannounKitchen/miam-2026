@@ -85,27 +85,21 @@ export default function AddToHome({ lang }: { lang: Lang }) {
           <span className="a2hs-ios">
             <span className="a2hs-step">
               <span className="a2hs-n">1</span>
-              {he ? "הקישו על" : "Appuyez sur"}
-              <svg className="a2hs-g" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-                <path d="M5 7h14M5 12h14M5 17h9" />
-              </svg>
-              {he ? "משמאל לכתובת" : "à gauche de l'adresse"}
+              <span className="a2hs-t">
+                {he ? "הקישו על" : "Appuyez sur"} <svg className="a2hs-g" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M5 7h14M5 12h14M5 17h9" /></svg> {he ? "משמאל לכתובת" : "à gauche de l'adresse"}
+              </span>
             </span>
             <span className="a2hs-step">
               <span className="a2hs-n">2</span>
-              {he ? "בחרו « שיתוף »" : "Choisissez « Partager »"}
-              <svg className="a2hs-g" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M12 3v12M8 7l4-4 4 4" />
-                <path d="M6 12H5a2 2 0 0 0-2 2v5a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-5a2 2 0 0 0-2-2h-1" />
-              </svg>
+              <span className="a2hs-t">
+                {he ? "בחרו « שיתוף »" : "Choisissez « Partager »"} <svg className="a2hs-g" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3v12M8 7l4-4 4 4" /><path d="M6 12H5a2 2 0 0 0-2 2v5a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-5a2 2 0 0 0-2-2h-1" /></svg>
+              </span>
             </span>
             <span className="a2hs-step">
               <span className="a2hs-n">3</span>
-              {he ? "גללו למטה ובחרו « הוספה למסך הבית »" : "Faites défiler vers le bas, puis « Sur l'écran d'accueil »"}
-              <svg className="a2hs-g" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <rect x="4" y="4" width="16" height="16" rx="4" />
-                <path d="M12 8v8M8 12h8" />
-              </svg>
+              <span className="a2hs-t">
+                {he ? "גללו למטה ובחרו « הוספה למסך הבית »" : "Faites défiler vers le bas, puis « Sur l'écran d'accueil »"} <svg className="a2hs-g" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="4" y="4" width="16" height="16" rx="4" /><path d="M12 8v8M8 12h8" /></svg>
+              </span>
             </span>
           </span>
         ) : generic ? (
