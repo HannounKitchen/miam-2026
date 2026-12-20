@@ -1223,3 +1223,4 @@ body.gate-on .a2hs{display:none}
 /* annuler / rétablir : centré en bas de page, au-dessus de la barre du navigateur ; caché quand le clavier est ouvert */
 .ed-undo{left:50%;right:auto;transform:translateX(-50%);bottom:calc(92px + env(safe-area-inset-bottom));transition:opacity .15s}
 .ed-undo.kb{opacity:0;pointer-events:none;visibility:hidden}
+.ed-undo{bottom:calc(52px + env(safe-area-inset-bottom))}
