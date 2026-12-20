@@ -208,7 +208,7 @@ export default function SiteHeader({
                 {he ? "התחברו כדי להשתמש באזור האישי." : "Connectez-vous pour accéder à votre espace personnel."}
               </p>
             )}
-            <Link className={`acct${lockMsg ? " attn" : ""}`} href="/connexion" onClick={close}>
+            <Link className={`acct login${lockMsg ? " attn" : ""}`} href="/connexion" onClick={close}>
               <div className="av">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <circle cx="12" cy="8" r="4" />
@@ -216,7 +216,7 @@ export default function SiteHeader({
                 </svg>
               </div>
               <div>
-                <b>{he ? "התחברות עם Google" : "Se connecter avec Google"}</b>
+                <b>{s["drawer.signIn"]}</b>
                 <small>{s["drawer.signInSub"]}</small>
               </div>
             </Link>

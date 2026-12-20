@@ -55,7 +55,7 @@ const UI = {
     he: "שמרו מועדפים, בנו רשימת קניות ומצאו את המתכונים שלכם בכל המכשירים.",
   },
   "drawer.signIn": { fr: "Se connecter", he: "התחברות" },
-  "drawer.signInSub": { fr: "Favoris, courses et notes sur tous vos appareils", he: "מועדפים, קניות והערות בכל המכשירים" },
+  "drawer.signInSub": { fr: "Retrouvez vos favoris, vos courses et vos notes sur tous vos appareils", he: "מצאו את המועדפים, הקניות וההערות שלכם בכל מכשיר" },
   "fab.add": { fr: "Ajouter une recette", he: "הוספת מתכון" },
   "season.pourim": { fr: "Spécial Pourim", he: "מיוחד לפורים" },
   "footer.tagline": {

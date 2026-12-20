@@ -952,3 +952,7 @@ nav.links .daily-link:hover{color:var(--accent-deep)}
 .drawer .acct.attn{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
 .drawer .acct small{line-height:1.35}
 @media (max-height:700px){.drawer .acct small{display:block}}
+.drawer .acct.login{background:var(--accent-soft);border-color:#f0d9bd}
+.drawer .acct.login:hover{border-color:var(--accent)}
+.drawer .acct.login .av{background:#fff}
+.drawer .acct.login small{color:#6b4a2a}
