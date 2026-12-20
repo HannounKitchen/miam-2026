@@ -6,6 +6,7 @@ import { logActivity } from "@/lib/activity";
 import { estimateNutrition } from "@/lib/nutrition";
 import type { IngredientSection, StepSection } from "@/lib/types";
 import { ingredientText } from "@/lib/editorInitial";
+import { parseIngredient } from "@/lib/ingredientParse";
 
 export type Intent = "draft" | "mine" | "mod" | "all";
 
@@ -34,28 +35,6 @@ export type SaveInput = {
 export type SaveResult =
   | { ok: true; id: string; slug: string; status: string }
   | { ok: false; error: string };
-
-const UNITS =
-  "kg|g|mg|l|dl|cl|ml|cuill[eè]res?\\s+à\\s+soupe|cuill[eè]res?\\s+à\\s+caf[eé]|c\\.?\\s*à\\s*soupe|c\\.?\\s*à\\s*caf[eé]|c\\.?\\s*à\\s*s\\.?|c\\.?\\s*à\\s*c\\.?|cs|cc|càs|càc|pinc[ée]es?|sachets?|bo[iî]tes?|tranches?|gousses?|brins?|bottes?|verres?|tasses?|pots?|feuilles?|morceaux?";
-const RE_ING = new RegExp(
-  `^\\s*(\\d+(?:[.,]\\d+)?(?:\\s*/\\s*\\d+)?|\\d+\\s*à\\s*\\d+)\\s*(${UNITS})?(?!\\p{L})\\.?\\s*(?:de\\s+|d['’]\\s*|du\\s+|des\\s+)?(.*)$`,
-  "iu",
-);
-
-/** « 200 g de farine » → { quantity: "200", unit: "g", name: "farine" } ; sans nombre → tout dans le nom. */
-function parseIngredient(text: string, note: string) {
-  const t = text.trim();
-  const m = t.match(RE_ING);
-  const base = m && m[3].trim() ? { quantity: m[1].replace(/\s+/g, ""), unit: (m[2] ?? "").trim(), name: m[3].trim() } : { quantity: "", unit: "", name: t };
-  return {
-    quantity: base.quantity,
-    unit: base.unit,
-    name_fr: base.name,
-    name_he: "",
-    notes_fr: note.trim(),
-    notes_he: "",
-  };
-}
 
 const slugify = (s: string) =>
   s

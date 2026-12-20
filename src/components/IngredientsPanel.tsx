@@ -22,23 +22,34 @@ type Labels = {
   todoFail: string;
 };
 
-/** Met à l'échelle une quantité numérique (« 300 », « 1/2 », « 1,5 »).
- *  Laisse le texte tel quel si ce n'est pas un nombre simple (« Un peu », « 1 à 2 »). */
+/** Un nombre simple : « 300 », « 1,5 », « 1/2 ». Renvoie null sinon. */
+function parseSimple(raw: string): number | null {
+  const frac = raw.match(/^(\d+)\s*\/\s*(\d+)$/);
+  if (frac) return Number(frac[1]) / Number(frac[2]);
+  const n = raw.match(/^\d+(?:[.,]\d+)?$/);
+  return n ? Number(raw.replace(",", ".")) : null;
+}
+
+/** Met à l'échelle une quantité : « 300 », « 1/2 », « 1,5 », et les plages « 2 à 3 » / « 2-3 » (les deux bouts).
+ *  Laisse le texte tel quel si ce n'est pas un nombre (« Un peu », « quelques »). */
 function scaleQty(qty: string, factor: number): string {
   const raw = qty.trim();
   if (!raw || factor === 1) return raw;
-  // fraction simple a/b
-  const frac = raw.match(/^(\d+)\s*\/\s*(\d+)$/);
-  if (frac) {
-    const val = (Number(frac[1]) / Number(frac[2])) * factor;
-    return formatNum(val);
+  // plage : « 2 à 3 », « 2-3 », « 1/2 à 1 »
+  const range = raw.match(/^(\d+(?:[.,]\d+)?(?:\s*\/\s*\d+)?)\s*(à|-|–)\s*(\d+(?:[.,]\d+)?(?:\s*\/\s*\d+)?)(.*)$/);
+  if (range) {
+    const a = parseSimple(range[1]);
+    const b = parseSimple(range[3]);
+    if (a !== null && b !== null) {
+      const sep = range[2] === "à" ? " à " : range[2];
+      return formatNum(a * factor) + sep + formatNum(b * factor) + range[4];
+    }
   }
-  // nombre entier ou décimal (point ou virgule), éventuellement suivi d'un reste de texte
+  const one = parseSimple(raw);
+  if (one !== null) return formatNum(one * factor);
+  // nombre suivi d'un reste de texte (« 2 environ »)
   const m = raw.match(/^(\d+(?:[.,]\d+)?)(.*)$/);
-  if (m) {
-    const val = Number(m[1].replace(",", ".")) * factor;
-    return formatNum(val) + m[2];
-  }
+  if (m) return formatNum(Number(m[1].replace(",", ".")) * factor) + m[2];
   return raw; // non numérique → inchangé
 }
 
