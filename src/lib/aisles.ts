@@ -1,17 +1,19 @@
-export type Aisle = "produce" | "fresh" | "meat" | "grocery" | "bakery" | "other";
+export type Aisle = "produce" | "fresh" | "meat" | "grocery" | "home" | "bakery" | "other";
 
-export const AISLE_ORDER: Aisle[] = ["produce", "meat", "grocery", "bakery", "other", "fresh"];
+export const AISLE_ORDER: Aisle[] = ["produce", "grocery", "home", "bakery", "other", "meat", "fresh"];
 
 export const AISLE_LABEL: Record<Aisle, { fr: string; he: string }> = {
   produce: { fr: "Fruits & légumes", he: "פירות וירקות" },
   meat: { fr: "Viandes & poissons", he: "בשר ודגים" },
   fresh: { fr: "Frais", he: "מוצרים טריים" },
   grocery: { fr: "Épicerie", he: "מכולת" },
+  home: { fr: "Maison", he: "מוצרי בית" },
   bakery: { fr: "Boulangerie", he: "מאפייה" },
   other: { fr: "Autres", he: "אחר" },
 };
 
 const RULES: [Aisle, RegExp][] = [
+  ["home", /(?<!\p{L})(papier (toilette|wc|alu|aluminium|cuisson|sulfuris[ée]|absorbant|essuie)|essuie[- ]tout|sopalin|[ée]ponge|liquide vaisselle|vaisselle|lessive|d[ée]tergent|adoucissant|javel|nettoyant|d[ée]sinfectant|savon|shampoo?ing|dentifrice|mouchoirs?|serviettes?|sacs? (poubelle|cong[ée]lation)|poubelle|film (alimentaire|plastique)|aluminium|barquettes?|gobelets?|assiettes? (jetables?|carton)|bougies?|piles?|ampoules?|brosse|gants?|lingettes?)(?!\p{L})/iu],
   ["grocery", /(?<!\p{L})(concentr[ée]|boite de|bo[iî]te de|conserve)(?!\p{L})/iu],
   ["meat", /(?<!\p{L})(poulet|boeuf|bœuf|veau|agneau|dinde|canard|steak|viande|saucisse|merguez|entrec[oô]te|roti|rôti|escalope|c[oô]telette|hach[ée]|saumon|thon|poisson|cabillaud|dorade|colin|crevette|sardine|anchois|merlan|filet)(?!\p{L})/iu],
   ["bakery", /(?<!\p{L})(pain|baguette|brioche|pita|pâte feuilletée|pate feuilletee|pâte brisée|pate brisee|feuilles de brick|filo|wraps?|tortilla)(?!\p{L})/iu],
