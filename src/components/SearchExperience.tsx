@@ -157,7 +157,7 @@ export default function SearchExperience({
       ) : (
         <div className="grid">
           {results.map((it, i) => {
-            const title = he ? it.title_he || it.title_fr : it.title_fr;
+            const title = he || /[\u0590-\u05FF]/.test(query) ? it.title_he || it.title_fr : it.title_fr;
             const meta = [fmtTime(it.total_min, he), diffLabel(it.difficulty, he)].filter(Boolean);
             return (
               <Link className="card" key={it.id} href={`/recettes/${it.slug}`}>

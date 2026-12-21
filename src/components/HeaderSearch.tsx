@@ -82,11 +82,12 @@ export default function HeaderSearch({
   }, [open]);
 
   const nq = norm(q.trim());
+  const qHe = /[\u0590-\u05FF]/.test(q); // recherche tapée en hébreu → titres en hébreu
   const results =
     nq.length === 0 || !items
       ? []
       : items
-          .map((it) => ({ it, label: lang === "he" && it.he ? it.he : it.fr, score: matchScore(q, it.fr, it.he, ...(it.al ?? [])) }))
+          .map((it) => ({ it, label: (lang === "he" || qHe) && it.he ? it.he : it.fr, score: matchScore(q, it.fr, it.he, ...(it.al ?? [])) }))
           .filter((r) => r.score > 0)
           .sort((a, b) => b.score - a.score)
           .slice(0, 7);
