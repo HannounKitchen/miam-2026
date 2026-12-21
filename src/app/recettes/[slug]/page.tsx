@@ -424,12 +424,7 @@ export default async function RecipePage({
 
       {tip && (
         <aside className="chef-tip">
-          <div className="ct-t">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.9.7 1.5 1.6 1.5 2.6h4c0-1 .6-1.9 1.5-2.6A6 6 0 0 0 12 3z" />
-            </svg>
-            {lang === "he" ? "טיפ של השף" : "Astuce du chef"}
-          </div>
+          <div className="ct-t">{lang === "he" ? "טיפ של השף" : "L'astuce du chef"}</div>
           <p>{tip}</p>
         </aside>
       )}

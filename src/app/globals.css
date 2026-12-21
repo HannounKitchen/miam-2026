@@ -1477,12 +1477,13 @@ html.embed .recipe{padding-top:18px;padding-bottom:110px}
 .ed-form .ed-serv.empty{border-color:var(--accent);box-shadow:0 0 0 3px rgba(205,115,50,.18)}
 .ed-form .ed-serv input{width:72px;font-size:17px;font-weight:700;background:#fff}
 
-/* Astuce du chef (page recette) */
-.recipe .chef-tip{margin-top:26px;background:#fff8e6;border:1px solid #f0d9a0;border-radius:14px;padding:16px 20px}
-.recipe .chef-tip .ct-t{display:flex;align-items:center;gap:8px;font-family:"Fraunces",serif;font-weight:600;font-size:17px;color:#7a4e0c}
-.recipe .chef-tip .ct-t svg{width:20px;height:20px;flex:none}
-.recipe .chef-tip p{margin:8px 0 0;font-size:16px;line-height:1.6;white-space:pre-line}
-[dir="rtl"] .recipe .chef-tip .ct-t{font-family:"Frank Ruhl Libre",serif}
+/* Astuce du chef (page recette) : sobre, aux couleurs du site */
+.recipe .chef-tip{margin:34px 0 8px;padding:6px 0 6px 18px;border-inline-start:3px solid var(--accent);background:none;border-radius:0}
+.recipe .chef-tip .ct-t{font-family:"Geist",system-ui,sans-serif;font-weight:600;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent-deep)}
+.recipe .chef-tip p{margin:6px 0 0;font-family:"Fraunces",serif;font-style:italic;font-size:19px;line-height:1.5;color:var(--ink);white-space:pre-line}
+[dir="rtl"] .recipe .chef-tip{padding:6px 18px 6px 0}
+[dir="rtl"] .recipe .chef-tip .ct-t{letter-spacing:0;text-transform:none;font-size:14px}
+[dir="rtl"] .recipe .chef-tip p{font-family:"Frank Ruhl Libre",serif;font-style:normal}
 
 /* Bouton IA : grosse étoile, texte sur deux lignes si besoin */
 .ed-center .pbtn.big{display:inline-flex;align-items:center;justify-content:center;gap:12px;height:auto;min-height:58px;padding:12px 26px;text-align:left;line-height:1.25;white-space:normal;max-width:100%}
@@ -1492,3 +1493,19 @@ html.embed .recipe{padding-top:18px;padding-bottom:110px}
 .lg-del{background:transparent;border:0;color:#b5482f;font:inherit;font-size:14px;padding:8px;cursor:pointer}
 .lg-spin{width:34px;height:34px;margin:14px auto 4px;border:3px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:lgspin 0.9s linear infinite}
 @keyframes lgspin{to{transform:rotate(360deg)}}
+
+/* Téléphone : « Mes notes » et « Suggérer une modification » plus compacts */
+@media(max-width:820px){
+  .recipe .notes.notes-flow{margin-top:14px;padding:13px 15px}
+  .recipe .notes.notes-flow+.notes{margin-top:10px}
+  .recipe .notes.connected,.recipe .notes.sugg-card{padding-bottom:14px}
+  .recipe .notes .nt{font-size:16.5px;gap:7px;flex-wrap:nowrap;white-space:nowrap}
+  .recipe .notes .nt .ntag{margin-inline-start:auto;margin-inline-end:0;font-size:11px;padding:2px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+  .recipe .notes .area{margin-top:8px;min-height:50px;padding:9px 12px;font-size:13px}
+  .recipe .notes .narea,.recipe .notes.sugg-card.connected .narea{margin-top:8px;min-height:64px;padding:9px 12px;font-size:15px;line-height:1.45}
+  .recipe .notes.sugg-card.locked .narea{min-height:50px;padding:9px 12px}
+  .recipe .notes .lock{margin-top:8px;gap:8px;font-size:13px}
+  .recipe .notes .lock .cbtn{padding:7px 14px;font-size:13px}
+  .recipe .notes .nfoot{margin-top:8px}
+  .recipe .notes .nsave,.recipe .notes.sugg-card .sugg-btn{padding:7px 18px;min-width:0}
+}
