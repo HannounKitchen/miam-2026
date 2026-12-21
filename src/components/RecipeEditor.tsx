@@ -265,13 +265,6 @@ const GRIP = (
   </svg>
 );
 
-const NOTE = (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <path d="M12 20h9" />
-    <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z" />
-  </svg>
-);
-const CROSS = (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" aria-hidden="true">
     <path d="M5 5l14 14M19 5L5 19" />
   </svg>
@@ -1025,28 +1018,24 @@ export default function RecipeEditor({
                       value={r.text}
                       onChange={(e) => editRow(setIngs, g.id, r.id, { text: e.target.value })}
                     />
-                    {typeof r.note === "string" && (
-                      <input
-                        type="text"
-                        className="ed-ingnote"
-                        autoFocus={r.note === ""}
-                        placeholder={L.ingNotePh}
-                        value={r.note}
-                        onChange={(e) => editRow(setIngs, g.id, r.id, { note: e.target.value })}
-                      />
+                    {typeof r.note === "string" ? (
+                      <div className="ed-stepnotebox">
+                        <AutoArea
+                          autoFocus={r.note === ""}
+                          placeholder={L.ingNotePh}
+                          value={r.note}
+                          onChange={(v) => editRow(setIngs, g.id, r.id, { note: v })}
+                        />
+                        <button type="button" aria-label={L.remove} title={L.remove} onClick={() => editRow(setIngs, g.id, r.id, { note: null })}>
+                          ×
+                        </button>
+                      </div>
+                    ) : (
+                      <button type="button" className="ed-addnote" onClick={() => editRow(setIngs, g.id, r.id, { note: "" })}>
+                        + {L.stepNote}
+                      </button>
                     )}
                   </div>
-                  <button
-                    type="button"
-                    className={`ed-notebtn${typeof r.note === "string" ? " on" : ""}`}
-                    aria-label={L.ingNote}
-                    title={L.ingNote}
-                    onClick={() =>
-                      editRow(setIngs, g.id, r.id, { note: typeof r.note === "string" ? null : "" })
-                    }
-                  >
-                    {NOTE}
-                  </button>
                   <button type="button" className="ed-del" aria-label={L.remove} onClick={() => delRow(setIngs, g.id, r.id)}>
                     {CROSS}
                   </button>

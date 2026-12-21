@@ -65,7 +65,7 @@ export function recipeToInitial(r: RecipeRow, cats: { slug: string; type: string
   const ings: IGroup[] = (r.ingredients ?? []).map((g) => ({
     id: id++,
     name: g.section_fr ?? "",
-    rows: (g.items ?? []).map((it) => ({ id: id++, text: ingredientText(it), note: it.notes_fr || "" })),
+    rows: (g.items ?? []).map((it) => ({ id: id++, text: ingredientText(it), note: it.notes_fr ? it.notes_fr : null })),
   }));
   const steps: IGroup[] = (r.steps ?? []).map((g) => ({
     id: id++,
