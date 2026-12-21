@@ -348,6 +348,13 @@ export default function RecipeEditor({
   const [previewSlug, setPreviewSlug] = useState<string | null>(null);
   const lastSlug = useRef<string | null>(null);
   const [previewNonce, setPreviewNonce] = useState(0);
+  // ---- IA : écrire la recette à partir d'une photo (nouvelle recette, admin)
+  const [imp, setImp] = useState<"closed" | "form" | "reading" | "polish">("closed");
+  const [impFile, setImpFile] = useState<File | null>(null);
+  const [impUrl, setImpUrl] = useState<string | null>(null);
+  const [impNotes, setImpNotes] = useState("");
+  const [impMsg, setImpMsg] = useState("");
+  const [pendingRun, setPendingRun] = useState(false);
   const curIn = () =>
     polishIn({ title, desc, tip, servings: parseInt(servings, 10) || null, ings: ings.map((g) => ({ name: g.name, rows: g.rows })), steps: steps.map((g) => ({ name: g.name, rows: g.rows })) });
   const aiReady = !!ai && ai.sig === frSig(curIn());
@@ -951,6 +958,106 @@ export default function RecipeEditor({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pendingPreview, aiReady]);
 
+  // ---- IA : photo → recette écrite dans l'éditeur → correction/traduction → aperçu
+  const pickImpFile = (f: File | null) => {
+    if (impUrl) URL.revokeObjectURL(impUrl);
+    setImpFile(f);
+    setImpUrl(f ? URL.createObjectURL(f) : null);
+    setImpMsg("");
+  };
+  const shrinkImage = (f: File) =>
+    new Promise<string>((resolve, reject) => {
+      const img = new Image();
+      const u = URL.createObjectURL(f);
+      img.onload = () => {
+        const k = Math.min(1, 1600 / Math.max(img.width, img.height));
+        const c = document.createElement("canvas");
+        c.width = Math.round(img.width * k);
+        c.height = Math.round(img.height * k);
+        c.getContext("2d")!.drawImage(img, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(u);
+        resolve(c.toDataURL("image/jpeg", 0.85));
+      };
+      img.onerror = () => {
+        URL.revokeObjectURL(u);
+        reject(new Error("img"));
+      };
+      img.src = u;
+    });
+  const runImport = async () => {
+    if (!impFile) return;
+    if (!account) {
+      setNeedLogin(true);
+      return;
+    }
+    const hasContent = title.trim() || ings.some((g) => g.rows.some((r) => r.text.trim())) || steps.some((g) => g.rows.some((r) => r.text.trim()));
+    if (hasContent && !window.confirm("L'IA va remplacer ce que vous avez déjà écrit dans cette recette. Continuer ?")) return;
+    setImp("reading");
+    setImpMsg("");
+    try {
+      const image = await shrinkImage(impFile);
+      const r = await fetch("/api/ai/import-photo", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ image, notes: impNotes, categories: L.categories }),
+      });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) {
+        const er = (d as { error?: string }).error ?? "";
+        setImpMsg(
+          ({
+            "no-key": "La clé de l'IA n'est pas configurée sur le site.",
+            forbidden: "Réservé aux administrateurs.",
+            "bad-image": "Cette image n'a pas pu être lue. Essayez une photo JPEG ou PNG.",
+            "too-big": "La photo est trop lourde. Essayez-en une autre.",
+            refusal: "L'IA a refusé de traiter cette photo.",
+          } as Record<string, string>)[er] ?? "L'IA n'a pas répondu. Réessayez dans un instant.",
+        );
+        setImp("form");
+        return;
+      }
+      type Imp = { title: string; desc: string; tip: string; servings: number | null; prep_min: number | null; cook_min: number | null; rest_min: number | null; difficulty: string; categories: string[]; ings: { name: string; rows: { text: string; note: string }[] }[]; steps: { name: string; rows: { text: string; note: string }[] }[]; remarks: string };
+      const x = d as Imp;
+      const tm = (n: number | null): Time => (!n ? { h: "", m: "" } : { h: n >= 60 ? String(Math.floor(n / 60)) : "", m: n % 60 ? String(n % 60) : "" });
+      const grp = (gs: Imp["ings"]): Group[] => {
+        const out = gs.filter((g) => g.rows.length).map((g) => ({ id: newId(), name: g.name, rows: g.rows.map((rw) => ({ id: newId(), text: rw.text, note: rw.note || null })) }));
+        return out.length ? out : [{ id: newId(), name: "", rows: [{ id: newId(), text: "" }] }];
+      };
+      setTitle(x.title);
+      setDesc(x.desc);
+      setTip(x.tip);
+      setServings(x.servings ? String(x.servings) : "");
+      setPrep(tm(x.prep_min));
+      setCook(tm(x.cook_min));
+      setRest(tm(x.rest_min));
+      setDifficulty(["easy", "medium", "hard"].includes(x.difficulty) ? x.difficulty : "medium");
+      setCategories(x.categories.filter((c) => L.categories.some((o) => o.value === c)));
+      setIngs(grp(x.ings));
+      setSteps(grp(x.steps));
+      setAi(null);
+      setAiMsg("");
+      setImp("polish");
+      setPendingRun(true); // le texte est dans l'éditeur : on enchaîne correction, hébreu et aperçu (effet ci-dessous)
+    } catch {
+      setImpMsg("L'IA n'a pas répondu. Réessayez dans un instant.");
+      setImp("form");
+    }
+  };
+  useEffect(() => {
+    if (!pendingRun) return;
+    setPendingRun(false);
+    runAi();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pendingRun]);
+  useEffect(() => {
+    if (imp === "polish" && previewOpen) {
+      setImp("closed");
+      pickImpFile(null);
+      setImpNotes("");
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [imp, previewOpen]);
+
   const publishFromPreview = async () => {
     const ok = await submit("all");
     if (!ok) {
@@ -1050,6 +1157,74 @@ export default function RecipeEditor({
 
   return (
     <form className={dragId ? "ed-form is-dragging" : "ed-form"} onSubmit={(e) => e.preventDefault()}>
+      {imp !== "closed" &&
+        mounted &&
+        createPortal(
+          <div className="lg-back" role="dialog" aria-modal="true" aria-label="Recette à partir d'une photo">
+            <div className="lg-modal imp-modal">
+              {imp === "form" ? (
+                <>
+                  <h3 className="serif">Écrire la recette depuis une photo</h3>
+                  <p>Photo d&apos;une recette (livre, carnet, capture…) ou d&apos;un plat. L&apos;IA la rédige, la corrige, la traduit en hébreu, puis ouvre l&apos;aperçu.</p>
+                  <div className="imp-pick">
+                    <label className="pbtn">
+                      📷 Prendre une photo
+                      <input type="file" accept="image/*" capture="environment" hidden onChange={(ev) => pickImpFile(ev.target.files?.[0] ?? null)} />
+                    </label>
+                    <label className="pbtn">
+                      🖼 Choisir une photo
+                      <input type="file" accept="image/*" hidden onChange={(ev) => pickImpFile(ev.target.files?.[0] ?? null)} />
+                    </label>
+                  </div>
+                  {impUrl && (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img className="imp-thumb" src={impUrl} alt="Photo choisie" />
+                  )}
+                  <textarea
+                    className="imp-notes"
+                    rows={2}
+                    maxLength={600}
+                    placeholder="Directives (facultatif) : pour 6 personnes, sans lactose, ignorer la 2e recette…"
+                    value={impNotes}
+                    onChange={(ev) => setImpNotes(ev.target.value)}
+                  />
+                  {impMsg && <p className="lg-err">{impMsg}</p>}
+                  <div className="lg-actions">
+                    <button type="button" className="pbtn primary" disabled={!impFile} onClick={runImport}>
+                      ✦ Écrire la recette
+                    </button>
+                    <button type="button" className="lg-stay" onClick={() => { setImp("closed"); pickImpFile(null); }}>
+                      Annuler
+                    </button>
+                  </div>
+                </>
+              ) : aiMsg && !aiBusy && imp === "polish" ? (
+                <>
+                  <h3 className="serif">Recette écrite, il reste un point</h3>
+                  <p className="lg-err">{aiMsg}</p>
+                  <p>La recette est dans l&apos;éditeur : complétez ce qui manque, puis cliquez sur le bouton « Corriger, traduire et calculer ».</p>
+                  <div className="lg-actions">
+                    <button type="button" className="pbtn primary" onClick={() => { setImp("closed"); pickImpFile(null); }}>
+                      Compléter la recette
+                    </button>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <h3 className="serif">{imp === "reading" ? "L'IA lit la photo…" : "L'IA corrige et traduit…"}</h3>
+                  <p>
+                    {imp === "reading"
+                      ? "Rédaction de la recette en français à partir de la photo."
+                      : "Correction, traduction en hébreu et calcul de la nutrition. L'aperçu s'ouvrira ensuite."}{" "}
+                    Cela peut prendre jusqu&apos;à une minute.
+                  </p>
+                  <div className="lg-spin" aria-hidden="true" />
+                </>
+              )}
+            </div>
+          </div>,
+          document.body,
+        )}
       {previewOpen && previewSlug && (
         <RecipePreview
           slug={previewSlug}
@@ -1064,6 +1239,14 @@ export default function RecipeEditor({
       )}
       {mounted && createPortal(
         <div className={kb ? "ed-undo kb" : "ed-undo"} role="toolbar" aria-label="Annuler / rétablir">
+          {role === "admin" && !initial && !moderation && !quickEdit && !statusEdit && (
+            <>
+              <button type="button" className="ed-aiphoto" onClick={() => setImp("form")} aria-label="Écrire la recette à partir d'une photo (IA)" title="Écrire la recette à partir d'une photo (IA)">
+                📷
+              </button>
+              <span className="ed-undo-sep" aria-hidden="true" />
+            </>
+          )}
           <button type="button" onClick={undo} disabled={hist.current.past.length === 0 && JSON.stringify(hist.current.last) === JSON.stringify(snap)} aria-label="Annuler la dernière modification" title="Annuler">
             ←
           </button>
