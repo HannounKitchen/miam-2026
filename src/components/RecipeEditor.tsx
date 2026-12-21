@@ -401,6 +401,8 @@ export default function RecipeEditor({
   type WStep = "title" | "servings" | "difficulty" | "time" | "categories" | "photo";
   const [wiz, setWiz] = useState<{ steps: WStep[]; i: number } | null>(null);
   const photoAsked = useRef(false);
+  const reuseHe = useRef(false); // modification sans IA : les blocs modifiés gardent leur ancien hébreu
+  const lastHeOk = useRef(true);
   const curIn = () =>
     polishIn({ title, desc, tip, servings: parseInt(servings, 10) || null, ings: ings.map((g) => ({ name: g.name, rows: g.rows })), steps: steps.map((g) => ({ name: g.name, rows: g.rows })) });
   const aiReady = !!ai && ai.sig === frSig(curIn());
@@ -781,6 +783,7 @@ export default function RecipeEditor({
         ings: ings.map((g) => ({ name: g.name, rows: g.rows.map((r) => ({ text: r.text, note: r.note ?? "" })) })),
         steps: stepsOut,
         ai: aiReady ? ai!.out : null,
+        keepHe: reuseHe.current && !aiReady,
       };
       if (mode === "preview") {
         // aperçu : version en cours d'écriture gardée à part (une nouvelle recette est créée en brouillon)
@@ -790,6 +793,7 @@ export default function RecipeEditor({
           return false;
         }
         recipeId.current = rp.id;
+        lastHeOk.current = rp.heOk ?? true;
         setSavedSlug(rp.slug);
         setPreviewSlug(rp.slug);
         setPreviewNonce(Date.now());
@@ -983,6 +987,22 @@ export default function RecipeEditor({
       if (ok) setPreviewOpen(true);
       return;
     }
+    if (editing) {
+      // recette en ligne : si chaque bloc modifié a déjà une traduction, on publie sans IA (l'ancien hébreu est gardé)
+      reuseHe.current = true;
+      setAiBusy(true);
+      const ok = await submit("draft", "preview");
+      if (ok && lastHeOk.current) {
+        setAiBusy(false);
+        setPreviewOpen(true);
+        return;
+      }
+      reuseHe.current = false;
+      if (!ok) {
+        setAiBusy(false);
+        return;
+      }
+    } else reuseHe.current = false;
     setAiBusy(true);
     try {
       const r = await fetch("/api/ai/polish", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(editing && initial ? { ...curIn(), recipeId: initial.id } : curIn()) });
@@ -1166,9 +1186,11 @@ export default function RecipeEditor({
     <div className="ed-center">
       <button type="button" className="pbtn primary big" disabled={aiBusy || busy} onClick={runAi}>
         {aiBusy ? (
-          "L'IA travaille… (jusqu'à une minute)"
+          editing ? "Préparation de l'aperçu…" : "L'IA travaille… (jusqu'à une minute)"
         ) : aiReady || textUnchanged ? (
           "👁 Voir l'aperçu et publier"
+        ) : editing ? (
+          "👁 Voir l'aperçu avant publication"
         ) : (
           <>
             <span className="ai-star" aria-hidden="true">✦</span>
@@ -1317,22 +1339,16 @@ export default function RecipeEditor({
                   )}
                   {s === "photo" && (
                     <>
-                      <h3 className="serif">Une photo du plat ?</h3>
+                      <h3 className="serif">Photo du plat</h3>
                       <p>Facultatif : sans photo, l&apos;image « Photo à venir » se met automatiquement.</p>
                       {photo && (
                         // eslint-disable-next-line @next/next/no-img-element
                         <img className="imp-thumb" src={photo} alt="Photo du plat" />
                       )}
-                      <div className="imp-pick">
-                        <label className="pbtn">
-                          📷 Prendre une photo
-                          <input type="file" accept="image/*" capture="environment" hidden onChange={onFile} />
-                        </label>
-                        <label className="pbtn">
-                          🖼 Choisir une photo
-                          <input type="file" accept="image/*" hidden onChange={onFile} />
-                        </label>
-                      </div>
+                      <label className="pbtn imp-photo wiz-photo">
+                        {photo ? "Changer la photo du plat" : "Importer ou prendre une photo du plat"}
+                        <input type="file" accept="image/*" hidden onChange={onFile} />
+                      </label>
                     </>
                   )}
                   <div className="lg-actions">
@@ -1365,7 +1381,7 @@ export default function RecipeEditor({
                     </div>
                   ) : null}
                   <label className="pbtn imp-photo">
-                    {impUrl ? "Changer la photo" : "Importer ou prendre une photo"}
+                    {impUrl ? "Changer la photo des instructions" : "Importer ou prendre une photo des instructions"}
                     <input type="file" accept="image/*" hidden onChange={(ev) => pickImpFile(ev.target.files?.[0] ?? null)} />
                   </label>
                   <div className="imp-notes-wrap">

@@ -30,6 +30,8 @@ export type SaveInput = {
   aliases?: string;
   /** Résultat de « Corriger, traduire et calculer » : hébreu + nutrition, valable seulement si le français enregistré est celui corrigé par l'IA. */
   ai?: PolishOut | null;
+  /** Modification d'une recette en ligne sans IA : les blocs modifiés gardent leur ancien hébreu (pas à jour, mais présent). */
+  keepHe?: boolean;
   cover: string | null;
   ings: { name: string; rows: { text: string; note: string }[] }[];
   steps: {
@@ -39,7 +41,7 @@ export type SaveInput = {
 };
 
 export type SaveResult =
-  | { ok: true; id: string; slug: string; status: string }
+  | { ok: true; id: string; slug: string; status: string; heOk?: boolean }
   | { ok: false; error: string };
 
 const slugify = (s: string) =>
@@ -122,21 +124,33 @@ export async function saveRecipe(input: SaveInput, skipLog = false, mode?: "prev
   const ingredients: IngredientSection[] = input.ings
     .map((g, gi) => {
       const oldSec = (old?.ingredients ?? []).find((x) => (x.section_fr ?? "").trim() === g.name.trim() && g.name.trim()) ?? null;
-      void gi;
       return {
         section_fr: g.name.trim(),
         section_he: oldSec?.section_he ?? "",
         items: g.rows
           .filter((r) => r.text.trim())
-          .map((r) => {
+          .map((r, ri2) => {
             const text = r.text.trim();
             const hit = oldIngItems.find((it) => !usedIng.has(it) && ingredientText(it).trim() === text);
             if (hit) {
               usedIng.add(hit);
               const same = r.note.trim() === (hit.notes_fr ?? "").trim();
-              return { ...hit, notes_fr: r.note.trim(), notes_he: same ? hit.notes_he ?? "" : "" };
+              return { ...hit, notes_fr: r.note.trim(), notes_he: same || input.keepHe ? hit.notes_he ?? "" : "" };
             }
-            return parseIngredient(r.text, r.note);
+            const parsed = parseIngredient(r.text, r.note);
+            if (input.keepHe && old) {
+              // ingrédient modifié : il garde la traduction de l'ancien (même nom, sinon même position)
+              const stillThere = (it: (typeof oldIngItems)[number]) => input.ings.some((gg) => gg.rows.some((rr) => rr.text.trim() === ingredientText(it).trim()));
+              const pos = (old.ingredients ?? [])[gi]?.items?.[ri2];
+              const cand =
+                oldIngItems.find((it) => !usedIng.has(it) && it.name_fr === parsed.name_fr) ??
+                (pos && !usedIng.has(pos) && !stillThere(pos) ? pos : undefined);
+              if (cand) {
+                usedIng.add(cand);
+                return { ...parsed, name_he: cand.name_he ?? "", notes_he: cand.notes_he ?? "" };
+              }
+            }
+            return parsed;
           }),
       };
     })
@@ -196,24 +210,24 @@ export async function saveRecipe(input: SaveInput, skipLog = false, mode?: "prev
             if (edited) {
               if (base.title_fr) {
                 item.title_fr = t;
-                item.title_he = "";
+                if (!input.keepHe) item.title_he = "";
               } else {
                 item.text_fr = t;
-                item.text_he = "";
+                if (!input.keepHe) item.text_he = "";
               }
             }
             // Note de l'étape : stockée dans text_* quand l'instruction est dans title_*
             if (item.title_fr) {
               if ((item.text_fr ?? "").trim() !== note) {
                 item.text_fr = note;
-                item.text_he = "";
+                if (!input.keepHe) item.text_he = "";
               }
             } else if (note) {
               // l'instruction était dans text_* : elle passe en titre, la note prend la place du texte
               item.title_fr = item.text_fr;
               item.title_he = item.text_he;
               item.text_fr = note;
-              item.text_he = "";
+              if (!input.keepHe) item.text_he = "";
             }
             return item;
           }),
@@ -279,27 +293,26 @@ export async function saveRecipe(input: SaveInput, skipLog = false, mode?: "prev
     status,
     ...(status === "published" && old?.status !== "published" ? { published_at: new Date().toISOString() } : {}),
     // texte français modifié → l'ancienne traduction n'est plus valable (retour au français jusqu'à retraduction)
-    ...(old && old.title_fr !== title ? { title_he: null } : {}),
-    ...(old && (old.description_fr ?? "") !== (input.desc.trim() || "") ? { description_he: null } : {}),
-    ...(old && (old.tip_fr ?? "") !== (input.tip.trim() || "") ? { tip_he: null } : {}),
+    ...(old && !input.keepHe && old.title_fr !== title ? { title_he: null } : {}),
+    ...(old && !input.keepHe && (old.description_fr ?? "") !== (input.desc.trim() || "") ? { description_he: null } : {}),
+    ...(old && !input.keepHe && (old.tip_fr ?? "") !== (input.tip.trim() || "") ? { tip_he: null } : {}),
     ...(aiHe ? { title_he: aiHe.title || null, description_he: aiHe.desc || null, tip_he: aiHe.tip || null } : {}),
   };
 
   // Jamais de publication sans version hébreu complète (titre, description, astuce, ingrédients, étapes)
-  if (status === "published") {
-    const same = (a: string | null | undefined, b: string | null | undefined) => (a ?? "") === (b ?? "");
-    const okHe = hebrewComplete({
-      title_fr: title,
-      title_he: aiHe ? aiHe.title : old && same(old.title_fr, title) ? old.title_he : null,
-      description_fr: row.description_fr,
-      description_he: aiHe ? aiHe.desc : old && same(old.description_fr, row.description_fr) ? old.description_he : null,
-      tip_fr: row.tip_fr,
-      tip_he: aiHe ? aiHe.tip : old && same(old.tip_fr, row.tip_fr) ? old.tip_he : null,
-      ingredients,
-      steps: steps as unknown as StepSection[],
-    });
-    if (!okHe) return { ok: false, error: "hebrew" };
-  }
+  const same = (a: string | null | undefined, b: string | null | undefined) => (a ?? "") === (b ?? "");
+  const reuse = !!input.keepHe && !aiHe;
+  const okHe = hebrewComplete({
+    title_fr: title,
+    title_he: aiHe ? aiHe.title : old && (reuse || same(old.title_fr, title)) ? old.title_he : null,
+    description_fr: row.description_fr,
+    description_he: aiHe ? aiHe.desc : old && (reuse || same(old.description_fr, row.description_fr)) ? old.description_he : null,
+    tip_fr: row.tip_fr,
+    tip_he: aiHe ? aiHe.tip : old && (reuse || same(old.tip_fr, row.tip_fr)) ? old.tip_he : null,
+    ingredients,
+    steps: steps as unknown as StepSection[],
+  });
+  if (status === "published" && !okHe) return { ok: false, error: "hebrew" };
 
   let id = input.id ?? null;
   let slug = "";
@@ -312,7 +325,7 @@ export async function saveRecipe(input: SaveInput, skipLog = false, mode?: "prev
     if (up.error) return { ok: false, error: "preview" };
     const cur = await sb.from("recipes").select("slug,status").eq("id", id).maybeSingle();
     if (!cur.data) return { ok: false, error: "save" };
-    return { ok: true, id, slug: cur.data.slug as string, status: cur.data.status as string };
+    return { ok: true, id, slug: cur.data.slug as string, status: cur.data.status as string, heOk: okHe };
   }
 
   if (id) {

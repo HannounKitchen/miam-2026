@@ -1633,3 +1633,5 @@ html.embed .recipe{padding-top:18px;padding-bottom:110px}
 .imp-simple .imp-shot{margin-bottom:10px}
 .imp-simple .imp-shot img{max-height:170px}
 .imp-simple .imp-notes{background:var(--cream);margin-bottom:14px}
+
+.wiz-modal .wiz-photo{display:flex;width:100%;justify-content:center;cursor:pointer;margin:10px 0 16px}

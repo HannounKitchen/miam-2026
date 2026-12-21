@@ -97,8 +97,8 @@ export default function LeaveGuard({
             </>
           ) : (
             <>
-              <h3 className="serif">L&apos;IA travaille…</h3>
-              <p>Correction, traduction en hébreu et calcul de la nutrition de vos modifications. Cela peut prendre jusqu&apos;à une minute ; l&apos;aperçu s&apos;ouvrira ensuite pour que vous validiez avant de publier.</p>
+              <h3 className="serif">Préparation de l&apos;aperçu…</h3>
+              <p>Si une partie n&apos;est pas encore traduite en hébreu, l&apos;IA s&apos;en occupe (jusqu&apos;à une minute). L&apos;aperçu s&apos;ouvrira ensuite.</p>
               <div className="lg-spin" aria-hidden="true" />
             </>
           )}
