@@ -6,6 +6,9 @@ const CARD_COLS =
   "id,slug,title_fr,title_he,cover_image,prep_time_min,cook_time_min,rest_time_min,difficulty,servings,is_featured,published_at";
 
 /** Recettes mises en avant (slider d'accueil), dans l'ordre choisi en admin. */
+/** Vraie photo (pas vide, pas la vignette générique « Photo à venir »). */
+export const hasRealPhoto = (u?: string | null): boolean => !!u && !/photo-a-venir/i.test(u);
+
 export async function getFeaturedRecipes(limit = 12): Promise<RecipeCard[]> {
   const sb = await createClient();
   const { data, error } = await sb
@@ -17,7 +20,7 @@ export async function getFeaturedRecipes(limit = 12): Promise<RecipeCard[]> {
     .order("published_at", { ascending: false })
     .limit(limit);
   if (error) throw error;
-  return (data ?? []) as RecipeCard[];
+  return ((data ?? []) as RecipeCard[]).filter((r) => hasRealPhoto(r.cover_image));
 }
 
 /** Dernières recettes publiées. */
@@ -44,7 +47,7 @@ export async function getPopularRecipes(limit = 8): Promise<RecipeCard[]> {
     .not("cover_image", "is", null)
     .limit(60);
   if (error) throw error;
-  const pool = (data ?? []) as RecipeCard[];
+  const pool = ((data ?? []) as RecipeCard[]).filter((r) => hasRealPhoto(r.cover_image));
   // mélange de Fisher-Yates (côté serveur, pas d'hydratation concernée)
   for (let i = pool.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
@@ -62,7 +65,7 @@ async function topBy(fn: "top_viewed_recipes" | "top_favorited_recipes", limit: 
     const slugs = (top as { slug: string }[]).map((t) => t.slug);
     const { data } = await sb.from("recipes").select(CARD_COLS).eq("status", "published").in("slug", slugs);
     const bySlug = new Map(((data ?? []) as RecipeCard[]).map((r) => [r.slug, r]));
-    return slugs.map((sl) => bySlug.get(sl)).filter((r): r is RecipeCard => !!r && !!r.cover_image);
+    return slugs.map((sl) => bySlug.get(sl)).filter((r): r is RecipeCard => !!r && hasRealPhoto(r.cover_image));
   } catch {
     return [];
   }

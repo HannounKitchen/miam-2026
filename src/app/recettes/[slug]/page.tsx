@@ -3,7 +3,7 @@ import Link from "next/link";
 import Image from "next/image";
 import type { Metadata } from "next";
 import { getLang, pick, difficultyLabel, formatTime, t } from "@/lib/i18n";
-import { getRecipeBySlug, getLatestRecipes } from "@/lib/recipes";
+import { getRecipeBySlug, getLatestRecipes, hasRealPhoto } from "@/lib/recipes";
 import type { Recipe } from "@/lib/types";
 import Rail from "@/components/Rail";
 import IngredientsPanel from "@/components/IngredientsPanel";
@@ -229,7 +229,7 @@ export default async function RecipePage({
   const shareText = encodeURIComponent(`${title} — Hannoun's Kitchen\n${shareUrl}`);
 
   // Recos : dernières recettes hors recette courante
-  const latest = (await getLatestRecipes(20)).filter((r) => !!r.cover_image && r.slug !== recipe.slug).slice(0, 6);
+  const latest = (await getLatestRecipes(20)).filter((r) => hasRealPhoto(r.cover_image) && r.slug !== recipe.slug).slice(0, 6);
 
   // Panneau « Mes notes » : verrouillé pour les visiteurs ; démo connectée via ?demo=notes
   const he = lang === "he";
