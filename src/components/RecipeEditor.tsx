@@ -73,6 +73,8 @@ export type EditorLabels = {
   busy: string;
   ingNote: string;
   ingNotePh: string;
+  stepNote: string;
+  stepNotePh: string;
   kosherWarn: string;
   saveTitle: string;
   infoMember: string;
@@ -636,7 +638,7 @@ export default function RecipeEditor({
       const stepsOut = [];
       for (const g of steps) {
         const rows = [];
-        for (const r of g.rows) rows.push({ text: r.text, photo: await up(r.photo), link: r.link ?? null });
+        for (const r of g.rows) rows.push({ text: r.text, note: r.note ?? "", photo: await up(r.photo), link: r.link ?? null });
         stepsOut.push({ name: g.name, rows });
       }
       const input: SaveInput = {
@@ -723,7 +725,7 @@ export default function RecipeEditor({
         DRAFT_KEY,
         JSON.stringify({
           title, desc, aliases, prep, cook, rest, servings, difficulty, categories, fetes, origins, ings, tip,
-          steps: steps.map((g) => ({ ...g, rows: g.rows.map((r) => ({ id: r.id, text: r.text, link: r.link ?? null })) })),
+          steps: steps.map((g) => ({ ...g, rows: g.rows.map((r) => ({ id: r.id, text: r.text, note: r.note ?? null, link: r.link ?? null })) })),
         }),
       );
     } catch {}
@@ -1087,6 +1089,15 @@ export default function RecipeEditor({
                         <button type="button" className="ed-del" aria-label={L.remove} onClick={() => delRow(setSteps, g.id, r.id)}>
                           {CROSS}
                         </button>
+                        <button
+                          type="button"
+                          className={`ed-del ed-stepnotebtn${typeof r.note === "string" ? " on" : ""}`}
+                          aria-label={L.stepNote}
+                          title={L.stepNote}
+                          onClick={() => editRow(setSteps, g.id, r.id, { note: typeof r.note === "string" ? null : "" })}
+                        >
+                          {NOTE}
+                        </button>
                         <label className="ed-del ed-gal" title={L.stepPhoto} aria-label={L.stepPhoto}>
                           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
                             <rect x="3" y="4" width="18" height="16" rx="2.5" />
@@ -1117,6 +1128,16 @@ export default function RecipeEditor({
                         </button>
                       </div>
                     </div>
+                    {typeof r.note === "string" && (
+                      <textarea
+                        rows={2}
+                        className="ed-stepnote"
+                        autoFocus={r.note === ""}
+                        placeholder={L.stepNotePh}
+                        value={r.note}
+                        onChange={(e) => editRow(setSteps, g.id, r.id, { note: e.target.value })}
+                      />
+                    )}
                     {linkOpen === r.id && (
                       <div className="ed-linkpick">
                         <span className="ed-linkphrase">{L.linkPhrase}</span>

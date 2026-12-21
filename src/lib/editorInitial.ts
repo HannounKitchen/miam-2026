@@ -73,6 +73,7 @@ export function recipeToInitial(r: RecipeRow, cats: { slug: string; type: string
     rows: (g.items ?? []).map((it) => ({
       id: id++,
       text: (it.title_fr || it.text_fr || "").trim(),
+      note: it.title_fr && it.text_fr ? it.text_fr.trim() : null,
       photo: it.image || null,
       link: it.link ?? null,
     })),
@@ -123,6 +124,8 @@ export function describeChanges(before: EditorInitial, after: Omit<EditorInitial
   };
   lines("Ingrédient", flat(before.ings), flat(after.ings));
   lines("Étape", flat(before.steps), flat(after.steps));
+  const notes = (gs: IGroup[]) => gs.flatMap((g) => g.rows.map((r) => (r.note ?? "").trim())).join("\u0001");
+  if (notes(before.steps) !== notes(after.steps)) out.push("Notes d'étapes modifiées");
   if (before.tip.trim() !== after.tip.trim()) out.push("Astuce modifiée");
   if ((before.photo ?? "") !== (after.photo ?? "")) out.push("Photo principale modifiée");
   return out;

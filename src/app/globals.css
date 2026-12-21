@@ -1282,3 +1282,10 @@ body.gate-on .a2hs{display:none}
 /* Note d'une étape : conseil ou précision qui ne fait pas partie de l'instruction */
 .recipe .steps p.step-note{font-size:14px;line-height:1.55;color:var(--muted);margin-top:6px}
 [dir="rtl"] .recipe .steps p.step-note{font-size:16px;line-height:1.6}
+
+/* Note d'une étape dans l'éditeur */
+.ed-stepnote{font-size:14px!important;font-style:italic;color:var(--muted);background:var(--cream)!important;border-style:dashed!important;min-height:0!important;margin-left:46px;width:calc(100% - 46px)}
+.ed-stepnotebtn{color:#b9ad9f}
+.ed-stepnotebtn.on,.ed-stepnotebtn:hover{color:var(--accent)}
+.ed-stepnotebtn svg{width:17px;height:17px}
+[dir="rtl"] .ed-stepnote{margin-left:0;margin-right:46px}

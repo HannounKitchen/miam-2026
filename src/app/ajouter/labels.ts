@@ -82,6 +82,8 @@ export async function buildEditorLabels(he: boolean): Promise<EditorLabels> {
     busy: he ? "שומר…" : "Enregistrement…",
     ingNote: he ? "הוספת הערה למצרך" : "Ajouter une note à l'ingrédient",
     ingNotePh: he ? "הערה (למשל: עדיף אורגני)" : "Note (ex. : si possible bio)",
+    stepNote: he ? "הוספת הערה לשלב" : "Ajouter une note à cette étape",
+    stepNotePh: he ? "הערה לשלב (טיפ, אזהרה, וריאציה…)" : "Note (conseil, attention, variante…)",
     kosherWarn: he
       ? "שימו לב: מתכונים שאינם כשרים יידחו אוטומטית."
       : "À savoir : les recettes qui ne sont pas casher sont automatiquement rejetées.",

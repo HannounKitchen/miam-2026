@@ -30,7 +30,7 @@ export type SaveInput = {
   ings: { name: string; rows: { text: string; note: string }[] }[];
   steps: {
     name: string;
-    rows: { text: string; photo: string | null; link: { slug: string; title: string; title_he?: string | null; url?: string } | null }[];
+    rows: { text: string; note?: string; photo: string | null; link: { slug: string; title: string; title_he?: string | null; url?: string } | null }[];
   }[];
 };
 
@@ -159,11 +159,12 @@ export async function saveRecipe(input: SaveInput, skipLog = false): Promise<Sav
             }
             const { link: _l, ...rest } = (base ?? {}) as OldStep & { link?: unknown };
             void _l;
+            const note = (r.note ?? "").trim();
             if (!base) {
               return {
-                title_fr: "",
+                title_fr: note ? t : "",
                 title_he: "",
-                text_fr: t,
+                text_fr: note ? note : t,
                 text_he: "",
                 image: r.photo ?? "",
                 ...(cleanLink(r.link) ? { link: cleanLink(r.link) } : {}),
@@ -178,6 +179,19 @@ export async function saveRecipe(input: SaveInput, skipLog = false): Promise<Sav
                 item.text_fr = t;
                 item.text_he = "";
               }
+            }
+            // Note de l'étape : stockée dans text_* quand l'instruction est dans title_*
+            if (item.title_fr) {
+              if ((item.text_fr ?? "").trim() !== note) {
+                item.text_fr = note;
+                item.text_he = "";
+              }
+            } else if (note) {
+              // l'instruction était dans text_* : elle passe en titre, la note prend la place du texte
+              item.title_fr = item.text_fr;
+              item.title_he = item.text_he;
+              item.text_fr = note;
+              item.text_he = "";
             }
             return item;
           }),

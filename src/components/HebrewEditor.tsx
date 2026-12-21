@@ -181,7 +181,7 @@ export default function HebrewEditor({
                   <Field label={`Étape ${j + 1}`} ref_={it.title_fr} area value={v.steps[i].items[j].title} onChange={(s) => upd((d) => void (d.steps[i].items[j].title = s))} />
                 )}
                 {it.text_fr && (
-                  <Field label={it.title_fr ? "Précision" : `Étape ${j + 1}`} ref_={it.text_fr} area value={v.steps[i].items[j].text} onChange={(s) => upd((d) => void (d.steps[i].items[j].text = s))} />
+                  <Field label={it.title_fr ? "Note de l'étape" : `Étape ${j + 1}`} ref_={it.text_fr} area value={v.steps[i].items[j].text} onChange={(s) => upd((d) => void (d.steps[i].items[j].text = s))} />
                 )}
               </div>
             ))}
