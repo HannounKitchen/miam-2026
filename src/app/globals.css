@@ -1307,3 +1307,10 @@ body.gate-on .a2hs{display:none}
 .recipe .step-link .sl-t{min-width:0;overflow:hidden;text-overflow:ellipsis}
 .recipe .step-link .sl-p,.recipe .step-link .sl-a{flex:none}
 .recipe .step-link:has(.sl-p){gap:5px}
+
+/* Ajout rapide sous le dernier article de chaque rayon */
+.sl-quick{display:flex;align-items:center;gap:13px;padding:4px 16px;border-top:1px solid var(--line)}
+.sl-quick .plus{width:22px;flex:none;text-align:center;color:#b9ad9f;font-size:20px;line-height:1}
+.sl-quick input{flex:1;min-width:0;border:0;background:none;outline:none;font:inherit;font-size:16px;padding:11px 0;color:var(--ink)}
+.sl-quick input::placeholder{color:#b9ad9f}
+.sl-quick:focus-within .plus{color:var(--accent)}

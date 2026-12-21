@@ -24,6 +24,7 @@ export default function ShoppingList({
   const { items, ready, loggedIn } = useShopping();
   const [copied, setCopied] = useState(false);
   const [draft, setDraft] = useState("");
+  const [drafts, setDrafts] = useState<Record<string, string>>({});
 
   const visible = useMemo(
     () =>
@@ -53,6 +54,14 @@ export default function ShoppingList({
     if (!n) return;
     setDraft("");
     addShopItems([{ name: n, quantity: "", unit: "", aisle: aisleOf(n) }]);
+  };
+
+  // Ajout rapide sous le dernier article d'un rayon : Entrée / retour à la ligne ajoute et laisse un champ vide prêt
+  const addInAisle = (aisle: (typeof AISLE_ORDER)[number]) => {
+    const n = (drafts[aisle] ?? "").trim();
+    if (!n) return;
+    setDrafts((d) => ({ ...d, [aisle]: "" }));
+    addShopItems([{ name: n, quantity: "", unit: "", aisle }]);
   };
 
   const [todoMsg, setTodoMsg] = useState("");
@@ -128,6 +137,24 @@ export default function ShoppingList({
                 <span className="qty">{it.qty}</span>
               </button>
             ))}
+            <form
+              className="sl-quick"
+              onSubmit={(e) => {
+                e.preventDefault();
+                addInAisle(g.key);
+              }}
+            >
+              <span className="plus" aria-hidden="true">+</span>
+              <input
+                type="text"
+                placeholder={labels.add}
+                autoComplete="off"
+                autoCapitalize="none"
+                enterKeyHint="next"
+                value={drafts[g.key] ?? ""}
+                onChange={(e) => setDrafts((d) => ({ ...d, [g.key]: e.target.value }))}
+              />
+            </form>
           </div>
         </div>
       ))}
