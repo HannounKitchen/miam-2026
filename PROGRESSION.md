@@ -1,7 +1,7 @@
 # Hannoun's Kitchen 2026 — Progression du projet
 
-**Avancement global : 86 %** (mis à jour le 21 déc. 2026)
-`████████████████████░░░░` 86 %
+**Avancement global : 84 %** (recalé le 22 déc. 2026 sur l'état réel de chaque phase)
+`████████████████████░░░░` 84 %
 
 > ⚠️ **21 déc. 2026 — état** : recettes françaises ET hébreu écrites dans Supabase (lots lancés). **Nouveau : dictionnaire de cuisine** (mots expliqués automatiquement : bulle au toucher + petite ligne à la 1re occurrence) — code poussé ; **Noam doit lancer `0020_dictionnaire.sql`** puis `nettoyage-explications.sql` (retire les 11 anciennes explications). Reste : 48 descriptions, 24 photos.
 
@@ -27,10 +27,10 @@
 | 1 | Fondations (comptes, projet, base de données) | 3 h | `██████████` 100 % |
 | 2 | Design (maquettes mobile + ordinateur) | 5 h | `█████████░` 97 % |
 | 3 | Site public (accueil, recette, catégories, recherche) | 6 h | `██████████` 100 % |
-| 4 | Migration des 127 recettes et des photos | 4 h | `██████░░░░` 60 % |
-| 5 | Espace admin (éditeur de recettes mobile) | 6 h | `░░░░░░░░░░` 0 % |
-| 6 | Hébreu, IA et fonctionnalités avancées | 5 h | `░░░░░░░░░░` 0 % |
-| 7 | Mise en ligne (SEO approfondi, redirections, domaine OVH) | 3 h | `░░░░░░░░░░` 0 % |
+| 4 | Migration des 127 recettes et des photos | 4 h | `█████████░` 92 % |
+| 5 | Espace admin (éditeur de recettes mobile) | 6 h | `██████████` 96 % |
+| 6 | Hébreu, IA et fonctionnalités avancées | 5 h | `█████░░░░░` 45 % |
+| 7 | Mise en ligne (SEO approfondi, redirections, domaine OVH) | 3 h | `███░░░░░░░` 30 % |
 
 > ⭐ **SEO = objectif majeur** : traité en continu (données structurées dès la phase 3, référencement du nom en phase 7), pas seulement à la fin.
 
@@ -84,24 +84,31 @@ Le pourcentage global est pondéré par le temps estimé de chaque phase (34 h a
 - [x] **Script d'import des 127 recettes — écrit + validé (14 déc.)** : `supabase/migrations/0002_import_recipes.sql`, généré depuis l'export WordPress (désérialisation des métadonnées Delicious Recipes). 127 recettes (ingrédients qté/unité/nom par sections, étapes titre+texte+photo), 12 catégories FR+HE, 15 mises en avant (« Coup de cœur »), 315 liaisons. Temps → minutes, difficultés mappées, unités traduites, JSON tous validés. **Reste à Noam : lancer ce SQL dans Supabase** (après 0001).
 - [x] **Affichage des photos corrigé (15 déc.)** : lien photo↔recette vérifié **correct** (pas d'inversion) ; le vrai souci était le **cadrage** des photos portrait → résolu (Next Image, ratio 4:3, optimisation + alt). Les plats sont nets sur les cartes et la page recette.
 - [x] **Ré-hébergement des photos — FAIT (15 déc.)** : dossier `Photos/` (184 fichiers) rattaché automatiquement par nom → **72 exactes + 25 approchées = 97 photos** compressées (sips, ~1600px/JPEG) et **nommées par id (UUID)**, **uploadées dans Supabase Storage** (bucket public `recipes`), accès public vérifié (HTTP 200). Migration `0003_cover_images.sql` **appliquée** : 97 recettes pointent vers Storage. Rendu **vérifié en direct** sur le site (fini la dépendance OVH pour ces 97). **Restent** : 24 recettes sans photo + 6 covers encore sur OVH + images d'étapes (voir lot du 15 déc.).
-- [ ] Vérification recette par recette (titres bruts à corriger en admin, ex. « Saumon,soja,sylan » ; 1 recette corbeille `__trashed-3` à masquer)
+- [x] **Vérification recette par recette (21-22 déc.)** : 125 recettes corrigées en français et traduites en hébreu (SQL lancés) ; ingrédients cités dans les étapes ajoutés, étapes qui citent les ingrédients, sections regroupées, un bloc par étape + notes grises, descriptions améliorées (78), dictionnaire de cuisine, calculs de calories corrigés
+- [ ] **48 descriptions** à écrire par Noam (liste dans `RECETTES-DESCRIPTIONS.md`) et **24 photos** manquantes (cartes de l'admin)
+- [ ] Recette corbeille `__trashed-3` « Sauce barbecue » : supprimer ou corriger
+- [ ] 9 recettes à « 1 portion » à corriger (calories faussées)
 
 ### Phase 5 — Espace admin
-- [ ] Connexion admin
-- [ ] Éditeur de recettes (mobile + ordinateur)
-- [ ] Envoi de photos avec compression automatique
-- [ ] Brouillon / aperçu / publication
+- [x] Connexion (Google + e-mail), rôles membre / admin / super-admin
+- [x] Éditeur de recettes (mobile + ordinateur) : sections, glisser-déposer, photos d'étapes, liens entre recettes et liens externes, **notes d'étapes (22 déc.)**, éditeur hébreu, annuler / rétablir
+- [x] Envoi de photos avec compression automatique
+- [x] Brouillon / publication / modération (e-mail à l'auteur : **Resend à brancher**)
+- [x] Tableau de bord : statistiques, cartes « sans photo » / « sans hébreu », activité des admins, dictionnaire de cuisine
+- [ ] Finitions : tests sur vrai téléphone (annuler, garde-fou de sortie, deux boutons admin, recherche par alias)
 
 ### Phase 6 — Hébreu, IA et fonctionnalités avancées
-- [ ] Version hébreu du site (droite à gauche)
-- [ ] Traduction des recettes par IA + relecture
+- [x] Version hébreu du site (droite à gauche) + recettes traduites (125) 
+- [ ] Traduction des recettes **par IA** dans l'admin (clé Anthropic à brancher)
 - [ ] Import de recette par IA (texte ou photo)
-- [ ] Comptes visiteurs optionnels (notes personnelles)
+- [x] Comptes visiteurs optionnels (favoris, notes personnelles, liste de courses)
 - [ ] Fonctions IA pour les visiteurs
+- [ ] E-mails (Resend), export Todoist réel, nutrition CIQUAL
 
 ### Phase 7 — Mise en ligne
-- [ ] Données structurées Google et métadonnées
-- [ ] Redirections des anciennes adresses
+- [x] Données structurées Google (Recipe), métadonnées, sitemap, robots
+- [ ] Redirections des anciennes adresses (pages principales faites ; recettes à vérifier une à une)
+- [ ] Search Console, hreflang FR/HE, optimisation sur « Hannoun's Kitchen »
 - [ ] Tests de vitesse et d'accessibilité
 - [ ] Bascule du domaine miam.hannoun.net (DNS OVH, sans toucher aux e-mails)
 
