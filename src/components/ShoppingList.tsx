@@ -32,12 +32,13 @@ export default function ShoppingList({
         key: a,
         title: AISLE_LABEL[a][lang],
         items: items.filter((it) => it.aisle === a),
-      })).filter((g) => g.items.length > 0),
+      })),
     [items, lang],
   );
 
   const text = () =>
     visible
+      .filter((g) => g.items.length > 0)
       .flatMap((g) => [g.title, ...g.items.map((it) => `• ${it.name}${it.qty ? " " + it.qty : ""}`)])
       .join("\n");
 
@@ -116,7 +117,7 @@ export default function ShoppingList({
 
       {ready && items.length === 0 && <p className="fc-empty">{labels.empty}</p>}
 
-      {visible.map((g) => (
+      {[...visible.filter((g) => g.items.length > 0), ...visible.filter((g) => g.items.length === 0)].map((g) => (
         <div className="sl-group" key={g.key}>
           <h3>{g.title}</h3>
           <div className="sl-list">

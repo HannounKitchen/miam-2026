@@ -1314,3 +1314,4 @@ body.gate-on .a2hs{display:none}
 .sl-quick input{flex:1;min-width:0;border:0;background:none;outline:none;font:inherit;font-size:16px;padding:11px 0;color:var(--ink)}
 .sl-quick input::placeholder{color:#b9ad9f}
 .sl-quick:focus-within .plus{color:var(--accent)}
+.sl-list>.sl-quick:first-child{border-top:0}

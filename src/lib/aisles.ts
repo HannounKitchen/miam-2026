@@ -1,6 +1,6 @@
 export type Aisle = "produce" | "fresh" | "meat" | "grocery" | "bakery" | "other";
 
-export const AISLE_ORDER: Aisle[] = ["produce", "meat", "fresh", "grocery", "bakery", "other"];
+export const AISLE_ORDER: Aisle[] = ["produce", "meat", "grocery", "bakery", "other", "fresh"];
 
 export const AISLE_LABEL: Record<Aisle, { fr: string; he: string }> = {
   produce: { fr: "Fruits & légumes", he: "פירות וירקות" },
