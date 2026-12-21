@@ -3,7 +3,7 @@
 **Avancement global : 86 %** (mis à jour le 21 déc. 2026)
 `████████████████████░░░░` 86 %
 
-> ⚠️ **21 déc. 2026 — état** : Noam a **validé l'ensemble des modifications françaises** des recettes et répondu aux questions (appliquées dans le fichier de travail : n°13 réparti en sections, n°76 supprimée, ingrédients ajoutés, liens externes Instagram/YouTube, etc.). **Reste avant tout SQL** : (1) Noam envoie l'export WordPress (Outils → Exporter → « Tous les contenus ») pour que j'en extraie **toutes les descriptions** ; (2) relire `RECETTES-HEBREU.md` ; (3) puis SQL par lots de ~20 recettes. Nouveauté site : option **« lien externe »** dans l'éditeur (étapes).
+> ⚠️ **21 déc. 2026 — recettes en français prêtes à publier** : 78 descriptions récupérées de l'export WordPress et améliorées (`RECETTES-DESCRIPTIONS.md`), 125 recettes corrigées → **7 lots SQL** dans `supabase/lots-recettes/` (lot-01 à lot-07 ; français seulement, hébreu plus tard) + `lot-99` (suppression de « Pâtes carbonara », seulement si confirmé). **Action de Noam** : relire les descriptions, puis lancer les lots dans l'ordre dans le SQL Editor. Ensuite : hébreu (lots séparés), 48 descriptions manquantes à écrire.
 
 > **Chantier en cours — hébreu + français des recettes** : les 126 recettes sont corrigées (français) et traduites (hébreu) **en brouillon, sans rien écrire dans la base**. Noam doit relire `RECETTES-MODIFICATIONS.html` (+ `RECETTES-HEBREU.md`) et répondre « OK / OK sauf n°… » + les 21 questions. Prochaine action : générer le SQL par lots de ~20 recettes une fois validé. Côté site : unités/quantités en hébreu (singulier/pluriel) et titre du site en hébreu faits.
 
