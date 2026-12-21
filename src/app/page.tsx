@@ -128,7 +128,6 @@ export default async function Home() {
                   href={`/categories/${c.slug}`}
                   style={c.cover_image ? ({ "--bg": `url("${c.cover_image}")` } as React.CSSProperties) : undefined}
                 >
-                  <div className="ic">{categoryIcon(c.slug, c.name_fr)}</div>
                   <div>
                     {name}
                     <small>

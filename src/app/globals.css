@@ -1378,3 +1378,9 @@ body.gate-on .a2hs{display:none}
 .cat.has{position:relative;overflow:hidden;isolation:isolate}
 .cat.has::before{content:"";position:absolute;inset:-12px;background:var(--bg) center/cover no-repeat;filter:blur(7px);opacity:.3;z-index:-1;transition:opacity .2s}
 .cat.has:hover::before{opacity:.42}
+
+/* Accueil (v2) : photo nette sur la moitié de la tuile, fondue vers le texte */
+.cat.has{min-height:84px}
+.cat.has::before{inset:0 0 0 auto;width:46%;background:var(--bg) center/cover no-repeat;filter:none;opacity:.85;-webkit-mask-image:linear-gradient(to right,transparent,#000 70%);mask-image:linear-gradient(to right,transparent,#000 55%)}
+.cat.has:hover::before{opacity:1}
+[dir="rtl"] .cat.has::before{inset:0 auto 0 0;-webkit-mask-image:linear-gradient(to left,transparent,#000 70%);mask-image:linear-gradient(to left,transparent,#000 70%)}
