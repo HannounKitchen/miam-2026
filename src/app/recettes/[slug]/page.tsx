@@ -375,12 +375,14 @@ export default async function RecipePage({
                           {text && <p className={stTitle ? "step-note" : undefined}>{gX.nodes}</p>}
                           {it.link?.url && /^https?:\/\//i.test(it.link.url) && (
                             <a className="step-link" href={it.link.url} target="_blank" rel="noopener noreferrer">
-                              {(lang === "he" && it.link.title_he) || it.link.title} ↗
+                              <span className="sl-t">{(lang === "he" && it.link.title_he) || it.link.title}</span> <span className="sl-a">↗</span>
                             </a>
                           )}
                           {it.link && !it.link.url && (
                             <Link className="step-link" href={`/recettes/${it.link.slug}`}>
-                              {lang === "he" ? "לצפייה במתכון" : "Voir la recette"} «&nbsp;{(lang === "he" && it.link.title_he) || it.link.title}&nbsp;» →
+                              <span className="sl-p">{lang === "he" ? "לצפייה במתכון" : "Voir la recette"}</span>
+                              <span className="sl-t">«&nbsp;{(lang === "he" && it.link.title_he) || it.link.title}&nbsp;»</span>
+                              <span className="sl-a">→</span>
                             </Link>
                           )}
                           {it.image && (

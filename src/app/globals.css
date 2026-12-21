@@ -1301,3 +1301,9 @@ body.gate-on .a2hs{display:none}
 @media(max-width:760px){
   .ed-photo.has{width:100%;height:auto;aspect-ratio:4/3;flex-direction:column}
 }
+
+/* Bouton « Voir la recette » : une seule ligne, le titre long est tronqué avec « … » */
+.recipe .step-link{max-width:100%;box-sizing:border-box;white-space:nowrap}
+.recipe .step-link .sl-t{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.recipe .step-link .sl-p,.recipe .step-link .sl-a{flex:none}
+.recipe .step-link:has(.sl-p){gap:5px}
