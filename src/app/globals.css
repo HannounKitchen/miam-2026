@@ -1468,7 +1468,11 @@ html.embed .recipe{padding-top:18px;padding-bottom:110px}
 .ed-ai-msg{margin:12px auto 0;max-width:520px;color:#9a3d12;font-size:14px;line-height:1.5}
 
 /* Portions : bien visibles dans l'éditeur */
-.ed-ttlrow{flex-wrap:wrap;gap:10px}
+.ed-ttlrow{flex-wrap:nowrap;gap:10px}
+.ed-ttlrow .ed-ttl{margin:0;flex:1 1 auto;min-width:0}
+.ed-form .ed-serv{flex:none;white-space:nowrap}
+.ed-serv .sv-short{display:none}
+@media(max-width:560px){.ed-serv .sv-long{display:none}.ed-serv .sv-short{display:inline}.ed-form .ed-serv{padding:6px 10px;gap:6px}.ed-form .ed-serv input{width:56px}}
 .ed-form .ed-serv{background:var(--accent-soft);border:1.5px solid #eccba0;border-radius:12px;padding:8px 12px;font-size:14px;color:var(--accent-deep)}
 .ed-form .ed-serv.empty{border-color:var(--accent);box-shadow:0 0 0 3px rgba(205,115,50,.18)}
 .ed-form .ed-serv input{width:72px;font-size:17px;font-weight:700;background:#fff}
@@ -1479,3 +1483,8 @@ html.embed .recipe{padding-top:18px;padding-bottom:110px}
 .recipe .chef-tip .ct-t svg{width:20px;height:20px;flex:none}
 .recipe .chef-tip p{margin:8px 0 0;font-size:16px;line-height:1.6;white-space:pre-line}
 [dir="rtl"] .recipe .chef-tip .ct-t{font-family:"Frank Ruhl Libre",serif}
+
+/* Bouton IA : grosse étoile, texte sur deux lignes si besoin */
+.ed-center .pbtn.big{display:inline-flex;align-items:center;justify-content:center;gap:12px;height:auto;min-height:58px;padding:12px 26px;text-align:left;line-height:1.25;white-space:normal;max-width:100%}
+.ed-center .pbtn.big .ai-star{font-size:38px;line-height:1;flex:none}
+.ed-revert{margin-top:10px}

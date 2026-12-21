@@ -343,6 +343,11 @@ export default function RecipeEditor({
   const curIn = () =>
     polishIn({ title, desc, tip, servings: parseInt(servings, 10) || null, ings: ings.map((g) => ({ name: g.name, rows: g.rows })), steps: steps.map((g) => ({ name: g.name, rows: g.rows })) });
   const aiReady = !!ai && ai.sig === frSig(curIn());
+  // modification d'une recette en ligne : texte (et portions) inchangés → rien à corriger ni à retraduire
+  const baseSig = useRef<string | null>(null);
+  if (baseSig.current === null) baseSig.current = frSig(curIn()) + "|" + servings;
+  const editing = quickEdit && !!initial;
+  const textUnchanged = editing && frSig(curIn()) + "|" + servings === baseSig.current;
   const applyAi = (out: PolishOut) => {
     const sv = parseInt(servings, 10) || null;
     // le texte corrigé remplace celui de l'éditeur, ligne par ligne (les lignes vides sont ignorées, comme à l'enregistrement)
@@ -392,6 +397,8 @@ export default function RecipeEditor({
   };
   const snap: Snap = { photo, title, desc, prep, cook, rest, servings, difficulty, fetes, origins, categories, ings, steps, tip, aliases };
   const snapRef = useRef(snap);
+  const baseSnap = useRef<Snap | null>(null);
+  if (baseSnap.current === null) baseSnap.current = snap;
   const baseline = useRef<string | null>(null);
   if (baseline.current === null) baseline.current = JSON.stringify(snap);
   const heKey = () => `hk_he_draft_${recipeId.current ?? ""}`;
@@ -857,6 +864,14 @@ export default function RecipeEditor({
 
   // Admin : deux boutons d'enregistrement, « Publier sur le site » et « Enregistrer en brouillon »
   // ---- Bouton unique « Corriger, traduire et calculer » → aperçu visiteur → Publier
+  const changed = editing && JSON.stringify(snap) !== JSON.stringify(baseSnap.current);
+  const revertAll = () => {
+    if (!baseSnap.current || !window.confirm("Annuler toutes vos modifications et revenir à la recette telle qu'elle est en ligne ?")) return;
+    applySnap(baseSnap.current);
+    setAi(null);
+    setAiMsg("");
+    setPreviewOpen(false);
+  };
   const runAi = async () => {
     setAiMsg("");
     if (!account) {
@@ -878,7 +893,7 @@ export default function RecipeEditor({
       setAiMsg(`Pour continuer, il manque : ${miss.join(", ")}.`);
       return;
     }
-    if (aiReady) {
+    if (aiReady || textUnchanged) {
       // texte inchangé depuis la dernière correction : on rouvre simplement l'aperçu
       setAiBusy(true);
       const ok = await submit("draft", "preview");
@@ -888,7 +903,7 @@ export default function RecipeEditor({
     }
     setAiBusy(true);
     try {
-      const r = await fetch("/api/ai/polish", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(curIn()) });
+      const r = await fetch("/api/ai/polish", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(editing && initial ? { ...curIn(), recipeId: initial.id } : curIn()) });
       const d = await r.json().catch(() => ({}));
       if (!r.ok) {
         const e = (d as { error?: string }).error ?? "";
@@ -947,8 +962,22 @@ export default function RecipeEditor({
   const aiButton = (
     <div className="ed-center">
       <button type="button" className="pbtn primary big" disabled={aiBusy || busy} onClick={runAi}>
-        {aiBusy ? "L'IA travaille… (jusqu'à une minute)" : aiReady ? "👁 Voir l'aperçu" : "✦ Corriger, traduire et calculer"}
+        {aiBusy ? (
+          "L'IA travaille… (jusqu'à une minute)"
+        ) : aiReady || textUnchanged ? (
+          "👁 Voir l'aperçu et publier"
+        ) : (
+          <>
+            <span className="ai-star" aria-hidden="true">✦</span>
+            <span>{editing ? "Corriger et traduire mes modifications avant publication" : "Corriger, traduire et calculer avant publication"}</span>
+          </>
+        )}
       </button>
+      {editing && (
+        <button type="button" className="pbtn ed-revert" disabled={!changed || aiBusy || busy} onClick={revertAll}>
+          ↩ Annuler mes modifications
+        </button>
+      )}
       {aiMsg && <p className="ed-ai-msg">{aiMsg}</p>}
       {!moderation && (
         <button
@@ -1164,7 +1193,7 @@ export default function RecipeEditor({
         <div className="ed-ttlrow">
           <h2 className="ed-ttl">{L.ingredients}</h2>
           <label className={servings.trim() ? "ed-serv" : "ed-serv empty"}>
-            <span>{L.isHe ? "מספר מנות *" : "Nombre de portions *"}</span>
+            <span><span className="sv-long">{L.isHe ? "מספר מנות" : "Nombre de portions"}</span><span className="sv-short">{L.isHe ? "מנות" : "Portions"}</span> *</span>
             <input
               type="text"
               inputMode="numeric"

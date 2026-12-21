@@ -114,6 +114,53 @@ On te donne une recette écrite en français (JSON : titre, description, astuce,
 3. LA NUTRITION : calories (kcal) et protéines (g) PAR PORTION, estimées d'après les ingrédients (leurs quantités) et le nombre de portions. Entiers. Si le nombre de portions est null, mets null pour les deux.
 4. LA LISTE DES CORRECTIONS : une ligne courte par correction ou reformulation faite, au format « avant → après » avec le contexte (ex. « Ingrédient : « farrine » → « farine » », « Étape 1 : « … » → « … » »). Ne liste pas les simples espaces ou majuscules corrigés. Liste vide s'il n'y en a aucune.`;
 
+// ---- Modification d'une recette déjà en ligne : l'IA ne touche qu'aux lignes modifiées -----------------------------
+export type PolishBase = {
+  title: { fr: string; he: string };
+  desc: { fr: string; he: string };
+  tip: { fr: string; he: string };
+  sections: Record<string, string>; // nom de section FR → HE
+  ings: Record<string, { name_he: string; note_he: string }>; // « texte␁note » → hébreu validé
+  steps: Record<string, { text_he: string; note_he: string }>;
+};
+export const rowKey = (text: string, note: string) => text.trim() + "\u0001" + note.trim();
+
+export const POLISH_DELTA = `
+
+MODE « MODIFICATION » : la recette existe déjà, relue et traduite. L'entrée est {"recette": …, "inchangees": [textes]}. Les textes listés dans « inchangees » n'ont pas été modifiés : renvoie-les EXACTEMENT tels quels (français et hébreu inchangés, ils seront de toute façon remis en place), ne les mentionne pas dans les corrections, et sers-t'en seulement comme contexte (uniformisation, nutrition). Corrige, uniformise et traduis uniquement les lignes absentes de cette liste (les lignes modifiées ou nouvelles).`;
+
+/** Remet, pour toute ligne inchangée, le français tel quel et l'hébreu déjà validé (l'IA ne les réécrit jamais). */
+export function lockUnchanged(out: PolishOut, input: PolishIn, base: PolishBase): PolishOut {
+  const o: PolishOut = JSON.parse(JSON.stringify(out));
+  const top = (k: "title" | "desc" | "tip") => {
+    const b = base[k];
+    if (input[k] === b.fr.trim() && (b.he.trim() || !input[k])) {
+      o[k] = input[k];
+      o[`${k}_he` as "title_he"] = b.he.trim();
+    }
+  };
+  top("title"); top("desc"); top("tip");
+  input.ings.forEach((g, gi) => {
+    const og = o.ings[gi];
+    const sh = base.sections[g.name];
+    if (g.name && sh) { og.name = g.name; og.name_he = sh; }
+    g.rows.forEach((r, ri) => {
+      const b = base.ings[rowKey(r.text, r.note)];
+      if (b && b.name_he.trim()) Object.assign(og.rows[ri], { text: r.text, note: r.note, name_he: b.name_he.trim(), note_he: b.note_he.trim() });
+    });
+  });
+  input.steps.forEach((g, gi) => {
+    const og = o.steps[gi];
+    const sh = base.sections[g.name];
+    if (g.name && sh) { og.name = g.name; og.name_he = sh; }
+    g.rows.forEach((r, ri) => {
+      const b = base.steps[rowKey(r.text, r.note)];
+      if (b && b.text_he.trim()) Object.assign(og.rows[ri], { text: r.text, note: r.note, text_he: b.text_he.trim(), note_he: b.note_he.trim() });
+    });
+  });
+  return o;
+}
+
 // ---- Hébreu complet ? (condition pour publier) -----------------------------------------------------------------
 type Recipeish = {
   title_fr: string;
