@@ -1509,3 +1509,10 @@ html.embed .recipe{padding-top:18px;padding-bottom:110px}
   .recipe .notes .nfoot{margin-top:8px}
   .recipe .notes .nsave,.recipe .notes.sugg-card .sugg-btn{padding:7px 18px;min-width:0}
 }
+
+/* « Mes notes » et « Suggérer une modification » : teinte propre (vert sauge doux), distincte du reste de la recette */
+.recipe .notes,.recipe .notes.sugg-card{background:#eef1e6;border-color:#d9dfc9}
+.recipe .notes .area,.recipe .notes .narea{background:rgba(255,255,255,.75);border-color:#d9dfc9}
+.recipe .notes .narea:focus{background:#fff;border-color:var(--sage);box-shadow:0 0 0 4px rgba(111,125,87,.18)}
+.recipe .notes .nt svg{color:var(--sage)}
+.recipe .notes .ntag{background:#fff;color:var(--sage)}
