@@ -3,6 +3,7 @@
 import { useSyncExternalStore } from "react";
 import { createClient } from "@/lib/supabase/client";
 import type { Aisle } from "@/lib/aisles";
+import { frName } from "@/lib/frNames";
 
 export type ShopItem = {
   id: string;
@@ -146,4 +147,16 @@ export function useShopping() {
     () => SERVER,
   );
   return { items: s.items, ready: s.ready, loggedIn: !!s.userId };
+}
+
+/** Ligne d'un article, comme sur une liste papier : « 2 carottes », « 1 gousse d'ail », « 1 boîte de thon ». */
+export function shopLabel(it: { name: string; qty: string }, lang: "fr" | "he" = "fr"): string {
+  const q = it.qty.trim();
+  if (!q) return it.name;
+  if (lang === "he") return `${q} ${it.name}`;
+  const m = q.match(/^(\d+(?:[.,]\d+)?(?:\s*\/\s*\d+)?(?:\s*(?:-|–|à)\s*\d+(?:[.,]\d+)?)?|quelques|un peu)\s*(.*)$/i);
+  const num = m ? m[1] : q;
+  const unit = m ? m[2] : "";
+  const lower = it.name.charAt(0).toLowerCase() + it.name.slice(1);
+  return `${q} ${frName(lower, num, unit)}`;
 }

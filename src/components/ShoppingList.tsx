@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { AISLE_LABEL, AISLE_ORDER, aisleOf } from "@/lib/aisles";
 import { sendToTodoist } from "@/lib/todoistClient";
-import { addShopItems, clearChecked, toggleShopItem, useShopping } from "@/lib/shopping";
+import { addShopItems, clearChecked, shopLabel, toggleShopItem, useShopping } from "@/lib/shopping";
 
 const Check = () => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
@@ -39,7 +39,7 @@ export default function ShoppingList({
   const text = () =>
     visible
       .filter((g) => g.items.length > 0)
-      .flatMap((g) => [g.title, ...g.items.map((it) => `• ${it.name}${it.qty ? " " + it.qty : ""}`)])
+      .flatMap((g) => [g.title, ...g.items.map((it) => `• ${shopLabel(it, lang)}`)])
       .join("\n");
 
   const copy = async () => {
@@ -67,7 +67,7 @@ export default function ShoppingList({
 
   const [todoMsg, setTodoMsg] = useState("");
   const openTodoist = async () => {
-    const lines = items.filter((it) => !it.checked).map((it) => `${it.name}${it.qty ? " " + it.qty : ""}`);
+    const lines = items.filter((it) => !it.checked).map((it) => shopLabel(it, lang));
     if (!todoist) {
       // pas encore connecté : ouverture simple de Todoist avec la liste en une seule tâche
       window.open("https://todoist.com/add?content=" + encodeURIComponent(lines.join("\n")), "_blank", "noopener");
@@ -132,10 +132,9 @@ export default function ShoppingList({
                   <Check />
                 </span>
                 <span className="nm">
-                  {it.name}
+                  {shopLabel(it, lang)}
                   {it.from && <span className="tag">{it.from}</span>}
                 </span>
-                <span className="qty">{it.qty}</span>
               </button>
             ))}
             <form
