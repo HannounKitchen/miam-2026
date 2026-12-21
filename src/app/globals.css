@@ -1255,3 +1255,19 @@ body.gate-on .a2hs{display:none}
 .adm-stats a.adm-stat-link.warn{border-color:var(--accent);background:var(--accent-soft)}
 .adm-stats a.adm-stat-link b{display:block;font-family:"Fraunces",serif;font-size:30px;line-height:1.1}
 .adm-stats a.adm-stat-link span{font-size:12.5px;color:var(--muted)}
+
+/* dictionnaire de cuisine */
+.gl{position:relative}
+.gl-term{all:unset;cursor:help;text-decoration:underline dotted;text-decoration-color:var(--accent);text-underline-offset:3px;text-decoration-thickness:1.5px}
+.gl-term:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:3px}
+.gl-bubble{position:absolute;z-index:30;top:calc(100% + 6px);inset-inline-start:0;width:max-content;max-width:min(300px,calc(100vw - 40px));background:var(--ink,#241c17);color:#fff;border-radius:12px;padding:10px 13px;font-size:14px;line-height:1.45;font-weight:400;text-align:start;box-shadow:0 8px 24px rgba(36,28,23,.25)}
+.gl-bubble b{display:block;color:#f6c590;font-weight:600;margin-bottom:2px}
+.recipe .gl-note,.gl-note{margin-top:4px!important;font-size:13px!important;line-height:1.45;color:var(--muted)}
+.gl-note b{font-weight:600;color:var(--muted)}
+.dico-form{display:flex;flex-direction:column;gap:12px}
+.dico-fields{display:grid;gap:12px}
+.dico-fields label{display:flex;flex-direction:column;gap:5px;font-size:13.5px;color:var(--muted)}
+.dico-fields input,.dico-fields textarea{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.dico-item summary{cursor:pointer;display:flex;flex-direction:column;gap:3px;list-style:none}
+.dico-item summary small{color:var(--muted)}
+.dico-item[open] summary{margin-bottom:12px}

@@ -16,6 +16,8 @@ import { todoistToken } from "@/lib/todoist";
 import { estimateNutrition, type NutritionEstimate } from "@/lib/nutrition";
 import { heName, qtyUnit } from "@/lib/heUnits";
 import { frName } from "@/lib/frNames";
+import { loadGlossary } from "@/lib/glossary";
+import { glossify } from "@/components/glossify";
 
 const RB = ["a", "b", "c", "d", "e", "f"];
 
@@ -158,6 +160,8 @@ export default async function RecipePage({
   const recipe = await getRecipeBySlug(slug);
   if (!recipe) notFound();
 
+  const glossary = await loadGlossary();
+  const glossSeen = new Set<string>();
   const title = pick(recipe.title_fr, recipe.title_he, lang);
   const description = pick(recipe.description_fr, recipe.description_he, lang);
   const diff = difficultyLabel(recipe.difficulty, lang);
@@ -362,11 +366,19 @@ export default async function RecipePage({
                   {sec.items.map((it, ii) => {
                     const stTitle = pick(it.title_fr, it.title_he, lang);
                     const text = pick(it.text_fr, it.text_he, lang);
+                    const gT = glossify(stTitle, glossary, lang, glossSeen);
+                    const gX = glossify(text, glossary, lang, glossSeen);
+                    const glossNew = [...gT.fresh, ...gX.fresh];
                     return (
                       <li key={ii}>
                         <div className="sc">
-                          {stTitle && <p>{stTitle}</p>}
-                          {text && <p>{text}</p>}
+                          {stTitle && <p>{gT.nodes}</p>}
+                          {text && <p>{gX.nodes}</p>}
+                          {glossNew.map((e) => (
+                            <p className="gl-note" key={e.id}>
+                              <b>{(lang === "he" && e.term_he) || e.term_fr}</b> : {(lang === "he" && e.def_he) || e.def_fr}
+                            </p>
+                          ))}
                           {it.link?.url && /^https?:\/\//i.test(it.link.url) && (
                             <a className="step-link" href={it.link.url} target="_blank" rel="noopener noreferrer">
                               {(lang === "he" && it.link.title_he) || it.link.title} ↗
