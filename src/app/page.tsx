@@ -32,7 +32,7 @@ export default async function Home() {
   const slider = await getSliderSettings();
   let railRecipes = featured.slice(0, slider?.count ?? 12);
   if (slider?.category) {
-    const pool = (await getRecipesByCategory(slider.category, 80)).filter((r) => !featured.some((f) => f.id === r.id));
+    const pool = (await getRecipesByCategory(slider.category, 80)).filter((r) => !!r.cover_image && !featured.some((f) => f.id === r.id));
     for (let i = pool.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
       [pool[i], pool[j]] = [pool[j], pool[i]];

@@ -229,7 +229,7 @@ export default async function RecipePage({
   const shareText = encodeURIComponent(`${title} — Hannoun's Kitchen\n${shareUrl}`);
 
   // Recos : dernières recettes hors recette courante
-  const latest = (await getLatestRecipes(8)).filter((r) => r.slug !== recipe.slug).slice(0, 6);
+  const latest = (await getLatestRecipes(20)).filter((r) => !!r.cover_image && r.slug !== recipe.slug).slice(0, 6);
 
   // Panneau « Mes notes » : verrouillé pour les visiteurs ; démo connectée via ?demo=notes
   const he = lang === "he";

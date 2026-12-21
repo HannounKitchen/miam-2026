@@ -62,7 +62,7 @@ async function topBy(fn: "top_viewed_recipes" | "top_favorited_recipes", limit: 
     const slugs = (top as { slug: string }[]).map((t) => t.slug);
     const { data } = await sb.from("recipes").select(CARD_COLS).eq("status", "published").in("slug", slugs);
     const bySlug = new Map(((data ?? []) as RecipeCard[]).map((r) => [r.slug, r]));
-    return slugs.map((sl) => bySlug.get(sl)).filter((r): r is RecipeCard => !!r);
+    return slugs.map((sl) => bySlug.get(sl)).filter((r): r is RecipeCard => !!r && !!r.cover_image);
   } catch {
     return [];
   }
