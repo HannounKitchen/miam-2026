@@ -1363,3 +1363,13 @@ body.gate-on .a2hs{display:none}
 .sm-leave-ask div{display:flex;gap:8px}
 .sm-leave-ask button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 16px;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
 .sm-leave-ask .sm-danger{background:#b24a32;border-color:#b24a32;color:#fff}
+
+/* Page Catégories : photo de couverture (recette emblématique) */
+.ctile .cph.has{height:150px;background:#e9dfd0}
+.ctile .cph .cphoto{object-fit:cover}
+.ctile .cph.has::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(36,28,23,.35),rgba(36,28,23,0) 55%)}
+.fete.has{border-color:transparent;background:#3a2c22}
+.fete .fphoto{object-fit:cover}
+.fete.has::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(24,16,10,.78),rgba(24,16,10,.08) 70%)}
+.fete.has .fname,.fete.has small{color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.5)}
+@media(max-width:760px){.ctile .cph.has{height:120px}}

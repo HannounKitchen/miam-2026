@@ -43,6 +43,7 @@ export interface Category {
   name_fr: string;
   name_he: string | null;
   display_order: number;
+  cover_image?: string | null; // photo de couverture (recette emblématique), choisie dans le SQL 0022
 }
 
 /** Colonnes légères pour les listes / cartes (sans ingredients/steps). */

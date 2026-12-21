@@ -5,7 +5,7 @@ import RecipeCard from "@/components/RecipeCard";
 import Rail from "@/components/Rail";
 import { getLang, pick, t } from "@/lib/i18n";
 import { mergeHolidays } from "@/lib/holidays";
-import { categoryArt } from "@/lib/categoryArt";
+import Image from "next/image";
 import type { CategoryType } from "@/lib/types";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -74,8 +74,8 @@ export default async function CategoriesPage() {
               </div>
               <div className="fete-row">
                 {holidayTiles.map((h) => (
-                  <Link className="fete" key={h.slug} href={`/categories/${h.slug}`}>
-                    <span className="femoji">{h.emoji}</span>
+                  <Link className={h.cover ? "fete has" : "fete"} key={h.slug} href={`/categories/${h.slug}`}>
+                    {h.cover && <Image src={h.cover} alt="" fill sizes="(max-width:760px) 33vw, 300px" className="fphoto" />}
                     <span className="fname serif">{lang === "he" ? h.name_he : h.name_fr}</span>
                     <small>
                       {h.count} {t("unit.recipesCount", lang)}
@@ -102,8 +102,8 @@ export default async function CategoriesPage() {
                 const n = counts[c.id] ?? 0;
                 return (
                   <Link className="ctile" key={c.id} href={`/categories/${c.slug}`}>
-                    <div className={`cph ${GRAD[i % GRAD.length]}`}>
-                      {categoryArt(c.slug)}
+                    <div className={`cph ${GRAD[i % GRAD.length]}${c.cover_image ? " has" : ""}`}>
+                      {c.cover_image && <Image src={c.cover_image} alt="" fill sizes="(max-width:760px) 50vw, 280px" className="cphoto" />}
                       <span className="count">
                         {n} {t("unit.recipesCount", lang)}
                       </span>

@@ -47,11 +47,12 @@ export type HolidayTile = {
   emoji: string;
   count: number;
   exists: boolean; // présent en base (lien actif)
+  cover: string | null; // photo de couverture
 };
 
 /** Fusionne la liste canonique avec les catégories « holiday » réelles de la base. */
 export function mergeHolidays(
-  dbHolidays: { slug: string; name_fr: string; name_he: string | null; id: string }[],
+  dbHolidays: { slug: string; name_fr: string; name_he: string | null; id: string; cover_image?: string | null }[],
   counts: Record<string, number>,
 ): HolidayTile[] {
   const bySlug = new Map(dbHolidays.map((h) => [h.slug, h]));
@@ -65,6 +66,7 @@ export function mergeHolidays(
       emoji: h.emoji,
       count: db ? counts[db.id] ?? 0 : 0,
       exists: !!db,
+      cover: db?.cover_image ?? null,
     };
   });
 }

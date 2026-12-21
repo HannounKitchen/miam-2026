@@ -88,7 +88,7 @@ export async function getCategories(): Promise<Category[]> {
   const sb = await createClient();
   const { data, error } = await sb
     .from("categories")
-    .select("id,type,slug,name_fr,name_he,display_order")
+    .select("*")
     .order("type", { ascending: true })
     .order("display_order", { ascending: true });
   if (error) throw error;
