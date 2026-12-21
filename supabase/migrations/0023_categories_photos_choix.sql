@@ -4,8 +4,8 @@ update public.categories c
   from (values
     ('plats','boeuf-a-la-japonaise'),
     ('pains-patisseries','tarte-aux-citrons'),
-    ('sauces','houmous'),
-    ('entrees','soupe-potage-pekinois'),
+    ('sauces','sauce-dipping-nems-et-spring-rolls-rouleaux-de-printemps'),
+    ('entrees','houmous'),
     ('quotidien','puree-maison'),
     ('pessah','tfina-aux-epinards')
   ) as v(cat, slug)
