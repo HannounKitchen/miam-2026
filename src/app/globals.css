@@ -1248,3 +1248,10 @@ body.gate-on .a2hs{display:none}
 .ed-linkext-t{margin-top:6px;border-top:1px solid var(--line);padding-top:10px}
 .ed-linkext-ok{align-self:flex-start;border:0;border-radius:999px;background:var(--accent);color:#fff;font-weight:600;padding:8px 16px;cursor:pointer}
 .ed-linkext-ok:disabled{opacity:.45;cursor:default}
+
+/* cases cliquables des stats admin */
+.adm-stats a.adm-stat-link{display:block;text-decoration:none;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 14px;text-align:center;transition:border-color .15s,transform .15s}
+.adm-stats a.adm-stat-link:hover{border-color:var(--accent);transform:translateY(-1px)}
+.adm-stats a.adm-stat-link.warn{border-color:var(--accent);background:var(--accent-soft)}
+.adm-stats a.adm-stat-link b{display:block;font-family:"Fraunces",serif;font-size:30px;line-height:1.1}
+.adm-stats a.adm-stat-link span{font-size:12.5px;color:var(--muted)}

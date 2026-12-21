@@ -35,7 +35,38 @@ type R = {
 const fmt = (d: string) =>
   new Date(d).toLocaleDateString("fr-FR", { day: "numeric", month: "short", year: "numeric" });
 
-export default async function AdminPage({ searchParams }: { searchParams: Promise<{ modere?: string; mail?: string; slider?: string; f?: string; supprime?: string }> }) {
+type HeRow = {
+  id: string;
+  slug: string;
+  title_fr: string;
+  title_he: string | null;
+  description_fr: string | null;
+  description_he: string | null;
+  ingredients: { section_fr?: string; section_he?: string; items?: { name_fr?: string; name_he?: string; notes_fr?: string; notes_he?: string }[] }[] | null;
+  steps: { section_fr?: string; section_he?: string; items?: { title_fr?: string; title_he?: string; text_fr?: string; text_he?: string }[] }[] | null;
+};
+
+// Une recette sans vraie photo : pas d'image, ou l'image « Photo à venir » de l'ancien site
+const noPhoto = (c: string | null) => !c || /photo-a-venir/i.test(c);
+
+// Ce qu'il manque en hébreu pour une recette (liste vide = traduction complète)
+function missingHe(r: HeRow): string[] {
+  const m: string[] = [];
+  const has = (v?: string | null) => !!(v && v.trim());
+  if (!has(r.title_he)) m.push("titre");
+  if (has(r.description_fr) && !has(r.description_he)) m.push("description");
+  const ing = (r.ingredients ?? []).some(
+    (g) => (has(g.section_fr) && !has(g.section_he)) || (g.items ?? []).some((i) => (has(i.name_fr) && !has(i.name_he)) || (has(i.notes_fr) && !has(i.notes_he))),
+  );
+  if (ing) m.push("ingrédients");
+  const st = (r.steps ?? []).some(
+    (g) => (has(g.section_fr) && !has(g.section_he)) || (g.items ?? []).some((i) => (has(i.title_fr) && !has(i.title_he)) || (has(i.text_fr) && !has(i.text_he))),
+  );
+  if (st) m.push("étapes");
+  return m;
+}
+
+export default async function AdminPage({ searchParams }: { searchParams: Promise<{ modere?: string; mail?: string; slider?: string; f?: string; supprime?: string; l?: string }> }) {
   const me = await getAccount();
   if (!me) redirect("/connexion?next=/admin");
   if (!isAdmin(me)) {
@@ -52,7 +83,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
   }
 
   const sb = await createClient();
-  const [all, members, suggRes] = await Promise.all([
+  const [all, members, suggRes, heRes] = await Promise.all([
     sb
       .from("recipes")
       .select("id,slug,title_fr,status,created_at,author_id,cover_image,is_featured,featured_order")
@@ -65,6 +96,11 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
       .eq("status", "pending")
       .order("created_at", { ascending: false })
       .limit(200),
+    sb
+      .from("recipes")
+      .select("id,slug,title_fr,title_he,description_fr,description_he,ingredients,steps")
+      .eq("status", "published")
+      .limit(1000),
   ]);
   type Sugg = { id: string; recipe_id: string; user_id: string; body: string; created_at: string; recipes: { slug: string; title_fr: string } | null };
   const suggs = (suggRes.error ? [] : (suggRes.data ?? [])) as unknown as Sugg[]; // vide tant que la migration 0015 n'est pas lancée
@@ -114,6 +150,14 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
   const cats = (await getCategories()).filter((c) => c.type !== "origin");
   const sliderCfg = await getSliderSettings();
   const count = (s: string) => recipes.filter((r) => r.status === s).length;
+  const real = (r: { slug: string }) => !r.slug.startsWith("__trashed");
+  const sansPhoto = published.filter((r) => real(r) && noPhoto(r.cover_image)).sort((a, b) => a.title_fr.localeCompare(b.title_fr, "fr"));
+  const sansHe = ((heRes.data ?? []) as unknown as HeRow[])
+    .filter(real)
+    .map((r) => ({ r, manque: missingHe(r) }))
+    .filter((x) => x.manque.length > 0)
+    .sort((a, b) => a.r.title_fr.localeCompare(b.r.title_fr, "fr"));
+  const listKind = sp.l === "photo" || sp.l === "hebreu" ? sp.l : null;
 
   return (
     <div className="wrap adm">
@@ -135,8 +179,66 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
         <div className={todo ? "hot" : ""}><b>{todo}</b><span>à modérer</span></div>
         <div><b>{count("private") + count("draft")}</b><span>privées / brouillons</span></div>
         <div><b>{members.count ?? 0}</b><span>membres</span></div>
+        <Link href="/admin?l=photo#sans-photo" className={"adm-stat-link" + (sansPhoto.length ? " warn" : "")}>
+          <b>{sansPhoto.length}</b><span>sans photo</span>
+        </Link>
+        <Link href="/admin?l=hebreu#sans-hebreu" className={"adm-stat-link" + (sansHe.length ? " warn" : "")}>
+          <b>{sansHe.length}</b><span>sans traduction hébreu</span>
+        </Link>
         {isSuper && <div className={acts.length ? "hot" : ""}><b>{acts.length}</b><span>actions d&apos;admins à voir</span></div>}
       </div>
+
+      {listKind === "photo" && (
+        <section className="adm-card" id="sans-photo">
+          <div className="adm-headrow">
+            <h2 className="serif">Recettes sans photo <em>{sansPhoto.length}</em></h2>
+            <Link className="adm-btn ghost" href="/admin">Fermer</Link>
+          </div>
+          {sansPhoto.length === 0 ? (
+            <p className="adm-empty">Toutes les recettes publiées ont une photo ✓</p>
+          ) : (
+            <ul className="adm-list">
+              {sansPhoto.map((r) => (
+                <li key={r.id}>
+                  <div className="adm-main">
+                    <b>{r.title_fr}</b>
+                    <small><Link href={`/recettes/${r.slug}`}>ouvrir ↗</Link></small>
+                  </div>
+                  <div className="adm-acts row">
+                    <Link className="adm-btn ok" href={`/admin/modifier/${r.id}`}>Ajouter une photo</Link>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      )}
+
+      {listKind === "hebreu" && (
+        <section className="adm-card" id="sans-hebreu">
+          <div className="adm-headrow">
+            <h2 className="serif">Recettes sans traduction hébreu complète <em>{sansHe.length}</em></h2>
+            <Link className="adm-btn ghost" href="/admin">Fermer</Link>
+          </div>
+          {sansHe.length === 0 ? (
+            <p className="adm-empty">Toutes les recettes publiées sont traduites en hébreu ✓</p>
+          ) : (
+            <ul className="adm-list">
+              {sansHe.map(({ r, manque }) => (
+                <li key={r.id}>
+                  <div className="adm-main">
+                    <b>{r.title_fr}</b>
+                    <small>Manque : {manque.join(", ")}</small>
+                  </div>
+                  <div className="adm-acts row">
+                    <Link className="adm-btn ok" href={`/admin/modifier/${r.id}?v=he`}>Traduire</Link>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      )}
 
       {isSuper && (
         <section className={"adm-card" + (acts.length ? " adm-act-hot" : "")} id="activite">
