@@ -1295,3 +1295,9 @@ body.gate-on .a2hs{display:none}
 [dir="rtl"] .ed-stepnotebox button{right:auto;left:8px}
 
 .ed-ingcol .ed-addnote{margin-left:0}
+
+/* Photo principale plus grande dans l'éditeur (cadrage 4:3 comme sur la page recette) */
+.ed-photo.has{width:280px;height:auto;aspect-ratio:4/3}
+@media(max-width:760px){
+  .ed-photo.has{width:100%;height:auto;aspect-ratio:4/3;flex-direction:column}
+}
