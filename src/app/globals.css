@@ -1373,3 +1373,8 @@ body.gate-on .a2hs{display:none}
 .fete.has::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(24,16,10,.78),rgba(24,16,10,.08) 70%)}
 .fete.has .fname,.fete.has small{color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.5)}
 @media(max-width:760px){.ctile .cph.has{height:120px}}
+
+/* Accueil : tuiles de catégories avec la photo du plat en fond, floue et discrète */
+.cat.has{position:relative;overflow:hidden;isolation:isolate}
+.cat.has::before{content:"";position:absolute;inset:-12px;background:var(--bg) center/cover no-repeat;filter:blur(7px);opacity:.3;z-index:-1;transition:opacity .2s}
+.cat.has:hover::before{opacity:.42}

@@ -122,7 +122,12 @@ export default async function Home() {
               const name = pick(c.name_fr, c.name_he, lang);
               const n = counts[c.id] ?? 0;
               return (
-                <Link className="cat" key={c.id} href={`/categories/${c.slug}`}>
+                <Link
+                  className={c.cover_image ? "cat has" : "cat"}
+                  key={c.id}
+                  href={`/categories/${c.slug}`}
+                  style={c.cover_image ? ({ "--bg": `url("${c.cover_image}")` } as React.CSSProperties) : undefined}
+                >
                   <div className="ic">{categoryIcon(c.slug, c.name_fr)}</div>
                   <div>
                     {name}
