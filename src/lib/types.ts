@@ -69,6 +69,8 @@ export interface Recipe extends RecipeCard {
   protein?: number | null;
   description_fr: string | null;
   description_he: string | null;
+  tip_fr?: string | null;
+  tip_he?: string | null;
   ingredients: IngredientSection[];
   steps: StepSection[];
   legacy_id: number | null;

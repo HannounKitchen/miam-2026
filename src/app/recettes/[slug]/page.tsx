@@ -176,6 +176,7 @@ export default async function RecipePage({
   const title = pick(recipe.title_fr, recipe.title_he, lang);
   const description = pick(recipe.description_fr, recipe.description_he, lang);
   const diff = difficultyLabel(recipe.difficulty, lang);
+  const tip = ((lang === "he" && recipe.tip_he) || recipe.tip_fr || "").trim();
   // valeurs enregistrées (calculées par l'IA ou à l'enregistrement) ; sinon estimation à la volée
   const nutri: NutritionEstimate | null =
     recipe.calories && recipe.protein != null ? { kcal: recipe.calories, protein: recipe.protein } : estimateNutrition(recipe.ingredients, recipe.servings);
@@ -420,6 +421,18 @@ export default async function RecipePage({
           })}
         </section>
       </div>
+
+      {tip && (
+        <aside className="chef-tip">
+          <div className="ct-t">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.9.7 1.5 1.6 1.5 2.6h4c0-1 .6-1.9 1.5-2.6A6 6 0 0 0 12 3z" />
+            </svg>
+            {lang === "he" ? "טיפ של השף" : "Astuce du chef"}
+          </div>
+          <p>{tip}</p>
+        </aside>
+      )}
 
       {notesPanel("notes-flow")}
 

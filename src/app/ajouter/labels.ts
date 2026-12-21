@@ -35,7 +35,7 @@ export async function buildEditorLabels(he: boolean): Promise<EditorLabels> {
     min: he ? "דק׳" : "min",
     hour: he ? "שע׳" : "h",
     servings: he ? "מנות" : "Portions",
-    servingsPh: "4",
+    servingsPh: "",
     difficulty: he ? "רמת קושי" : "Difficulté",
     easy: he ? "קל" : "Facile",
     medium: he ? "בינוני" : "Moyen",

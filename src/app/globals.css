@@ -1472,3 +1472,10 @@ html.embed .recipe{padding-top:18px;padding-bottom:110px}
 .ed-form .ed-serv{background:var(--accent-soft);border:1.5px solid #eccba0;border-radius:12px;padding:8px 12px;font-size:14px;color:var(--accent-deep)}
 .ed-form .ed-serv.empty{border-color:var(--accent);box-shadow:0 0 0 3px rgba(205,115,50,.18)}
 .ed-form .ed-serv input{width:72px;font-size:17px;font-weight:700;background:#fff}
+
+/* Astuce du chef (page recette) */
+.recipe .chef-tip{margin-top:26px;background:#fff8e6;border:1px solid #f0d9a0;border-radius:14px;padding:16px 20px}
+.recipe .chef-tip .ct-t{display:flex;align-items:center;gap:8px;font-family:"Fraunces",serif;font-weight:600;font-size:17px;color:#7a4e0c}
+.recipe .chef-tip .ct-t svg{width:20px;height:20px;flex:none}
+.recipe .chef-tip p{margin:8px 0 0;font-size:16px;line-height:1.6;white-space:pre-line}
+[dir="rtl"] .recipe .chef-tip .ct-t{font-family:"Frank Ruhl Libre",serif}
