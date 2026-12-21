@@ -8,6 +8,7 @@ import { estimateNutrition } from "@/lib/nutrition";
 import type { IngredientSection, StepSection } from "@/lib/types";
 import { ingredientText } from "@/lib/editorInitial";
 import { parseIngredient } from "@/lib/ingredientParse";
+import { frSig, hebrewComplete, outAsIn, polishFits, polishIn, type PolishOut } from "@/lib/aiPolish";
 
 export type Intent = "draft" | "mine" | "mod" | "all";
 
@@ -26,6 +27,8 @@ export type SaveInput = {
   origins: string[];
   tip: string;
   aliases?: string;
+  /** Résultat de « Corriger, traduire et calculer » : hébreu + nutrition, valable seulement si le français enregistré est celui corrigé par l'IA. */
+  ai?: PolishOut | null;
   cover: string | null;
   ings: { name: string; rows: { text: string; note: string }[] }[];
   steps: {
@@ -85,12 +88,15 @@ export async function saveRecipe(input: SaveInput, skipLog = false): Promise<Sav
     calories: number | null;
     protein: number | null;
     servings: number | null;
+    title_he: string | null;
+    description_he: string | null;
+    tip_he: string | null;
   };
   let old = null as OldRow | null;
   if (input.id) {
     const o = await sb
       .from("recipes")
-      .select("title_fr,description_fr,tip_fr,status,ingredients,steps,calories,protein,servings")
+      .select("title_fr,description_fr,tip_fr,status,ingredients,steps,calories,protein,servings,title_he,description_he,tip_he")
       .eq("id", input.id)
       .maybeSingle();
     old = (o.data as OldRow | null) ?? null;
@@ -202,11 +208,45 @@ export async function saveRecipe(input: SaveInput, skipLog = false): Promise<Sav
     })
     .filter((g) => g.items.length > 0);
 
+  // Hébreu + nutrition issus de l'IA (seulement si le français enregistré est exactement celui qu'elle a corrigé)
+  let aiNutri: { kcal: number; protein: number } | null = null;
+  let aiHe: { title: string; desc: string; tip: string } | null = null;
+  const pin = polishIn({ title, desc: input.desc, tip: input.tip, servings: input.servings, ings: input.ings, steps: input.steps });
+  if (input.ai && polishFits(input.ai, pin) && frSig(pin) === frSig(outAsIn(input.ai, input.servings))) {
+    const ai = input.ai;
+    const t = (v: unknown) => (typeof v === "string" ? v.trim() : "");
+    ingredients.forEach((g, i) => {
+      g.section_he = t(ai.ings[i].name_he);
+      g.items.forEach((it, j) => {
+        const x = ai.ings[i].rows[j];
+        it.name_he = t(x.name_he);
+        it.notes_he = t(x.note_he);
+      });
+    });
+    steps.forEach((g, i) => {
+      g.section_he = t(ai.steps[i].name_he);
+      g.items.forEach((it, j) => {
+        const x = ai.steps[i].rows[j];
+        if (it.title_fr) {
+          it.title_he = t(x.text_he);
+          it.text_he = t(x.note_he);
+        } else {
+          it.title_he = "";
+          it.text_he = t(x.text_he);
+        }
+      });
+    });
+    aiHe = { title: t(ai.title_he), desc: t(ai.desc_he), tip: t(ai.tip_he) };
+    if (typeof ai.calories === "number" && typeof ai.protein === "number" && ai.calories >= 0 && ai.protein >= 0) {
+      aiNutri = { kcal: Math.round(ai.calories), protein: Math.round(ai.protein) };
+    }
+  }
+
   // Calories/protéines : on garde les valeurs déjà enregistrées (par exemple calculées par l'IA) tant que les ingrédients et les portions n'ont pas changé
   const sig = (secs: IngredientSection[] | null) => JSON.stringify((secs ?? []).map((g) => g.items.map((i) => [i.quantity, i.unit, i.name_fr])));
   const sameIngs = !!old && sig(old.ingredients) === sig(ingredients);
   const keepNutri = sameIngs && old?.calories != null && old?.protein != null && !!input.servings && old?.servings === input.servings;
-  const nutri = keepNutri ? { kcal: old!.calories as number, protein: old!.protein as number } : estimateNutrition(ingredients, input.servings);
+  const nutri = aiNutri ?? (keepNutri ? { kcal: old!.calories as number, protein: old!.protein as number } : estimateNutrition(ingredients, input.servings));
 
   const row = {
     title_fr: title,
@@ -228,7 +268,24 @@ export async function saveRecipe(input: SaveInput, skipLog = false): Promise<Sav
     ...(old && old.title_fr !== title ? { title_he: null } : {}),
     ...(old && (old.description_fr ?? "") !== (input.desc.trim() || "") ? { description_he: null } : {}),
     ...(old && (old.tip_fr ?? "") !== (input.tip.trim() || "") ? { tip_he: null } : {}),
+    ...(aiHe ? { title_he: aiHe.title || null, description_he: aiHe.desc || null, tip_he: aiHe.tip || null } : {}),
   };
+
+  // Jamais de publication sans version hébreu complète (titre, description, astuce, ingrédients, étapes)
+  if (status === "published") {
+    const same = (a: string | null | undefined, b: string | null | undefined) => (a ?? "") === (b ?? "");
+    const okHe = hebrewComplete({
+      title_fr: title,
+      title_he: aiHe ? aiHe.title : old && same(old.title_fr, title) ? old.title_he : null,
+      description_fr: row.description_fr,
+      description_he: aiHe ? aiHe.desc : old && same(old.description_fr, row.description_fr) ? old.description_he : null,
+      tip_fr: row.tip_fr,
+      tip_he: aiHe ? aiHe.tip : old && same(old.tip_fr, row.tip_fr) ? old.tip_he : null,
+      ingredients,
+      steps: steps as unknown as StepSection[],
+    });
+    if (!okHe) return { ok: false, error: "hebrew" };
+  }
 
   let id = input.id ?? null;
   let slug = "";

@@ -172,6 +172,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
       {sp.modere === "ok" && <p className="ed-flash">✓ Recette approuvée. {mailTxt[sp.mail ?? ""] ?? ""}</p>}
       {sp.supprime === "ok" && <p className="ed-flash">✓ Recette supprimée définitivement.</p>}
       {sp.supprime === "erreur" && <p className="ed-flash">La suppression a échoué.</p>}
+      {sp.modere === "hebreu" && <p className="ed-flash">Publication impossible : la version hébreu n&apos;est pas complète. Ouvrez « Modérer », puis lancez « Corriger, traduire et calculer ».</p>}
       {sp.modere === "refuse" && <p className="ed-flash">Recette refusée : elle est repassée en privé chez son auteur.</p>}
 
       <div className="adm-stats">

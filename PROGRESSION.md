@@ -99,10 +99,10 @@ Le pourcentage global est pondéré par le temps estimé de chaque phase (34 h a
 
 ### Phase 6 — Hébreu, IA et fonctionnalités avancées
 - [x] Version hébreu du site (droite à gauche) + recettes traduites (125) 
-- [ ] Traduction des recettes **par IA** dans l'admin (clé Anthropic à brancher)
+- [x] **Bouton « Corriger, traduire et calculer » (IA, admin seulement)** — 21 déc. : corrige le français, traduit en hébreu, calcule calories + protéines ; **obligatoire avant toute publication** (le serveur refuse de publier sans hébreu complet). Clé Anthropic enregistrée dans Vercel. ⚠️ Pas encore testé en conditions réelles (à essayer par Noam sur une recette de test).
 - [ ] Import de recette par IA (texte ou photo)
 - [x] Comptes visiteurs optionnels (favoris, notes personnelles, liste de courses)
-- [ ] Fonctions IA pour les visiteurs
+- ~~Fonctions IA pour les visiteurs~~ — **abandonné (décision de Noam, 21 déc.)** : IA réservée aux admins
 - [x] Export Todoist réel (connexion testée par Noam le 22 déc.)
 - [ ] **Liste de courses partagée (demande du 22 déc.)** : code écrit (fenêtre « Ajouter / Gérer les membres », invitation par e-mail, mise à jour en direct, quitter la liste) ; **SQL `0021_liste_courses_partagee.sql` à lancer par Noam**, puis test à deux comptes
 - [ ] E-mails (Resend), nutrition CIQUAL

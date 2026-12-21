@@ -8,6 +8,7 @@ import { saveRecipe, type Intent, type SaveInput } from "@/app/ajouter/actions";
 import { approveWithEdits, saveHebrew } from "@/app/admin/actions";
 import LeaveGuard from "./LeaveGuard";
 import AiPolish from "./AiPolish";
+import { frSig, outAsIn, polishIn, type PolishOut } from "@/lib/aiPolish";
 import type { EditorInitial } from "@/lib/editorInitial";
 import { uploadPhoto } from "@/lib/photoUpload";
 import PhotoWeight from "./PhotoWeight";
@@ -124,6 +125,7 @@ type Role = "member" | "admin";
 type Pub = null | "mine" | "all" | "mod";
 
 const DRAFT_KEY = "hk_recipe_draft_v2";
+const HE_MSG = "Publication impossible sans version hébreu à jour : lancez « Corriger, traduire et calculer » (carte ci-dessus), appliquez, puis publiez.";
 const numOnly = (s: string) => s.replace(/[^\d]/g, "");
 
 /** Déplace l'élément `from` à la place de l'élément `to`. */
@@ -328,6 +330,39 @@ export default function RecipeEditor({
   );
   const [tip, setTip] = useState(initial?.tip ?? "");
   const [flash, setFlash] = useState("");
+  // « Corriger, traduire et calculer » : résultat valable tant que le français n'a pas changé depuis
+  const [ai, setAi] = useState<{ out: PolishOut; sig: string } | null>(null);
+  const curIn = () =>
+    polishIn({ title, desc, tip, servings: parseInt(servings, 10) || null, ings: ings.map((g) => ({ name: g.name, rows: g.rows })), steps: steps.map((g) => ({ name: g.name, rows: g.rows })) });
+  const aiReady = !!ai && ai.sig === frSig(curIn());
+  const applyAi = (out: PolishOut) => {
+    const sv = parseInt(servings, 10) || null;
+    // le texte corrigé remplace celui de l'éditeur, ligne par ligne (les lignes vides sont ignorées, comme à l'enregistrement)
+    const merge = (gs: Group[], og: { name: string; rows: { text: string; note: string }[] }[]): Group[] => {
+      let gi = 0;
+      return gs.map((g) => {
+        if (!g.rows.some((r) => r.text.trim())) return g;
+        const o = og[gi++];
+        let ri = 0;
+        return {
+          ...g,
+          name: o.name,
+          rows: g.rows.map((r) => {
+            if (!r.text.trim()) return r;
+            const x = o.rows[ri++];
+            return { ...r, text: x.text, note: x.note };
+          }),
+        };
+      });
+    };
+    setTitle(out.title);
+    setDesc(out.desc);
+    setTip(out.tip);
+    setIngs((g) => merge(g, out.ings));
+    setSteps((g) => merge(g, out.steps));
+    setAi({ out, sig: frSig(outAsIn(out, sv)) });
+    say(out.corrections.length ? "✓ Texte corrigé, hébreu et nutrition prêts : vous pouvez publier." : "✓ Hébreu et nutrition prêts : vous pouvez publier.");
+  };
   const [dragId, setDragId] = useState<number | null>(null);
   const [over, setOver] = useState<{ id: number; after: boolean } | null>(null);
   const [role, setRole] = useState<Role>(account?.admin ? "admin" : "member");
@@ -665,6 +700,7 @@ export default function RecipeEditor({
         cover,
         ings: ings.map((g) => ({ name: g.name, rows: g.rows.map((r) => ({ text: r.text, note: r.note ?? "" })) })),
         steps: stepsOut,
+        ai: aiReady ? ai!.out : null,
       };
       if (moderation && intent === "draft") {
         const r0 = await saveRecipe({ ...input, id: moderation.recipeId, intent: "draft" }, true);
@@ -679,7 +715,8 @@ export default function RecipeEditor({
         // modération : enregistre les corrections, publie, et prévient l'auteur
         const r = await approveWithEdits({ ...input, intent: "all" }, moderation.recipeId, modMsg);
         if (!r.ok) {
-          say("Enregistrement impossible, réessayez.");
+          say(r.error === "hebrew" ? HE_MSG : "Enregistrement impossible, réessayez.");
+          if (r.error === "hebrew") document.getElementById("ed-ai")?.scrollIntoView({ behavior: "smooth", block: "center" });
           return false;
         }
         setModDone({ slug: r.slug, mail: r.mail });
@@ -688,8 +725,9 @@ export default function RecipeEditor({
       }
       const res = await saveRecipe(input);
       if (!res.ok) {
-        say(res.error === "auth" ? L.needLogin : L.failed);
+        say(res.error === "auth" ? L.needLogin : res.error === "hebrew" ? HE_MSG : L.failed);
         if (res.error === "auth") setNeedLogin(true);
+        if (res.error === "hebrew") document.getElementById("ed-ai")?.scrollIntoView({ behavior: "smooth", block: "center" });
         return false;
       }
       recipeId.current = res.id;
@@ -1240,7 +1278,7 @@ export default function RecipeEditor({
         <textarea rows={2} placeholder={L.tipPh} value={tip} onChange={(e) => setTip(e.target.value)} />
       </section>
 
-      {role === "admin" && !moderation && <AiPolish getId={() => recipeId.current} isDirty={isDirty} servings={servings} />}
+      {role === "admin" && <AiPolish getInput={curIn} onApply={applyAi} ready={aiReady} servings={servings} />}
 
       {moderation ? (
         <section className="ed-publish ed-mod">
