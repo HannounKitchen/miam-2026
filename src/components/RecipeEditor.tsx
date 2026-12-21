@@ -2,7 +2,7 @@
 
 import { createPortal } from "react-dom";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { saveRecipe, type Intent, type SaveInput } from "@/app/ajouter/actions";
 import { approveWithEdits, saveHebrew } from "@/app/admin/actions";
@@ -102,6 +102,18 @@ export type EditorLabels = {
 
 type RLink = { slug: string; title: string; title_he?: string | null; url?: string };
 type Row = { id: number; text: string; note?: string | null; photo?: string | null; link?: RLink | null };
+/** Zone de texte qui grandit avec son contenu (pas de barre de défilement interne). */
+function AutoArea({ value, onChange, placeholder, autoFocus }: { value: string; onChange: (v: string) => void; placeholder?: string; autoFocus?: boolean }) {
+  const ref = useRef<HTMLTextAreaElement>(null);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = el.scrollHeight + 2 + "px";
+  }, [value]);
+  return <textarea ref={ref} rows={1} autoFocus={autoFocus} placeholder={placeholder} value={value} onChange={(e) => onChange(e.target.value)} />;
+}
+
 type IndexItem = { slug: string; fr: string; he: string | null };
 const norm = (t: string) =>
   t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
@@ -1075,16 +1087,35 @@ export default function RecipeEditor({
                           {GRIP}
                         </button>
                       </div>
-                      <textarea
-                        rows={3}
-                        data-nav="step"
-                        data-rid={r.id}
-                        enterKeyHint="next"
-                        onKeyDown={(e) => onRowEnter(e, "step", setSteps, steps)}
-                        placeholder={L.stepPh}
-                        value={r.text}
-                        onChange={(e) => editRow(setSteps, g.id, r.id, { text: e.target.value })}
-                      />
+                      <div className="ed-stepcol">
+                        <textarea
+                          rows={3}
+                          data-nav="step"
+                          data-rid={r.id}
+                          enterKeyHint="next"
+                          onKeyDown={(e) => onRowEnter(e, "step", setSteps, steps)}
+                          placeholder={L.stepPh}
+                          value={r.text}
+                          onChange={(e) => editRow(setSteps, g.id, r.id, { text: e.target.value })}
+                        />
+                        {typeof r.note === "string" ? (
+                          <div className="ed-stepnotebox">
+                            <AutoArea
+                              autoFocus={r.note === ""}
+                              placeholder={L.stepNotePh}
+                              value={r.note}
+                              onChange={(v) => editRow(setSteps, g.id, r.id, { note: v })}
+                            />
+                            <button type="button" aria-label={L.remove} title={L.remove} onClick={() => editRow(setSteps, g.id, r.id, { note: null })}>
+                              ×
+                            </button>
+                          </div>
+                        ) : (
+                          <button type="button" className="ed-addnote" onClick={() => editRow(setSteps, g.id, r.id, { note: "" })}>
+                            + {L.stepNote}
+                          </button>
+                        )}
+                      </div>
                       <div className="ed-rcol">
                         <button type="button" className="ed-del" aria-label={L.remove} onClick={() => delRow(setSteps, g.id, r.id)}>
                           {CROSS}
@@ -1119,24 +1150,6 @@ export default function RecipeEditor({
                         </button>
                       </div>
                     </div>
-                    {typeof r.note === "string" ? (
-                      <div className="ed-stepnotebox">
-                        <textarea
-                          rows={2}
-                          autoFocus={r.note === ""}
-                          placeholder={L.stepNotePh}
-                          value={r.note}
-                          onChange={(e) => editRow(setSteps, g.id, r.id, { note: e.target.value })}
-                        />
-                        <button type="button" aria-label={L.remove} title={L.remove} onClick={() => editRow(setSteps, g.id, r.id, { note: null })}>
-                          ×
-                        </button>
-                      </div>
-                    ) : (
-                      <button type="button" className="ed-addnote" onClick={() => editRow(setSteps, g.id, r.id, { note: "" })}>
-                        + {L.stepNote}
-                      </button>
-                    )}
                     {linkOpen === r.id && (
                       <div className="ed-linkpick">
                         <span className="ed-linkphrase">{L.linkPhrase}</span>
