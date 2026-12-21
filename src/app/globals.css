@@ -1550,3 +1550,29 @@ html.embed .recipe{padding-top:18px;padding-bottom:110px}
 .imp-pick .pbtn{cursor:pointer;flex:1 1 150px;justify-content:center;text-align:center}
 .imp-thumb{display:block;width:100%;max-height:150px;object-fit:contain;border-radius:10px;border:1px solid var(--line);background:var(--cream);margin:10px 0 0}
 .imp-notes{width:100%;margin:12px 0 4px;border:1px solid var(--line);border-radius:11px;padding:9px 12px;font:inherit;font-size:14px;line-height:1.4;background:var(--cream);resize:none}
+
+/* Bouton « Recette IA » (logo : viseur photo + étincelle) */
+.ed-aifab{position:fixed;left:14px;bottom:calc(6px + env(safe-area-inset-bottom));z-index:60;display:inline-flex;align-items:center;gap:10px;height:52px;min-width:52px;padding:0 0 0 0;justify-content:center;border:0;border-radius:999px;cursor:pointer;color:#fff;background:linear-gradient(140deg,#f08a3c 0%,var(--accent) 45%,var(--accent-deep) 100%);box-shadow:0 10px 24px -8px rgba(180,83,26,.65),inset 0 1px 0 rgba(255,255,255,.35);transition:transform .15s,opacity .15s}
+.ed-aifab:hover{transform:translateY(-2px) scale(1.03)}
+.ed-aifab svg{width:30px;height:30px;flex:none}
+.ed-aifab::after{content:"";position:absolute;inset:-5px;border-radius:inherit;border:2px solid var(--accent);opacity:0;animation:aifab 2.8s ease-out 1.2s 2}
+@keyframes aifab{0%{opacity:.55;transform:scale(.92)}100%{opacity:0;transform:scale(1.18)}}
+.ed-aifab-t{display:none;flex-direction:column;align-items:flex-start;line-height:1.15;text-align:left}
+.ed-aifab-t b{font-size:14px;font-weight:700}
+.ed-aifab-t small{font-size:11px;opacity:.85}
+.ed-aifab.kb{opacity:0;pointer-events:none;visibility:hidden}
+@media(min-width:700px){.ed-aifab{padding:0 20px 0 14px;left:20px}.ed-aifab-t{display:flex}}
+/* assistant « information manquante » */
+.wiz-modal{max-width:420px}
+.wiz-step{font-size:12px;font-weight:700;letter-spacing:.1em;color:var(--accent-deep);margin-bottom:6px}
+.wiz-in{width:100%;border:1px solid var(--line);border-radius:12px;padding:12px 14px;font:inherit;font-size:18px;background:var(--cream);outline:none;margin:4px 0 16px}
+.wiz-in:focus{border-color:var(--accent);box-shadow:0 0 0 4px var(--accent-soft);background:#fff}
+.wiz-num{text-align:center;font-size:28px;font-weight:700;max-width:140px;display:block;margin-inline:auto}
+.wiz-choices{display:flex;gap:8px;margin:6px 0 18px}
+.wiz-choices button,.wiz-chips button{flex:1;border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:11px 10px;font:inherit;font-weight:600;font-size:15px;cursor:pointer;color:var(--ink)}
+.wiz-choices button.on,.wiz-chips button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.wiz-chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 18px;max-height:42vh;overflow:auto}
+.wiz-chips button{flex:0 0 auto;padding:8px 14px;font-size:14px}
+.wiz-times{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:6px}
+.wiz-times label{font-size:12.5px;font-weight:600;color:var(--muted)}
+.wiz-times .wiz-in{font-size:17px;padding:10px;text-align:center;margin:4px 0 12px}

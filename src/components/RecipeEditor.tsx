@@ -355,6 +355,10 @@ export default function RecipeEditor({
   const [impNotes, setImpNotes] = useState("");
   const [impMsg, setImpMsg] = useState("");
   const [pendingRun, setPendingRun] = useState(false);
+  // assistant « il manque … » : une question à la fois, dans une fenêtre, sans quitter l'écran
+  type WStep = "title" | "servings" | "difficulty" | "time" | "categories" | "photo";
+  const [wiz, setWiz] = useState<{ steps: WStep[]; i: number } | null>(null);
+  const photoAsked = useRef(false);
   const curIn = () =>
     polishIn({ title, desc, tip, servings: parseInt(servings, 10) || null, ings: ings.map((g) => ({ name: g.name, rows: g.rows })), steps: steps.map((g) => ({ name: g.name, rows: g.rows })) });
   const aiReady = !!ai && ai.sig === frSig(curIn());
@@ -910,8 +914,23 @@ export default function RecipeEditor({
       ings,
       steps,
     });
-    if (miss.length) {
-      setAiMsg(`Pour continuer, il manque : ${miss.join(", ")}.`);
+    const ask: WStep[] = [];
+    const hard: string[] = [];
+    for (const m of miss) {
+      if (m === "le titre") ask.push("title");
+      else if (m === "le nombre de portions") ask.push("servings");
+      else if (m === "la difficulté") ask.push("difficulty");
+      else if (m.startsWith("au moins un temps")) ask.push("time");
+      else if (m === "au moins une catégorie") ask.push("categories");
+      else hard.push(m);
+    }
+    if (hard.length) {
+      setAiMsg(`Pour continuer, il manque : ${hard.join(", ")}.`);
+      return;
+    }
+    if (!photo && !initial && !photoAsked.current) ask.push("photo");
+    if (ask.length) {
+      setWiz({ steps: ask, i: 0 });
       return;
     }
     if (aiReady || textUnchanged) {
@@ -1058,6 +1077,22 @@ export default function RecipeEditor({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [imp, previewOpen]);
 
+  const wizNext = () => {
+    if (!wiz) return;
+    if (wiz.steps[wiz.i] === "photo") photoAsked.current = true;
+    if (wiz.i + 1 < wiz.steps.length) setWiz({ ...wiz, i: wiz.i + 1 });
+    else {
+      setWiz(null);
+      setPendingRun(true); // tout est là : on relance la correction / traduction
+    }
+  };
+  const minToTime = (v: string): Time => {
+    const n = parseInt(v, 10) || 0;
+    return n ? { h: n >= 60 ? String(Math.floor(n / 60)) : "", m: n % 60 ? String(n % 60) : "" } : { h: "", m: "" };
+  };
+  const wizValid = (s: WStep) =>
+    s === "title" ? !!title.trim() : s === "servings" ? (parseInt(servings, 10) || 0) > 0 : s === "difficulty" ? !!difficulty : s === "time" ? toMin(prep) + toMin(cook) + toMin(rest) > 0 : s === "categories" ? categories.length > 0 : true;
+
   const publishFromPreview = async () => {
     const ok = await submit("all");
     if (!ok) {
@@ -1157,7 +1192,122 @@ export default function RecipeEditor({
 
   return (
     <form className={dragId ? "ed-form is-dragging" : "ed-form"} onSubmit={(e) => e.preventDefault()}>
+      {wiz &&
+        mounted &&
+        createPortal(
+          (() => {
+            const s = wiz.steps[wiz.i];
+            const n = wiz.steps.length;
+            return (
+              <div className="lg-back" role="dialog" aria-modal="true" aria-label="Information manquante">
+                <div className="lg-modal wiz-modal">
+                  <div className="wiz-step">
+                    {wiz.i + 1} / {n}
+                  </div>
+                  {s === "title" && (
+                    <>
+                      <h3 className="serif">Quel est le titre de la recette ?</h3>
+                      <input className="wiz-in" type="text" autoFocus value={title} placeholder={L.titlePh} onChange={(ev) => setTitle(ev.target.value)} />
+                    </>
+                  )}
+                  {s === "servings" && (
+                    <>
+                      <h3 className="serif">Pour combien de personnes ?</h3>
+                      <p>Nombre de portions de la recette. Il sert à calculer calories et protéines par portion.</p>
+                      <input className="wiz-in wiz-num" type="text" inputMode="numeric" autoFocus value={servings} placeholder="4" onChange={(ev) => setServings(numOnly(ev.target.value))} />
+                    </>
+                  )}
+                  {s === "difficulty" && (
+                    <>
+                      <h3 className="serif">Quelle est la difficulté ?</h3>
+                      <div className="wiz-choices">
+                        {(
+                          [
+                            ["easy", L.easy],
+                            ["medium", L.medium],
+                            ["hard", L.hard],
+                          ] as const
+                        ).map(([v, lbl]) => (
+                          <button key={v} type="button" className={difficulty === v ? "on" : undefined} onClick={() => setDifficulty(v)}>
+                            {lbl}
+                          </button>
+                        ))}
+                      </div>
+                    </>
+                  )}
+                  {s === "time" && (
+                    <>
+                      <h3 className="serif">Combien de temps ?</h3>
+                      <p>Au moins un des trois, en minutes.</p>
+                      <div className="wiz-times">
+                        <label>
+                          Préparation
+                          <input className="wiz-in" type="text" inputMode="numeric" value={toMin(prep) ? String(toMin(prep)) : ""} placeholder="min" onChange={(ev) => setPrep(minToTime(numOnly(ev.target.value)))} />
+                        </label>
+                        <label>
+                          Cuisson
+                          <input className="wiz-in" type="text" inputMode="numeric" value={toMin(cook) ? String(toMin(cook)) : ""} placeholder="min" onChange={(ev) => setCook(minToTime(numOnly(ev.target.value)))} />
+                        </label>
+                        <label>
+                          Repos
+                          <input className="wiz-in" type="text" inputMode="numeric" value={toMin(rest) ? String(toMin(rest)) : ""} placeholder="min" onChange={(ev) => setRest(minToTime(numOnly(ev.target.value)))} />
+                        </label>
+                      </div>
+                    </>
+                  )}
+                  {s === "categories" && (
+                    <>
+                      <h3 className="serif">Dans quelle catégorie ?</h3>
+                      <div className="wiz-chips">
+                        {L.categories.map((o) => (
+                          <button
+                            key={o.value}
+                            type="button"
+                            className={categories.includes(o.value) ? "on" : undefined}
+                            onClick={() => setCategories((c) => (c.includes(o.value) ? c.filter((x) => x !== o.value) : [...c, o.value]))}
+                          >
+                            {o.label}
+                          </button>
+                        ))}
+                      </div>
+                    </>
+                  )}
+                  {s === "photo" && (
+                    <>
+                      <h3 className="serif">Une photo du plat ?</h3>
+                      <p>Facultatif : sans photo, l&apos;image « Photo à venir » se met automatiquement.</p>
+                      {photo && (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img className="imp-thumb" src={photo} alt="Photo du plat" />
+                      )}
+                      <div className="imp-pick">
+                        <label className="pbtn">
+                          📷 Prendre une photo
+                          <input type="file" accept="image/*" capture="environment" hidden onChange={onFile} />
+                        </label>
+                        <label className="pbtn">
+                          🖼 Choisir une photo
+                          <input type="file" accept="image/*" hidden onChange={onFile} />
+                        </label>
+                      </div>
+                    </>
+                  )}
+                  <div className="lg-actions">
+                    <button type="button" className="pbtn primary" disabled={!wizValid(s)} onClick={wizNext}>
+                      {s === "photo" && !photo ? "Passer (Photo à venir)" : wiz.i + 1 < n ? "Continuer" : "Terminer"}
+                    </button>
+                    <button type="button" className="lg-stay" onClick={() => { setWiz(null); setImp("closed"); }}>
+                      Revenir à la modification
+                    </button>
+                  </div>
+                </div>
+              </div>
+            );
+          })(),
+          document.body,
+        )}
       {imp !== "closed" &&
+        !wiz &&
         mounted &&
         createPortal(
           <div className="lg-back" role="dialog" aria-modal="true" aria-label="Recette à partir d'une photo">
@@ -1239,14 +1389,7 @@ export default function RecipeEditor({
       )}
       {mounted && createPortal(
         <div className={kb ? "ed-undo kb" : "ed-undo"} role="toolbar" aria-label="Annuler / rétablir">
-          {role === "admin" && !initial && !moderation && !quickEdit && !statusEdit && (
-            <>
-              <button type="button" className="ed-aiphoto" onClick={() => setImp("form")} aria-label="Écrire la recette à partir d'une photo (IA)" title="Écrire la recette à partir d'une photo (IA)">
-                📷
-              </button>
-              <span className="ed-undo-sep" aria-hidden="true" />
-            </>
-          )}
+
           <button type="button" onClick={undo} disabled={hist.current.past.length === 0 && JSON.stringify(hist.current.last) === JSON.stringify(snap)} aria-label="Annuler la dernière modification" title="Annuler">
             ←
           </button>
@@ -1256,6 +1399,27 @@ export default function RecipeEditor({
         </div>,
         document.body,
       )}
+      {mounted && role === "admin" && !initial && !moderation && !quickEdit && !statusEdit &&
+        createPortal(
+          <button
+            type="button"
+            className={kb ? "ed-aifab kb" : "ed-aifab"}
+            onClick={() => setImp("form")}
+            aria-label="Écrire la recette à partir d'une photo (IA)"
+            title="Écrire la recette à partir d'une photo (IA)"
+          >
+            <svg viewBox="0 0 32 32" fill="none" aria-hidden="true">
+              <path d="M5 11V7a2 2 0 0 1 2-2h4M21 5h4a2 2 0 0 1 2 2v4M27 21v4a2 2 0 0 1-2 2h-4M11 27H7a2 2 0 0 1-2-2v-4" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
+              <path d="M16 9.5c.7 3.9 2.6 5.8 6.5 6.5-3.9.7-5.8 2.6-6.5 6.5-.7-3.9-2.6-5.8-6.5-6.5 3.9-.7 5.8-2.6 6.5-6.5z" fill="currentColor" />
+              <circle cx="23.4" cy="8.6" r="1.5" fill="currentColor" />
+            </svg>
+            <span className="ed-aifab-t">
+              <b>Recette IA</b>
+              <small>depuis une photo</small>
+            </span>
+          </button>,
+          document.body,
+        )}
       <LeaveGuard
         he={L.isHe}
         isDirty={isDirty}
