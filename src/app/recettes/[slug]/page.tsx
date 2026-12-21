@@ -372,7 +372,7 @@ export default async function RecipePage({
                       <li key={ii}>
                         <div className="sc">
                           {stTitle && <p>{gT.nodes}</p>}
-                          {text && <p>{gX.nodes}</p>}
+                          {text && <p className={stTitle ? "step-note" : undefined}>{gX.nodes}</p>}
                           {it.link?.url && /^https?:\/\//i.test(it.link.url) && (
                             <a className="step-link" href={it.link.url} target="_blank" rel="noopener noreferrer">
                               {(lang === "he" && it.link.title_he) || it.link.title} ↗
