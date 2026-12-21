@@ -1516,3 +1516,18 @@ html.embed .recipe{padding-top:18px;padding-bottom:110px}
 .recipe .notes .narea:focus{background:#fff;border-color:var(--sage);box-shadow:0 0 0 4px rgba(111,125,87,.18)}
 .recipe .notes .nt svg{color:var(--sage)}
 .recipe .notes .ntag{background:#fff;color:var(--sage)}
+
+/* Espacements de fin de recette */
+.recipe .chef-tip{margin:12px 0 34px}
+@media(max-width:820px){
+  .recipe .notes.notes-flow{margin-top:34px}
+  .recipe .notes.notes-flow+.notes{margin-top:14px}
+  .recipe .chef-tip+.notes.notes-flow{margin-top:0}
+  .recipe .reco{margin-top:40px}
+}
+/* Bouton « Modifier la recette » (admin) */
+.adm-edit-foot{margin:44px 0 26px}
+.adm-edit-btn{display:inline-flex;align-items:center;gap:10px;background:var(--ink);color:#fff;text-decoration:none;font-weight:600;font-size:14.5px;padding:11px 14px 11px 18px;border-radius:999px;box-shadow:0 10px 24px -14px rgba(36,28,23,.7);transition:transform .15s,background .15s}
+.adm-edit-btn:hover{background:#3a2e26;transform:translateY(-1px)}
+.adm-edit-btn svg{width:17px;height:17px;flex:none;color:#f3c9a0}
+.adm-edit-btn em{font-style:normal;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;font-weight:700;background:var(--accent);color:#fff;border-radius:999px;padding:3px 9px}

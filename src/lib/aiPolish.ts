@@ -122,12 +122,127 @@ export type PolishBase = {
   sections: Record<string, string>; // nom de section FR → HE
   ings: Record<string, { name_he: string; note_he: string }>; // « texte␁note » → hébreu validé
   steps: Record<string, { text_he: string; note_he: string }>;
+  ingTexts: string; // empreinte des ingrédients en ligne
+  servings: number | null;
+  calories: number | null;
+  protein: number | null;
 };
 export const rowKey = (text: string, note: string) => text.trim() + "\u0001" + note.trim();
 
 export const POLISH_DELTA = `
 
-MODE « MODIFICATION » : la recette existe déjà, relue et traduite. L'entrée est {"recette": …, "inchangees": [textes]}. Les textes listés dans « inchangees » n'ont pas été modifiés : renvoie-les EXACTEMENT tels quels (français et hébreu inchangés, ils seront de toute façon remis en place), ne les mentionne pas dans les corrections, et sers-t'en seulement comme contexte (uniformisation, nutrition). Corrige, uniformise et traduis uniquement les lignes absentes de cette liste (les lignes modifiées ou nouvelles).`;
+MODE « MODIFICATION RAPIDE » : la recette existe déjà, relue et traduite ; tu ne traites que ce qui vient d'être modifié. L'entrée est {"a_traiter": recette partielle, "contexte_inchange": [textes déjà validés], "nutrition": … ou null}.
+- « a_traiter » ne contient que les lignes modifiées ou nouvelles (même structure que d'habitude). Un champ vide n'est pas à traiter : laisse-le vide. Renvoie exactement les mêmes sections et le même nombre de lignes que « a_traiter ».
+- « contexte_inchange » sert seulement de repère pour uniformiser le style (forme verbale, majuscules, unités) : ne le renvoie pas, ne le corrige pas, ne le mentionne pas.
+- Si « nutrition » est fourni (liste complète des ingrédients et nombre de portions), calcule calories et protéines PAR PORTION d'après cette liste complète ; sinon mets null pour les deux.
+- Les corrections ne concernent que les lignes de « a_traiter ».`;
+
+export type DeltaSplit = {
+  reduced: PolishIn;
+  ctx: string[];
+  top: { title: boolean; desc: boolean; tip: boolean };
+  gMap: { ings: number[]; steps: number[] };
+  rMap: { ings: number[][]; steps: number[][] };
+  nameCh: { ings: boolean[]; steps: boolean[] };
+  nutri: { ingredients: string[]; servings: number | null } | null;
+  any: boolean;
+};
+const ingTexts = (p: PolishIn) => JSON.stringify(p.ings.flatMap((g) => g.rows.map((r) => r.text + "|" + r.note)));
+export const baseIngTexts = (rows: { text: string; note: string }[]) => JSON.stringify(rows.map((r) => r.text.trim() + "|" + r.note.trim()));
+
+/** Ne garde que ce qui a changé par rapport à la recette en ligne (le reste n'est jamais renvoyé à l'IA). */
+export function splitDelta(input: PolishIn, base: PolishBase): DeltaSplit {
+  const topCh = (k: "title" | "desc" | "tip") => !!input[k] && (input[k] !== base[k].fr.trim() || !base[k].he.trim());
+  const top = { title: topCh("title"), desc: topCh("desc"), tip: topCh("tip") };
+  const ctx: string[] = [];
+  const kinds = ["ings", "steps"] as const;
+  const gMap = { ings: [] as number[], steps: [] as number[] };
+  const rMap = { ings: [] as number[][], steps: [] as number[][] };
+  const nameCh = { ings: [] as boolean[], steps: [] as boolean[] };
+  const red: Record<"ings" | "steps", PolishIn["ings"]> = { ings: [], steps: [] };
+  let any = top.title || top.desc || top.tip;
+  for (const kind of kinds) {
+    const m = kind === "ings" ? base.ings : base.steps;
+    input[kind].forEach((g, gi) => {
+      const rows: { text: string; note: string }[] = [];
+      const idx: number[] = [];
+      g.rows.forEach((r, ri) => {
+        const b = m[rowKey(r.text, r.note)] as { name_he?: string; text_he?: string } | undefined;
+        const he = kind === "ings" ? b?.name_he : b?.text_he;
+        if (b && (he ?? "").trim()) ctx.push(r.text);
+        else {
+          rows.push(r);
+          idx.push(ri);
+        }
+      });
+      const nc = !!g.name && !base.sections[g.name];
+      if (rows.length || nc) {
+        gMap[kind].push(gi);
+        rMap[kind].push(idx);
+        nameCh[kind].push(nc);
+        red[kind].push({ name: nc ? g.name : "", rows });
+        any = true;
+      }
+    });
+  }
+  const needNutri = input.servings !== base.servings || ingTexts(input) !== base.ingTexts;
+  return {
+    reduced: { title: top.title ? input.title : "", desc: top.desc ? input.desc : "", tip: top.tip ? input.tip : "", servings: input.servings, ings: red.ings, steps: red.steps },
+    ctx,
+    top,
+    gMap,
+    rMap,
+    nameCh,
+    nutri: needNutri ? { ingredients: input.ings.flatMap((g) => g.rows.map((r) => (r.text + (r.note ? " (" + r.note + ")" : "")))), servings: input.servings } : null,
+    any,
+  };
+}
+
+/** Recolle : lignes inchangées = français tel quel + hébreu validé ; lignes modifiées = réponse de l'IA. */
+export function mergeDelta(input: PolishIn, base: PolishBase, s: DeltaSplit, ai: PolishOut): PolishOut {
+  const out: PolishOut = {
+    title: s.top.title ? ai.title : input.title,
+    desc: s.top.desc ? ai.desc : input.desc,
+    tip: s.top.tip ? ai.tip : input.tip,
+    title_he: s.top.title ? ai.title_he : input.title ? base.title.he.trim() : "",
+    desc_he: s.top.desc ? ai.desc_he : input.desc ? base.desc.he.trim() : "",
+    tip_he: s.top.tip ? ai.tip_he : input.tip ? base.tip.he.trim() : "",
+    ings: [],
+    steps: [],
+    calories: s.nutri ? ai.calories : base.calories,
+    protein: s.nutri ? ai.protein : base.protein,
+    corrections: ai.corrections,
+  };
+  input.ings.forEach((g, gi) => {
+    const rg = s.gMap.ings.indexOf(gi);
+    const sec = g.name ? (rg >= 0 && s.nameCh.ings[rg] ? { name: ai.ings[rg].name, he: ai.ings[rg].name_he } : { name: g.name, he: base.sections[g.name] ?? "" }) : { name: "", he: "" };
+    out.ings.push({
+      name: sec.name,
+      name_he: sec.he,
+      rows: g.rows.map((r, ri) => {
+        const pos = rg >= 0 ? s.rMap.ings[rg].indexOf(ri) : -1;
+        if (pos >= 0) return ai.ings[rg].rows[pos];
+        const b = base.ings[rowKey(r.text, r.note)];
+        return { text: r.text, note: r.note, name_he: b.name_he.trim(), note_he: b.note_he.trim() };
+      }),
+    });
+  });
+  input.steps.forEach((g, gi) => {
+    const rg = s.gMap.steps.indexOf(gi);
+    const sec = g.name ? (rg >= 0 && s.nameCh.steps[rg] ? { name: ai.steps[rg].name, he: ai.steps[rg].name_he } : { name: g.name, he: base.sections[g.name] ?? "" }) : { name: "", he: "" };
+    out.steps.push({
+      name: sec.name,
+      name_he: sec.he,
+      rows: g.rows.map((r, ri) => {
+        const pos = rg >= 0 ? s.rMap.steps[rg].indexOf(ri) : -1;
+        if (pos >= 0) return ai.steps[rg].rows[pos];
+        const b = base.steps[rowKey(r.text, r.note)];
+        return { text: r.text, note: r.note, text_he: b.text_he.trim(), note_he: b.note_he.trim() };
+      }),
+    });
+  });
+  return out;
+}
 
 /** Remet, pour toute ligne inchangée, le français tel quel et l'hébreu déjà validé (l'IA ne les réécrit jamais). */
 export function lockUnchanged(out: PolishOut, input: PolishIn, base: PolishBase): PolishOut {

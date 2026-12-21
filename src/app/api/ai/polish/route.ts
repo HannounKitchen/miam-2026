@@ -4,7 +4,7 @@ import { getAccount, isAdmin } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { recipeToInitial } from "@/lib/editorInitial";
 import type { IngredientSection, StepSection } from "@/lib/types";
-import { POLISH_DELTA, POLISH_SCHEMA, POLISH_SYSTEM, lockUnchanged, polishFits, polishIn, rowKey, tidyOut, type PolishBase, type PolishIn, type PolishOut } from "@/lib/aiPolish";
+import { POLISH_DELTA, POLISH_SCHEMA, POLISH_SYSTEM, baseIngTexts, mergeDelta, polishFits, splitDelta, polishIn, rowKey, tidyOut, type PolishBase, type PolishIn, type PolishOut } from "@/lib/aiPolish";
 
 export const maxDuration = 120; // la traduction d'une recette complète peut prendre une minute
 
@@ -24,12 +24,11 @@ export async function POST(req: NextRequest) {
 
   // modification d'une recette en ligne : on retrouve ce qui est déjà relu et traduit, pour ne traiter que les changements
   let base: PolishBase | null = null;
-  const same: string[] = [];
   if (typeof b.recipeId === "string" && b.recipeId) {
     const sb = await createClient();
     const { data: rec } = await sb
       .from("recipes")
-      .select("id,title_fr,title_he,description_fr,description_he,tip_fr,tip_he,prep_time_min,cook_time_min,rest_time_min,servings,difficulty,cover_image,ingredients,steps")
+      .select("id,calories,protein,title_fr,title_he,description_fr,description_he,tip_fr,tip_he,prep_time_min,cook_time_min,rest_time_min,servings,difficulty,cover_image,ingredients,steps")
       .eq("id", b.recipeId)
       .maybeSingle();
     if (rec) {
@@ -43,6 +42,10 @@ export async function POST(req: NextRequest) {
         sections: {},
         ings: {},
         steps: {},
+        ingTexts: baseIngTexts(ini.ings.flatMap((g) => g.rows.map((r) => ({ text: r.text, note: r.note ?? "" })))),
+        servings: (rec.servings as number | null) ?? null,
+        calories: (rec.calories as number | null) ?? null,
+        protein: (rec.protein as number | null) ?? null,
       };
       ings.forEach((g, gi) => {
         if (g.section_fr && g.section_he) base!.sections[g.section_fr.trim()] = g.section_he;
@@ -60,10 +63,14 @@ export async function POST(req: NextRequest) {
           base!.steps[rowKey(row.text, row.note ?? "")] = withNote ? { text_he: it.title_he ?? "", note_he: it.text_he ?? "" } : { text_he: it.text_he ?? "", note_he: "" };
         });
       });
-      const keep = (r: { text: string; note: string }, m: Record<string, unknown>) => m[rowKey(r.text, r.note)] && same.push(r.text);
-      input.ings.forEach((g) => g.rows.forEach((r) => keep(r, base!.ings)));
-      input.steps.forEach((g) => g.rows.forEach((r) => keep(r, base!.steps)));
     }
+  }
+
+  const split = base ? splitDelta(input, base) : null;
+  if (base && split && !split.any && !split.nutri) {
+    // rien de modifié : aucun appel à l'IA
+    const merged = mergeDelta(input, base, split, { title: "", desc: "", tip: "", title_he: "", desc_he: "", tip_he: "", ings: [], steps: [], calories: null, protein: null, corrections: [] });
+    return NextResponse.json(merged, { headers: { "Cache-Control": "no-store" } });
   }
 
   try {
@@ -73,16 +80,16 @@ export async function POST(req: NextRequest) {
       max_tokens: 24000,
       system: base ? POLISH_SYSTEM + POLISH_DELTA : POLISH_SYSTEM,
       thinking: { type: "adaptive" },
-      output_config: { effort: "high", format: { type: "json_schema", schema: POLISH_SCHEMA as unknown as Record<string, unknown> } },
-      messages: [{ role: "user", content: base ? JSON.stringify({ recette: input, inchangees: same }) : JSON.stringify(input) }],
+      output_config: { effort: base ? "medium" : "high", format: { type: "json_schema", schema: POLISH_SCHEMA as unknown as Record<string, unknown> } },
+      messages: [{ role: "user", content: base && split ? JSON.stringify({ a_traiter: split.reduced, contexte_inchange: split.ctx, nutrition: split.nutri }) : JSON.stringify(input) }],
     });
     const msg = await stream.finalMessage();
     if (msg.stop_reason === "refusal") return NextResponse.json({ error: "refusal" }, { status: 502 });
     if (msg.stop_reason === "max_tokens") return NextResponse.json({ error: "too-long" }, { status: 502 });
     const block = msg.content.find((c) => c.type === "text");
     const out = JSON.parse(block && block.type === "text" ? block.text : "") as PolishOut;
-    if (!polishFits(out, input)) return NextResponse.json({ error: "shape" }, { status: 502 });
-    return NextResponse.json(tidyOut(base ? lockUnchanged(out, input, base) : out), { headers: { "Cache-Control": "no-store" } });
+    if (!polishFits(out, split ? split.reduced : input)) return NextResponse.json({ error: "shape" }, { status: 502 });
+    return NextResponse.json(tidyOut(base && split ? mergeDelta(input, base, split, out) : out), { headers: { "Cache-Control": "no-store" } });
   } catch (e) {
     console.error("polish", e instanceof Error ? e.message : e);
     return NextResponse.json({ error: "api" }, { status: 502 });
