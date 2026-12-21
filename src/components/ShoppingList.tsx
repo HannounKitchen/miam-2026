@@ -43,6 +43,10 @@ export default function ShoppingList({
 
   const copy = async () => {
     try {
+      if (typeof navigator.share === "function" && window.matchMedia("(pointer: coarse)").matches) {
+        await navigator.share({ text: text() });
+        return;
+      }
       await navigator.clipboard.writeText(text());
     } catch {}
     setCopied(true);
@@ -74,14 +78,16 @@ export default function ShoppingList({
 
   return (
     <div className="sl-col">
-      <div className="sl-top">
-        <button className="pbtn primary" onClick={copy}>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M4 16V5a2 2 0 0 1 2-2h9" />
-            <rect x="8" y="7" width="12" height="14" rx="2" />
+      <form className="sl-add" onSubmit={(e) => { e.preventDefault(); addManual(); }}>
+        <input type="text" placeholder={labels.add} autoComplete="off" enterKeyHint="enter" value={draft} onChange={(e) => setDraft(e.target.value)} />
+        <button type="submit" className="sl-add-go" aria-label={labels.add} disabled={!draft.trim()}>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M12 5v14M5 12h14" />
           </svg>
-          {labels.copy}
         </button>
+      </form>
+
+      <div className="sl-top">
         <button className="pbtn" onClick={openTodoist}>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             <circle cx="12" cy="12" r="9" />
@@ -89,11 +95,17 @@ export default function ShoppingList({
           </svg>
           {labels.todo}
         </button>
-        <button className="pbtn" onClick={() => clearChecked()}>
+        <button className="pbtn icon" onClick={() => clearChecked()} aria-label={labels.clear} title={labels.clear}>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             <path d="M3 6h18M8 6V4h8v2M6 6l1 14a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-14" />
           </svg>
-          {labels.clear}
+        </button>
+        <button className="pbtn primary push" onClick={copy}>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M12 3v12M8 7l4-4 4 4" />
+            <path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7" />
+          </svg>
+          {lang === "fr" ? "Exporter" : labels.copy}
         </button>
       </div>
       {copied && <p className="sl-copied">✓ {labels.copied}</p>}
@@ -104,10 +116,6 @@ export default function ShoppingList({
           {labels.loginHint} <Link href="/connexion?next=/liste-courses">{labels.loginCta}</Link>
         </p>
       )}
-
-      <form className="sl-add" onSubmit={(e) => { e.preventDefault(); addManual(); }}>
-        <input type="text" placeholder={labels.add} autoComplete="off" enterKeyHint="enter" value={draft} onChange={(e) => setDraft(e.target.value)} />
-      </form>
 
       {ready && items.length === 0 && <p className="fc-empty">{labels.empty}</p>}
 

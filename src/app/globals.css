@@ -1317,3 +1317,16 @@ body.gate-on .a2hs{display:none}
 .sl-list>.sl-quick:first-child{border-top:0}
 
 .sl-none{padding:13px 16px;color:#b9ad9f;font-size:15px}
+
+/* Champ d'ajout bien visible + boutons sur une seule ligne */
+.sl-add{margin:20px 0 14px;max-width:none;position:relative}
+.sl-add input{border:2px solid var(--accent);border-radius:16px;padding:15px 58px 15px 18px;font-size:16px;background:#fff;box-shadow:0 8px 22px -14px var(--accent)}
+.sl-add input::placeholder{color:#a89c8e}
+.sl-add-go{position:absolute;right:7px;top:50%;transform:translateY(-50%);width:42px;height:42px;border-radius:12px;border:0;background:var(--accent);color:#fff;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.sl-add-go svg{width:20px;height:20px}
+.sl-add-go:disabled{background:#e6d9c9;cursor:default}
+.sl-top{flex-wrap:nowrap;gap:8px;margin-top:0}
+.sl-top .pbtn{padding:10px 15px;white-space:nowrap}
+.sl-top .pbtn.icon{padding:10px 12px}
+.sl-top .pbtn.push{margin-left:auto}
+[dir="rtl"] .sl-top .pbtn.push{margin-left:0;margin-right:auto}
