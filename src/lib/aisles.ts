@@ -1,3 +1,5 @@
+import { fuzzyAisle, phraseAisle, wordAisle } from "@/lib/aisleWords";
+
 export type Aisle = "produce" | "fresh" | "meat" | "grocery" | "home" | "bakery" | "other";
 
 export const AISLE_ORDER: Aisle[] = ["produce", "grocery", "home", "bakery", "other", "meat", "fresh"];
@@ -22,13 +24,17 @@ const RULES: [Aisle, RegExp][] = [
   ["grocery", /(?<!\p{L})(farine|sucre|sel|poivre|huile|vinaigre|riz|p[âa]tes|semoule|couscous|lentilles?|pois chiches?|amandes?|noix|noisettes?|pistaches?|cacahu[eè]tes?|chocolat|cacao|vanille|cannelle|paprika|cumin|curcuma|[ée]pices?|miel|confiture|conserve|concentr[ée]|bouillon|sauce|moutarde|ketchup|mayonnaise|th[ée]|caf[ée]|maïzena|maizena|levure|bicarbonate|g[ée]latine|raisins secs|dattes?|tahini|t[ée]hina|sirop|sésame|sesame|chapelure|biscuits?|boudoirs?)(?!\p{L})/iu],
 ];
 
-/** Rayon probable d'un ingrédient, d'après son nom (mots-clés français). */
+/** Rayon probable d'un ingrédient, d'après son nom : expressions connues, mots du dictionnaire, mots-clés, puis fautes de frappe. */
 export function aisleOf(name: string): Aisle {
+  const fromPhrase = phraseAisle(name);
+  if (fromPhrase) return fromPhrase;
+  const fromWord = wordAisle(name);
+  if (fromWord) return fromWord;
   const n = name.toLowerCase();
   // on teste aussi la forme sans « s / x » final (poireaux → poireau, citrons → citron)
   const singular = n.split(/\s+/).map((w) => w.replace(/[sx]$/, "")).join(" ");
   for (const [aisle, re] of RULES) if (re.test(n) || re.test(singular)) return aisle;
-  return "other";
+  return fuzzyAisle(name) ?? "other";
 }
 
 /** Nettoie un nom importé : « de farine » → « farine », « d'ail » → « ail », « des oeufs » → « oeufs ». */

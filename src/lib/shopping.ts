@@ -4,6 +4,7 @@ import { useSyncExternalStore } from "react";
 import { createClient } from "@/lib/supabase/client";
 import type { Aisle } from "@/lib/aisles";
 import { frName } from "@/lib/frNames";
+import { correctName } from "@/lib/aisleWords";
 
 export type ShopItem = {
   id: string;
@@ -123,7 +124,11 @@ const UNITS =
 export function parseManual(text: string): { name: string; quantity: string; unit: string } {
   const t = text.trim();
   const m = t.match(/^(\d+(?:[.,]\d+)?(?:\s*\/\s*\d+)?)\s*(.*)$/);
-  if (!m || !m[2]) return { name: t.charAt(0).toUpperCase() + t.slice(1), quantity: "", unit: "" };
+  const cap = (x: string) => {
+    const c = correctName(x);
+    return c.charAt(0).toUpperCase() + c.slice(1);
+  };
+  if (!m || !m[2]) return { name: cap(t), quantity: "", unit: "" };
   let rest = m[2].trim();
   let unit = "";
   const w = rest.match(/^(c\.? ?à ?[sc]\.?|cuill?[eè]res? à (?:soupe|caf[ée])|\S+)\s*(.*)$/i);
@@ -132,7 +137,7 @@ export function parseManual(text: string): { name: string; quantity: string; uni
     rest = w[2];
   }
   rest = rest.replace(/^(de la |de l['’]|de |d['’]\s*|du |des )/i, "").trim();
-  return { name: rest.charAt(0).toUpperCase() + rest.slice(1), quantity: m[1], unit };
+  return { name: cap(rest), quantity: m[1], unit };
 }
 
 let started = false;
