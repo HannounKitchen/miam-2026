@@ -106,16 +106,23 @@ export type EditorLabels = {
 
 type RLink = { slug: string; title: string; title_he?: string | null; url?: string };
 type Row = { id: number; text: string; note?: string | null; photo?: string | null; link?: RLink | null };
-/** Zone de texte qui grandit avec son contenu (pas de barre de défilement interne). */
-function AutoArea({ value, onChange, placeholder, autoFocus }: { value: string; onChange: (v: string) => void; placeholder?: string; autoFocus?: boolean }) {
+/** Zone de texte qui grandit avec son contenu (pas de barre de défilement interne, taille exacte du texte). */
+function AutoArea({ value, onChange, ...rest }: Omit<React.TextareaHTMLAttributes<HTMLTextAreaElement>, "value" | "onChange"> & { value: string; onChange: (v: string) => void }) {
   const ref = useRef<HTMLTextAreaElement>(null);
-  useLayoutEffect(() => {
+  const fit = () => {
     const el = ref.current;
     if (!el) return;
     el.style.height = "auto";
     el.style.height = el.scrollHeight + 2 + "px";
-  }, [value]);
-  return <textarea ref={ref} rows={1} autoFocus={autoFocus} placeholder={placeholder} value={value} onChange={(e) => onChange(e.target.value)} />;
+  };
+  useLayoutEffect(fit, [value]);
+  useEffect(() => {
+    // la largeur change (rotation du téléphone, fenêtre) : le texte passe à la ligne autrement
+    window.addEventListener("resize", fit);
+    document.fonts?.ready.then(fit);
+    return () => window.removeEventListener("resize", fit);
+  }, []);
+  return <textarea ref={ref} rows={1} style={{ overflow: "hidden", resize: "none" }} {...rest} value={value} onChange={(e) => onChange(e.target.value)} />;
 }
 
 type IndexItem = { slug: string; fr: string; he: string | null };
@@ -1125,7 +1132,7 @@ export default function RecipeEditor({
             </label>
             <label className="fld">
               <span>{L.desc}</span>
-              <textarea rows={2} placeholder={L.descPh} value={desc} onChange={(e) => setDesc(e.target.value)} />
+              <AutoArea placeholder={L.descPh} value={desc} onChange={setDesc} />
             </label>
             <label className="fld">
               <span>{L.isHe ? "כתיבים נוספים (לחיפוש)" : "Autres orthographes (pour la recherche)"}</span>
@@ -1315,15 +1322,14 @@ export default function RecipeEditor({
                         </button>
                       </div>
                       <div className="ed-stepcol">
-                        <textarea
-                          rows={3}
+                        <AutoArea
                           data-nav="step"
                           data-rid={r.id}
                           enterKeyHint="next"
                           onKeyDown={(e) => onRowEnter(e, "step", setSteps, steps)}
                           placeholder={L.stepPh}
                           value={r.text}
-                          onChange={(e) => editRow(setSteps, g.id, r.id, { text: e.target.value })}
+                          onChange={(v) => editRow(setSteps, g.id, r.id, { text: v })}
                         />
                         {typeof r.note === "string" ? (
                           <div className="ed-stepnotebox">
@@ -1474,7 +1480,7 @@ export default function RecipeEditor({
         <h2 className="ed-ttl">
           {L.tip} <small>({L.tipOpt})</small>
         </h2>
-        <textarea rows={2} placeholder={L.tipPh} value={tip} onChange={(e) => setTip(e.target.value)} />
+        <AutoArea placeholder={L.tipPh} value={tip} onChange={setTip} />
       </section>
 
       {moderation ? (
