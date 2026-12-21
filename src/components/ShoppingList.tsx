@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { AISLE_LABEL, AISLE_ORDER, aisleOf } from "@/lib/aisles";
 import { sendToTodoist } from "@/lib/todoistClient";
-import { addShopItems, clearChecked, shopLabel, toggleShopItem, useShopping } from "@/lib/shopping";
+import { addShopItems, clearChecked, parseManual, shopLabel, toggleShopItem, useShopping } from "@/lib/shopping";
 
 const Check = () => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
@@ -54,7 +54,10 @@ export default function ShoppingList({
     const n = draft.trim();
     if (!n) return;
     setDraft("");
-    addShopItems([{ name: n, quantity: "", unit: "", aisle: aisleOf(n) }]);
+    {
+      const p = parseManual(n);
+      addShopItems([{ ...p, aisle: aisleOf(p.name) }]);
+    }
   };
 
   // Ajout rapide sous le dernier article d'un rayon : Entrée / retour à la ligne ajoute et laisse un champ vide prêt
@@ -62,7 +65,7 @@ export default function ShoppingList({
     const n = (drafts[aisle] ?? "").trim();
     if (!n) return;
     setDrafts((d) => ({ ...d, [aisle]: "" }));
-    addShopItems([{ name: n, quantity: "", unit: "", aisle }]);
+    addShopItems([{ ...parseManual(n), aisle }]);
   };
 
   const [todoMsg, setTodoMsg] = useState("");

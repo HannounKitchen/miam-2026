@@ -64,6 +64,68 @@ async function loadRemote(uid_: string): Promise<ShopItem[] | null> {
   return (r.data as unknown as Row[]).map(fromRow);
 }
 
+// ---------- fusion des articles identiques ----------
+const strip = (t: string) => t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+/** Clé d'un nom : sans accents, sans « de / d' / du / des », au singulier. */
+const nameKey = (n: string) =>
+  strip(n)
+    .trim()
+    .replace(/^(de la |de l['’]|de |d['’]\s*|du |des )/, "")
+    .split(/\s+/)
+    .map((w) => w.replace(/[sx]$/, ""))
+    .join(" ");
+const unitKey = (u: string) => strip(u).replace(/[.\s]/g, "").replace(/s$/, "");
+/** « 1 gousse » → { num: 1, unit: "gousse" } ; null si ce n'est pas un nombre simple (« quelques », « 2-3 »…). */
+function parseQty(q: string): { num: number; unit: string } | null {
+  const m = q.trim().match(/^(\d+(?:[.,]\d+)?)(?:\s*\/\s*(\d+))?\s*(.*)$/);
+  if (!m) return null;
+  if (/^(-|–|à)/.test(m[3])) return null;
+  const num = m[2] ? Number(m[1]) / Number(m[2]) : Number(m[1].replace(",", "."));
+  return Number.isFinite(num) ? { num, unit: m[3].trim() } : null;
+}
+const fmtNum = (v: number) => String(Math.round(v * 100) / 100).replace(".", ",");
+const pluralUnit = (u: string, v: number) => (v >= 2 && /^[a-zéèêîôûàç]{4,}$/i.test(u) && !/[sx]$/i.test(u) ? u + "s" : u);
+
+/** Ajoute `inc` à l'article `t` s'ils sont fusionnables : renvoie l'article mis à jour, ou null. */
+function absorb(t: ShopItem, inc: { qty: string; from: string }): ShopItem | null {
+  const from = !inc.from || t.from === inc.from || t.from.includes(inc.from) ? t.from : t.from ? `${t.from}, ${inc.from}` : inc.from;
+  if (!inc.qty.trim()) return { ...t, from }; // déjà sur la liste
+  if (!t.qty.trim()) return { ...t, qty: inc.qty, from };
+  const a = parseQty(t.qty);
+  const b = parseQty(inc.qty);
+  if (!a || !b || unitKey(a.unit) !== unitKey(b.unit)) return null;
+  const sum = a.num + b.num;
+  const unit = pluralUnit(a.unit.length >= b.unit.length ? a.unit : b.unit, sum);
+  return { ...t, qty: `${fmtNum(sum)}${unit ? " " + unit : ""}`, from };
+}
+const findTarget = (items: ShopItem[], name: string, inc: { qty: string; from: string }) => {
+  const k = nameKey(name);
+  for (const it of items) {
+    if (it.checked || nameKey(it.name) !== k) continue;
+    const merged = absorb(it, inc);
+    if (merged) return { it, merged };
+  }
+  return null;
+};
+
+const UNITS =
+  /^(g|kg|mg|ml|cl|dl|l|c\.? ?à ?[sc]\.?|cuill?[eè]res? à (?:soupe|caf[ée])|gousses?|bo[iî]tes?|bottes?|tranches?|pinc[ée]es?|feuilles?|branches?|sachets?|pots?|paquets?|verres?|bouteilles?|briques?)$/i;
+/** Saisie rapide : « 3 carottes », « 200 g de farine » → quantité, unité, nom. */
+export function parseManual(text: string): { name: string; quantity: string; unit: string } {
+  const t = text.trim();
+  const m = t.match(/^(\d+(?:[.,]\d+)?(?:\s*\/\s*\d+)?)\s*(.*)$/);
+  if (!m || !m[2]) return { name: t.charAt(0).toUpperCase() + t.slice(1), quantity: "", unit: "" };
+  let rest = m[2].trim();
+  let unit = "";
+  const w = rest.match(/^(c\.? ?à ?[sc]\.?|cuill?[eè]res? à (?:soupe|caf[ée])|\S+)\s*(.*)$/i);
+  if (w && UNITS.test(w[1]) && w[2]) {
+    unit = w[1];
+    rest = w[2];
+  }
+  rest = rest.replace(/^(de la |de l['’]|de |d['’]\s*|du |des )/i, "").trim();
+  return { name: rest.charAt(0).toUpperCase() + rest.slice(1), quantity: m[1], unit };
+}
+
 let started = false;
 async function init() {
   if (started) return;
@@ -86,35 +148,71 @@ async function init() {
   } catch {
     set({ items: local, userId: null, ready: true });
   }
+  await consolidate();
+}
+
+/** Regroupe les articles identiques déjà présents (une fois au chargement). */
+async function consolidate() {
+  const out: ShopItem[] = [];
+  const changed: ShopItem[] = [];
+  const gone: string[] = [];
+  for (const it of state.items) {
+    const hit = it.checked ? null : findTarget(out, it.name, { qty: it.qty, from: it.from });
+    if (!hit) {
+      out.push(it);
+      continue;
+    }
+    out[out.indexOf(hit.it)] = hit.merged;
+    gone.push(it.id);
+    if (!changed.some((c) => c.id === hit.merged.id)) changed.push(hit.merged);
+    else changed[changed.findIndex((c) => c.id === hit.merged.id)] = hit.merged;
+  }
+  if (!gone.length) return;
+  set({ items: out });
+  if (!state.userId) return writeLocal(out);
+  const sb = createClient();
+  for (const c of changed) await sb.from("shopping_items").update({ quantity: c.qty, unit: "" }).eq("id", c.id);
+  await sb.from("shopping_items").delete().in("id", gone);
 }
 
 export async function addShopItems(list: NewShopItem[]) {
   await init();
   if (!list.length) return;
+  let items = [...state.items];
+  const updated: ShopItem[] = [];
+  const fresh: NewShopItem[] = [];
+  for (const n of list) {
+    const inc = { qty: joinQty(n.quantity, n.unit), from: n.from ?? "" };
+    const hit = findTarget(items, n.name, inc);
+    if (hit) {
+      items = items.map((i) => (i.id === hit.it.id ? hit.merged : i));
+      if (hit.merged.qty !== hit.it.qty) updated.push(hit.merged);
+    } else {
+      fresh.push(n);
+      items.push({ id: uid(), name: n.name, qty: inc.qty, aisle: n.aisle, from: inc.from, checked: false });
+    }
+  }
   if (!state.userId) {
-    const next = [
-      ...state.items,
-      ...list.map((n) => ({ id: uid(), name: n.name, qty: joinQty(n.quantity, n.unit), aisle: n.aisle, from: n.from ?? "", checked: false })),
-    ];
-    writeLocal(next);
-    return set({ items: next });
+    writeLocal(items);
+    return set({ items });
   }
   const sb = createClient();
-  const ins = await sb.from("shopping_items").insert(
-    list.map((n) => ({
-      user_id: state.userId,
-      name: n.name,
-      quantity: n.quantity,
-      unit: n.unit,
-      category: n.aisle,
-      recipe_id: n.recipeId ?? null,
-      is_checked: false,
-    })),
-  );
-  if (!ins.error) {
-    const remote = await loadRemote(state.userId);
-    if (remote) set({ items: remote });
+  for (const u of updated) await sb.from("shopping_items").update({ quantity: u.qty, unit: "" }).eq("id", u.id);
+  if (fresh.length) {
+    await sb.from("shopping_items").insert(
+      fresh.map((n) => ({
+        user_id: state.userId,
+        name: n.name,
+        quantity: n.quantity,
+        unit: n.unit,
+        category: n.aisle,
+        recipe_id: n.recipeId ?? null,
+        is_checked: false,
+      })),
+    );
   }
+  const remote = await loadRemote(state.userId);
+  if (remote) set({ items: remote });
 }
 
 export async function toggleShopItem(id: string) {
