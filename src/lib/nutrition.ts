@@ -44,8 +44,8 @@ const FOODS: Food[] = [
   { re: /chocolat\s*blanc/, kcal: 540, prot: 6 },
   { re: /chocolat|cacao|pepites/, kcal: 500, prot: 6 },
   // Œufs
-  { re: /jaune/, kcal: 322, prot: 16, piece: 18 },
-  { re: /blanc\s*d.?\s*oeuf|blancs?\b/, kcal: 52, prot: 11, piece: 33 },
+  { re: /^jaunes?$|jaunes?\s*d.?\s*(oeuf|œuf)/, kcal: 322, prot: 16, piece: 18 },
+  { re: /^blancs?$|blancs?\s*d.?\s*(oeuf|œuf)/, kcal: 52, prot: 11, piece: 33 },
   { re: /oeuf|œuf/, kcal: 143, prot: 13, piece: 55 },
   // Laitages
   { re: /lait\s*de\s*coco/, kcal: 230, prot: 2.3, dens: 1 },
@@ -179,7 +179,8 @@ function parseQty(raw: string): number | null {
 }
 
 function unitNorm(raw: string): string {
-  return strip(raw).replace(/\./g, "").replace(/\s/g, "").replace(/s$/, "");
+  // On garde le « s » final : « c. à s. » donne « cas » (et non « ca »). Le pluriel est géré à la recherche.
+  return strip(raw).replace(/\./g, "").replace(/\s/g, "");
 }
 
 function matchFood(nameFr: string): Food | null {
@@ -189,9 +190,11 @@ function matchFood(nameFr: string): Food | null {
 }
 
 function gramsFor(qty: number, unitRaw: string, unitForName: string, food: Food): number {
-  const u = unitForName;
-  if (u && UNIT_G[u] != null) return qty * UNIT_G[u];
-  if (u && UNIT_ML[u] != null) return qty * UNIT_ML[u] * (food.dens ?? 1);
+  const sing = unitForName.replace(/s$/, "");
+  for (const u of [unitForName, sing]) {
+    if (u && UNIT_G[u] != null) return qty * UNIT_G[u];
+    if (u && UNIT_ML[u] != null) return qty * UNIT_ML[u] * (food.dens ?? 1);
+  }
   // sans unité (ou unité inconnue) → compté à la pièce
   return qty * (food.piece ?? 80);
 }
