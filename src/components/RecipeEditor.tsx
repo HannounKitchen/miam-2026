@@ -752,6 +752,7 @@ export default function RecipeEditor({
           if (r.error === "hebrew") document.getElementById("ed-ai")?.scrollIntoView({ behavior: "smooth", block: "center" });
           return false;
         }
+        lastSlug.current = r.slug;
         setModDone({ slug: r.slug, mail: r.mail });
         baseline.current = JSON.stringify(snapRef.current);
         return true;
@@ -949,13 +950,14 @@ export default function RecipeEditor({
       setPreviewOpen(false);
       return;
     }
-    if (moderation || !lastSlug.current) {
+    if (!lastSlug.current) {
       setPreviewOpen(false);
       if (!moderation) setPub("all");
       return;
     }
-    // publiée : on ouvre la vraie page, telle que la voit un visiteur
-    window.location.assign(`/recettes/${lastSlug.current}`);
+    // publiée : on ouvre la vraie page, telle que la voit un visiteur (sans l'alerte « modifications non enregistrées »)
+    baseline.current = JSON.stringify(snap);
+    window.location.replace(`/recettes/${lastSlug.current}`);
   };
 
   const draftFromPreview = async () => {
