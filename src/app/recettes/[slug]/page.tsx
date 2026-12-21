@@ -368,17 +368,11 @@ export default async function RecipePage({
                     const text = pick(it.text_fr, it.text_he, lang);
                     const gT = glossify(stTitle, glossary, lang, glossSeen);
                     const gX = glossify(text, glossary, lang, glossSeen);
-                    const glossNew = [...gT.fresh, ...gX.fresh];
                     return (
                       <li key={ii}>
                         <div className="sc">
                           {stTitle && <p>{gT.nodes}</p>}
                           {text && <p>{gX.nodes}</p>}
-                          {glossNew.map((e) => (
-                            <p className="gl-note" key={e.id}>
-                              <b>{(lang === "he" && e.term_he) || e.term_fr}</b> : {(lang === "he" && e.def_he) || e.def_fr}
-                            </p>
-                          ))}
                           {it.link?.url && /^https?:\/\//i.test(it.link.url) && (
                             <a className="step-link" href={it.link.url} target="_blank" rel="noopener noreferrer">
                               {(lang === "he" && it.link.title_he) || it.link.title} ↗
