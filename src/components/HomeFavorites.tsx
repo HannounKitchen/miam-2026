@@ -6,7 +6,7 @@ import Image from "next/image";
 import { useFavorites } from "@/lib/favorites";
 
 type Card = { id: string; slug: string; title: string; cover: string | null };
-const MAX = 8; // nombre maximum de recettes affichées sur l'accueil
+const MAX = 9; // 9 chargées : téléphone = 3 lignes de 3 ; ordinateur = 8 (la 9e est masquée en CSS)
 
 /** « Mes recettes favorites » sous le slider : petites tuiles compactes, nombre limité.
  *  Invisible tant que le visiteur n'a aucun favori. */
@@ -39,8 +39,8 @@ export default function HomeFavorites({ lang }: { lang: "fr" | "he" }) {
       </div>
       <div className="hfav-grid">
         {list.map((c) => (
-          <Link key={c.id} href={`/recettes/${c.slug}`} className="hfav-box">
-            <span className="hfav-ph">{c.cover && <Image src={c.cover} alt="" width={44} height={44} sizes="44px" />}</span>
+          <Link key={c.id} href={`/recettes/${c.slug}`} className="hfav-box" title={c.title} aria-label={c.title}>
+            <span className="hfav-ph">{c.cover && <Image src={c.cover} alt="" width={160} height={160} sizes="(max-width:760px) 30vw, 44px" />}</span>
             <span className="hfav-t">{c.title}</span>
           </Link>
         ))}
