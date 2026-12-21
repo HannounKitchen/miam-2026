@@ -51,7 +51,7 @@ export async function generateMetadata({
       description: desc.slice(0, 180),
       url,
       type: "article",
-      images: recipe.cover_image ? [{ url: recipe.cover_image }] : undefined,
+      images: hasRealPhoto(recipe.cover_image) ? [{ url: recipe.cover_image as string }] : undefined,
     },
   };
 }
@@ -91,7 +91,7 @@ function buildJsonLd(r: Recipe, lang: "fr" | "he", nutri: NutritionEstimate | nu
     name: title,
     inLanguage: lang,
     description: pick(r.description_fr, r.description_he, lang) || undefined,
-    image: r.cover_image ? [r.cover_image] : undefined,
+    image: hasRealPhoto(r.cover_image) ? [r.cover_image as string] : undefined,
     author: { "@type": "Organization", name: "Hannoun's Kitchen" },
     prepTime: iso(r.prep_time_min),
     cookTime: iso(r.cook_time_min),

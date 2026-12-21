@@ -85,6 +85,8 @@ export async function saveRecipe(input: SaveInput, skipLog = false, mode?: "prev
     input.intent === "draft" ? "draft" : input.intent === "mine" ? "private" : input.intent === "mod" ? "pending" : "published";
   if (status === "published" && !admin) return { ok: false, error: "forbidden" };
   if (status === "published" && missingForPublish(input).length) return { ok: false, error: "incomplete" };
+  // proposer une recette à la modération : la photo est obligatoire (pas pour soi-même ni pour un brouillon)
+  if (status === "pending" && !input.cover) return { ok: false, error: "photo" };
 
   const sb = await createClient();
 
@@ -272,7 +274,8 @@ export async function saveRecipe(input: SaveInput, skipLog = false, mode?: "prev
     protein: nutri?.protein ?? null,
     ingredients,
     steps,
-    cover_image: input.cover,
+    // admin sans photo : l'image « Photo à venir » du site se met automatiquement
+    cover_image: input.cover || (status === "published" ? "/photo-a-venir.svg" : null),
     status,
     ...(status === "published" && old?.status !== "published" ? { published_at: new Date().toISOString() } : {}),
     // texte français modifié → l'ancienne traduction n'est plus valable (retour au français jusqu'à retraduction)

@@ -678,6 +678,11 @@ export default function RecipeEditor({
       say(L.needTitle);
       return false;
     }
+    if (intent === "mod" && !photo) {
+      say("Une photo est obligatoire pour proposer la recette au site. Ajoutez-en une, ou enregistrez la recette pour vous seulement.");
+      document.querySelector(".ed-photo")?.scrollIntoView({ behavior: "smooth", block: "center" });
+      return false;
+    }
     setBusy(true);
     try {
       const up = async (u: string | null | undefined) => {
@@ -753,7 +758,7 @@ export default function RecipeEditor({
       }
       const res = await saveRecipe(input);
       if (!res.ok) {
-        say(res.error === "auth" ? L.needLogin : res.error === "hebrew" ? HE_MSG : res.error === "incomplete" ? "Recette incomplète : titre, ingrédients, étapes, difficulté, un temps et une catégorie sont obligatoires." : L.failed);
+        say(res.error === "auth" ? L.needLogin : res.error === "hebrew" ? HE_MSG : res.error === "photo" ? "Une photo est obligatoire pour proposer la recette au site." : res.error === "incomplete" ? "Recette incomplète : titre, ingrédients, étapes, difficulté, un temps et une catégorie sont obligatoires." : L.failed);
         if (res.error === "auth") setNeedLogin(true);
         if (res.error === "hebrew") document.getElementById("ed-ai")?.scrollIntoView({ behavior: "smooth", block: "center" });
         return false;
