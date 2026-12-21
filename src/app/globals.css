@@ -1447,10 +1447,28 @@ html.embed .recipe{padding-top:18px;padding-bottom:110px}
 .rp-corrlist ul{margin:0;padding-inline-start:20px;line-height:1.55}
 .rp-corrlist p{margin:0}
 .rp-frame{flex:1;width:100%;border:0;background:var(--bg,#faf6f0)}
-.rp-foot{position:absolute;left:0;right:0;bottom:0;display:flex;gap:10px;justify-content:center;padding:12px 14px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(to top,rgba(250,246,240,.97) 70%,rgba(250,246,240,0))}
-.rp-foot .pbtn{box-shadow:0 6px 18px -8px rgba(0,0,0,.4)}
-@media(max-width:560px){.rp-foot .pbtn{flex:1;padding-inline:10px;font-size:14px}}
+.rp-foot{position:absolute;left:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 14px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(to top,rgba(250,246,240,.98) 72%,rgba(250,246,240,0))}
+.rp-btns{display:flex;gap:10px;justify-content:center;width:100%;max-width:520px}
+.rp-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:50px;padding:0 22px;border-radius:999px;font:inherit;font-size:15.5px;font-weight:600;white-space:nowrap;cursor:pointer;box-shadow:0 8px 20px -10px rgba(0,0,0,.45);border:1.5px solid transparent}
+.rp-btn.back{background:#fff;color:var(--ink);border-color:var(--line)}
+.rp-btn.go{background:var(--accent);color:#fff;flex:1 1 auto}
+.rp-btn:disabled{opacity:.6}
+.rp-btn .short{display:none}
+.rp-draft{background:none;border:0;padding:4px 8px;font:inherit;font-size:12.5px;color:#8c857c;cursor:pointer}
+@media(max-width:560px){
+  .rp-btns{gap:8px}
+  .rp-btn{height:46px;padding:0 16px;font-size:15px}
+  .rp-btn .long{display:none}
+  .rp-btn .short{display:inline}
+  .rp-btn.go{flex:1}
+}
 .ed-center{text-align:center}
 .ed-center .pbtn.big{padding:15px 28px;font-size:16px;min-width:280px}
 .ed-center .ed-draftlink{display:block;margin:12px auto 0;background:none;border:0;color:var(--muted);font:inherit;font-size:13.5px;text-decoration:underline;cursor:pointer}
 .ed-ai-msg{margin:12px auto 0;max-width:520px;color:#9a3d12;font-size:14px;line-height:1.5}
+
+/* Portions : bien visibles dans l'éditeur */
+.ed-ttlrow{flex-wrap:wrap;gap:10px}
+.ed-form .ed-serv{background:var(--accent-soft);border:1.5px solid #eccba0;border-radius:12px;padding:8px 12px;font-size:14px;color:var(--accent-deep)}
+.ed-form .ed-serv.empty{border-color:var(--accent);box-shadow:0 0 0 3px rgba(205,115,50,.18)}
+.ed-form .ed-serv input{width:72px;font-size:17px;font-weight:700;background:#fff}

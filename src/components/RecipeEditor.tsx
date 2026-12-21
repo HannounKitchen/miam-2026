@@ -338,6 +338,7 @@ export default function RecipeEditor({
   const [pendingPreview, setPendingPreview] = useState(false);
   const [previewOpen, setPreviewOpen] = useState(false);
   const [previewSlug, setPreviewSlug] = useState<string | null>(null);
+  const lastSlug = useRef<string | null>(null);
   const [previewNonce, setPreviewNonce] = useState(0);
   const curIn = () =>
     polishIn({ title, desc, tip, servings: parseInt(servings, 10) || null, ings: ings.map((g) => ({ name: g.name, rows: g.rows })), steps: steps.map((g) => ({ name: g.name, rows: g.rows })) });
@@ -750,6 +751,7 @@ export default function RecipeEditor({
         return false;
       }
       recipeId.current = res.id;
+      lastSlug.current = res.slug;
       setSavedSlug(res.slug);
       try {
         localStorage.removeItem(DRAFT_KEY);
@@ -864,6 +866,7 @@ export default function RecipeEditor({
     const miss = missingForPublish({
       title,
       difficulty,
+      servings: parseInt(servings, 10) || null,
       prepMin: toMin(prep),
       cookMin: toMin(cook),
       restMin: toMin(rest),
@@ -921,8 +924,24 @@ export default function RecipeEditor({
 
   const publishFromPreview = async () => {
     const ok = await submit("all");
-    setPreviewOpen(false);
-    if (ok && !moderation) setPub("all");
+    if (!ok) {
+      setPreviewOpen(false);
+      return;
+    }
+    if (moderation || !lastSlug.current) {
+      setPreviewOpen(false);
+      if (!moderation) setPub("all");
+      return;
+    }
+    // publiée : on ouvre la vraie page, telle que la voit un visiteur
+    window.location.assign(`/recettes/${lastSlug.current}`);
+  };
+
+  const draftFromPreview = async () => {
+    if (await submit("draft")) {
+      setPreviewOpen(false);
+      say(L.savedDb);
+    }
   };
 
   const aiButton = (
@@ -993,6 +1012,7 @@ export default function RecipeEditor({
           publishLabel={moderation ? "Approuver et publier" : "Publier"}
           onBack={() => setPreviewOpen(false)}
           onPublish={publishFromPreview}
+          onDraft={moderation ? null : draftFromPreview}
         />
       )}
       {mounted && createPortal(
@@ -1143,8 +1163,8 @@ export default function RecipeEditor({
       <section className="ed-card">
         <div className="ed-ttlrow">
           <h2 className="ed-ttl">{L.ingredients}</h2>
-          <label className="ed-serv">
-            <span>{L.servings}</span>
+          <label className={servings.trim() ? "ed-serv" : "ed-serv empty"}>
+            <span>{L.isHe ? "מספר מנות *" : "Nombre de portions *"}</span>
             <input
               type="text"
               inputMode="numeric"

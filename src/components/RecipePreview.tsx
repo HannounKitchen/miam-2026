@@ -12,6 +12,7 @@ export default function RecipePreview({
   publishLabel,
   onBack,
   onPublish,
+  onDraft,
 }: {
   slug: string;
   nonce: number;
@@ -20,6 +21,7 @@ export default function RecipePreview({
   publishLabel: string;
   onBack: () => void;
   onPublish: () => void;
+  onDraft: (() => void) | null;
 }) {
   const [lang, setLang] = useState<"fr" | "he">("fr");
   const [showCorr, setShowCorr] = useState(false);
@@ -55,12 +57,21 @@ export default function RecipePreview({
       )}
       <iframe className="rp-frame" key={`${lang}-${nonce}`} title="Aperçu" src={`/recettes/${slug}?preview=1&lang=${lang}&t=${nonce}`} />
       <div className="rp-foot">
-        <button type="button" className="pbtn" disabled={busy} onClick={onBack}>
-          ← Revenir à la modification
-        </button>
-        <button type="button" className="pbtn primary" disabled={busy} onClick={onPublish}>
-          {busy ? "Publication…" : publishLabel}
-        </button>
+        <div className="rp-btns">
+          <button type="button" className="rp-btn back" disabled={busy} onClick={onBack}>
+            <span aria-hidden="true">←</span>
+            <span className="long">Revenir à la modification</span>
+            <span className="short">Modifier</span>
+          </button>
+          <button type="button" className="rp-btn go" disabled={busy} onClick={onPublish}>
+            {busy ? "Publication…" : publishLabel}
+          </button>
+        </div>
+        {onDraft && (
+          <button type="button" className="rp-draft" disabled={busy} onClick={onDraft}>
+            Enregistrer en brouillon
+          </button>
+        )}
       </div>
     </div>,
     document.body,
