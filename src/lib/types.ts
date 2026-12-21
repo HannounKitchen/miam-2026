@@ -66,6 +66,7 @@ export interface RecipeCard {
 export interface Recipe extends RecipeCard {
   status: RecipeStatus;
   calories: number | null;
+  protein?: number | null;
   description_fr: string | null;
   description_he: string | null;
   ingredients: IngredientSection[];

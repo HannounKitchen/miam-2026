@@ -165,7 +165,9 @@ export default async function RecipePage({
   const title = pick(recipe.title_fr, recipe.title_he, lang);
   const description = pick(recipe.description_fr, recipe.description_he, lang);
   const diff = difficultyLabel(recipe.difficulty, lang);
-  const nutri = estimateNutrition(recipe.ingredients, recipe.servings);
+  // valeurs enregistrées (calculées par l'IA ou à l'enregistrement) ; sinon estimation à la volée
+  const nutri: NutritionEstimate | null =
+    recipe.calories && recipe.protein != null ? { kcal: recipe.calories, protein: recipe.protein } : estimateNutrition(recipe.ingredients, recipe.servings);
   const jsonLd = buildJsonLd(recipe, lang, nutri);
 
   // Labels bilingues locaux

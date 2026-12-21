@@ -82,12 +82,15 @@ export async function saveRecipe(input: SaveInput, skipLog = false): Promise<Sav
     status: string;
     ingredients: IngredientSection[] | null;
     steps: StepSection[] | null;
+    calories: number | null;
+    protein: number | null;
+    servings: number | null;
   };
   let old = null as OldRow | null;
   if (input.id) {
     const o = await sb
       .from("recipes")
-      .select("title_fr,description_fr,tip_fr,status,ingredients,steps")
+      .select("title_fr,description_fr,tip_fr,status,ingredients,steps,calories,protein,servings")
       .eq("id", input.id)
       .maybeSingle();
     old = (o.data as OldRow | null) ?? null;
@@ -199,7 +202,11 @@ export async function saveRecipe(input: SaveInput, skipLog = false): Promise<Sav
     })
     .filter((g) => g.items.length > 0);
 
-  const nutri = estimateNutrition(ingredients, input.servings);
+  // Calories/protéines : on garde les valeurs déjà enregistrées (par exemple calculées par l'IA) tant que les ingrédients et les portions n'ont pas changé
+  const sig = (secs: IngredientSection[] | null) => JSON.stringify((secs ?? []).map((g) => g.items.map((i) => [i.quantity, i.unit, i.name_fr])));
+  const sameIngs = !!old && sig(old.ingredients) === sig(ingredients);
+  const keepNutri = sameIngs && old?.calories != null && old?.protein != null && !!input.servings && old?.servings === input.servings;
+  const nutri = keepNutri ? { kcal: old!.calories as number, protein: old!.protein as number } : estimateNutrition(ingredients, input.servings);
 
   const row = {
     title_fr: title,

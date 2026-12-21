@@ -7,6 +7,7 @@ import Link from "next/link";
 import { saveRecipe, type Intent, type SaveInput } from "@/app/ajouter/actions";
 import { approveWithEdits, saveHebrew } from "@/app/admin/actions";
 import LeaveGuard from "./LeaveGuard";
+import AiPolish from "./AiPolish";
 import type { EditorInitial } from "@/lib/editorInitial";
 import { uploadPhoto } from "@/lib/photoUpload";
 import PhotoWeight from "./PhotoWeight";
@@ -1238,6 +1239,8 @@ export default function RecipeEditor({
         </h2>
         <textarea rows={2} placeholder={L.tipPh} value={tip} onChange={(e) => setTip(e.target.value)} />
       </section>
+
+      {role === "admin" && !moderation && <AiPolish getId={() => recipeId.current} isDirty={isDirty} servings={servings} />}
 
       {moderation ? (
         <section className="ed-publish ed-mod">

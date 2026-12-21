@@ -1421,3 +1421,11 @@ body.gate-on .a2hs{display:none}
   .hfav-ph{display:block;width:100%;height:100%;border-radius:0}
   .hfav-t{display:none}
 }
+
+/* Éditeur : correction / hébreu / nutrition par IA */
+.ed-ai .ed-ai-sub{color:var(--muted);font-size:14px;line-height:1.5;margin:0 0 12px}
+.ed-ai-prev h3{font-size:14px;font-weight:700;margin:14px 0 6px}
+.ed-ai-prev ul{margin:0;padding-left:20px;font-size:14px;line-height:1.55}
+.ed-ai-prev p{margin:0 0 6px;font-size:14.5px}
+.ed-ai-he{font-size:17px;font-weight:600}
+.ed-ai-prev .ed-pub-actions{margin-top:16px}

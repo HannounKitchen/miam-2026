@@ -304,3 +304,53 @@ export async function deleteRecipe(formData: FormData) {
   refresh();
   redirect(del.error ? "/admin?supprime=erreur" : "/admin?supprime=ok");
 }
+
+/** Applique la proposition de l'IA (français corrigé + hébreu + calories/protéines) à une recette enregistrée. */
+export async function applyPolish(recipeId: string, res: import("@/lib/aiPolish").PolishResult): Promise<{ ok: boolean; slug?: string }> {
+  const { sb, account } = await adminClient();
+  const cur = await sb.from("recipes").select("slug,ingredients,steps,servings").eq("id", recipeId).maybeSingle();
+  if (!cur.data) return { ok: false };
+  const ings = (cur.data.ingredients ?? []) as import("@/lib/types").IngredientSection[];
+  const steps = (cur.data.steps ?? []) as import("@/lib/types").StepSection[];
+  const { polishFits } = await import("@/lib/aiPolish");
+  if (!polishFits(res, { title_fr: "", description_fr: null, tip_fr: null, servings: null, ingredients: ings, steps })) return { ok: false };
+  const t = (v: unknown) => (typeof v === "string" ? v.trim() : "");
+  const num = (v: unknown) => (typeof v === "number" && Number.isFinite(v) && v >= 0 ? Math.round(v) : null);
+  const newIngs = ings.map((g, i) => ({
+    ...g,
+    section_fr: t(res.ings[i].section_fr),
+    section_he: t(res.ings[i].section_he),
+    items: g.items.map((it, j) => {
+      const x = res.ings[i].items[j];
+      return { ...it, name_fr: t(x.name_fr) || it.name_fr, notes_fr: t(x.notes_fr), name_he: t(x.name_he), notes_he: t(x.notes_he) };
+    }),
+  }));
+  const newSteps = steps.map((g, i) => ({
+    ...g,
+    section_fr: t(res.steps[i].section_fr),
+    section_he: t(res.steps[i].section_he),
+    items: g.items.map((it, j) => {
+      const x = res.steps[i].items[j];
+      return { ...it, title_fr: t(x.title_fr), text_fr: t(x.text_fr), title_he: t(x.title_he), text_he: t(x.text_he) };
+    }),
+  }));
+  const up = await sb
+    .from("recipes")
+    .update({
+      title_fr: t(res.title_fr) || undefined,
+      description_fr: t(res.description_fr) || null,
+      tip_fr: t(res.tip_fr) || null,
+      title_he: t(res.title_he) || null,
+      description_he: t(res.description_he) || null,
+      tip_he: t(res.tip_he) || null,
+      ingredients: newIngs,
+      steps: newSteps,
+      calories: num(res.calories),
+      protein: num(res.protein),
+    })
+    .eq("id", recipeId);
+  if (up.error) return { ok: false };
+  await logActivity(sb, account, "hebrew_edit", { id: recipeId, title: await titleOf(sb, recipeId) });
+  revalidatePath(`/recettes/${cur.data.slug}`);
+  return { ok: true, slug: cur.data.slug as string };
+}
