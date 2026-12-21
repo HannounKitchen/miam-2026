@@ -197,7 +197,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
           {sansPhoto.length === 0 ? (
             <p className="adm-empty">Toutes les recettes publiées ont une photo ✓</p>
           ) : (
-            <ul className="adm-list">
+            <ul className="adm-list compact">
               {sansPhoto.map((r) => (
                 <li key={r.id}>
                   <div className="adm-main">
@@ -223,7 +223,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
           {sansHe.length === 0 ? (
             <p className="adm-empty">Toutes les recettes publiées sont traduites en hébreu ✓</p>
           ) : (
-            <ul className="adm-list">
+            <ul className="adm-list compact">
               {sansHe.map(({ r, manque }) => (
                 <li key={r.id}>
                   <div className="adm-main">

@@ -1271,3 +1271,10 @@ body.gate-on .a2hs{display:none}
 .dico-item summary{cursor:pointer;display:flex;flex-direction:column;gap:3px;list-style:none}
 .dico-item summary small{color:var(--muted)}
 .dico-item[open] summary{margin-bottom:12px}
+
+/* Listes compactes (sans photo / sans hébreu) : bouton à droite, une seule ligne par recette */
+.adm-list.compact li{flex-wrap:nowrap;gap:10px;padding:10px 0}
+.adm-list.compact .adm-main{min-width:0;flex:1}
+.adm-list.compact .adm-main b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.adm-list.compact .adm-acts{flex:none}
+.adm-list.compact .adm-btn{padding:7px 14px;font-size:14px;white-space:nowrap}
