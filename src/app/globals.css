@@ -1531,3 +1531,13 @@ html.embed .recipe{padding-top:18px;padding-bottom:110px}
 .adm-edit-btn:hover{background:#3a2e26;transform:translateY(-1px)}
 .adm-edit-btn svg{width:17px;height:17px;flex:none;color:#f3c9a0}
 .adm-edit-btn em{font-style:normal;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;font-weight:700;background:var(--accent);color:#fff;border-radius:999px;padding:3px 9px}
+
+/* Espacements de fin de recette : encore un peu plus aérés */
+.recipe .chef-tip{margin:16px 0 46px}
+@media(max-width:820px){
+  .recipe .notes.notes-flow{margin-top:46px}
+  .recipe .notes.notes-flow+.notes{margin-top:20px}
+  .recipe .chef-tip+.notes.notes-flow{margin-top:0}
+  .recipe .reco{margin-top:54px}
+}
+.adm-edit-foot{margin:56px 0 32px}
