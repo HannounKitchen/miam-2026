@@ -12,6 +12,7 @@ import { getSliderSettings } from "@/lib/siteSettings";
 import { getLang, uiStrings, pick } from "@/lib/i18n";
 import RecipeCard from "@/components/RecipeCard";
 import Rail from "@/components/Rail";
+import HomeFavorites from "@/components/HomeFavorites";
 import RandomButton from "@/components/RandomButton";
 import TourButton from "@/components/TourButton";
 import { mergeHolidays } from "@/lib/holidays";
@@ -95,6 +96,9 @@ export default async function Home() {
           </Rail>
         </div>
       )}
+
+      {/* Mes recettes favorites — petites tuiles, nombre limité */}
+      <HomeFavorites lang={lang} />
 
       {/* Dernières recettes */}
       {latest.length > 0 && (
