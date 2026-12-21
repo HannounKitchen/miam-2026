@@ -956,7 +956,10 @@ export default function RecipeEditor({
       return;
     }
     // publiée : on ouvre la vraie page, telle que la voit un visiteur (sans l'alerte « modifications non enregistrées »)
-    baseline.current = JSON.stringify(snap);
+    baseline.current = JSON.stringify(snapRef.current);
+    try {
+      localStorage.removeItem(heKey());
+    } catch {}
     window.location.replace(`/recettes/${lastSlug.current}`);
   };
 
