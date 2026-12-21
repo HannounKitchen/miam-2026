@@ -264,7 +264,7 @@ const GRIP = (
     <circle cx="15" cy="18" r="1.7" />
   </svg>
 );
-
+const CROSS = (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" aria-hidden="true">
     <path d="M5 5l14 14M19 5L5 19" />
   </svg>
