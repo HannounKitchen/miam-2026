@@ -103,7 +103,9 @@ Le pourcentage global est pondéré par le temps estimé de chaque phase (34 h a
 - [ ] Import de recette par IA (texte ou photo)
 - [x] Comptes visiteurs optionnels (favoris, notes personnelles, liste de courses)
 - [ ] Fonctions IA pour les visiteurs
-- [ ] E-mails (Resend), export Todoist réel, nutrition CIQUAL
+- [x] Export Todoist réel (connexion testée par Noam le 22 déc.)
+- [ ] **Liste de courses partagée (demande du 22 déc.)** : code écrit (fenêtre « Ajouter / Gérer les membres », invitation par e-mail, mise à jour en direct, quitter la liste) ; **SQL `0021_liste_courses_partagee.sql` à lancer par Noam**, puis test à deux comptes
+- [ ] E-mails (Resend), nutrition CIQUAL
 
 ### Phase 7 — Mise en ligne
 - [x] Données structurées Google (Recipe), métadonnées, sitemap, robots

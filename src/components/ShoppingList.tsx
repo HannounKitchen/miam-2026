@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { AISLE_LABEL, AISLE_ORDER, aisleOf } from "@/lib/aisles";
 import { sendToTodoist } from "@/lib/todoistClient";
+import ShoppingMembers, { membersLabel } from "@/components/ShoppingMembers";
 import { addShopItems, clearChecked, parseManual, shopLabel, toggleShopItem, useShopping } from "@/lib/shopping";
 
 const Check = () => (
@@ -21,7 +22,8 @@ export default function ShoppingList({
   todoist: boolean;
   labels: { clear: string; copy: string; copied: string; add: string; todo: string; empty: string; loginHint: string; loginCta: string; todoSent: string; todoFail: string };
 }) {
-  const { items, ready, loggedIn } = useShopping();
+  const { items, ready, loggedIn, sharing, members } = useShopping();
+  const [membersOpen, setMembersOpen] = useState(false);
   const [copied, setCopied] = useState(false);
   const [draft, setDraft] = useState("");
 
@@ -108,6 +110,18 @@ export default function ShoppingList({
           {lang === "fr" ? "Exporter" : labels.copy}
         </button>
       </div>
+      {ready && loggedIn && sharing && (
+        <button type="button" className="sl-members" onClick={() => setMembersOpen(true)}>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <circle cx="9" cy="8" r="3.2" />
+            <path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5" />
+            <path d="M17 5.2a3 3 0 0 1 0 5.6M18 14.8c1.9.6 3 2.3 3 5.2" />
+          </svg>
+          {membersLabel(members.filter((m) => m.kind === "member"), lang)}
+          {members.filter((m) => m.kind === "member").length > 1 && <span className="n">{members.filter((m) => m.kind === "member").length}</span>}
+        </button>
+      )}
+      {membersOpen && <ShoppingMembers lang={lang} members={members} onClose={() => setMembersOpen(false)} />}
       {copied && <p className="sl-copied">✓ {labels.copied}</p>}
       {todoMsg && <p className="sl-copied">{todoMsg}</p>}
 

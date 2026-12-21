@@ -16,8 +16,13 @@ export type ShopItem = {
 export type NewShopItem = { name: string; quantity: string; unit: string; aisle: Aisle; recipeId?: string | null; from?: string };
 
 const KEY = "hk_shopping_v1";
-type State = { items: ShopItem[]; userId: string | null; ready: boolean };
-let state: State = { items: [], userId: null, ready: false };
+export type Member = { kind: "member" | "invite"; ref: string; email: string; name: string | null; me: boolean };
+type State = { items: ShopItem[]; userId: string | null; ready: boolean; listId: string | null; members: Member[] };
+let state: State = { items: [], userId: null, ready: false, listId: null, members: [] };
+
+// Un seul client pour tout ce module (nécessaire pour garder la connexion « en direct » ouverte)
+let client: ReturnType<typeof createClient> | null = null;
+const sbc = () => (client ??= createClient());
 const listeners = new Set<() => void>();
 const set = (p: Partial<State>) => {
   state = { ...state, ...p };
@@ -58,8 +63,12 @@ const fromRow = (r: Row): ShopItem => ({
 });
 const SELECT = "id,name,quantity,unit,category,is_checked,recipes(title_fr)";
 
-async function loadRemote(uid_: string): Promise<ShopItem[] | null> {
-  const r = await createClient().from("shopping_items").select(SELECT).eq("user_id", uid_).order("created_at");
+async function loadRemote(uid_: string, listId: string | null): Promise<ShopItem[] | null> {
+  const r = await sbc()
+    .from("shopping_items")
+    .select(SELECT)
+    .eq(listId ? "list_id" : "user_id", listId ?? uid_)
+    .order("created_at");
   if (r.error) return null;
   return (r.data as unknown as Row[]).map(fromRow);
 }
@@ -132,19 +141,37 @@ async function init() {
   started = true;
   const local = readLocal();
   try {
-    const sb = createClient();
+    const sb = sbc();
     const { data } = await sb.auth.getUser();
     const id = data.user?.id ?? null;
     if (!id) return set({ items: local, userId: null, ready: true });
+    // Ma liste (éventuellement partagée). Si le partage n'est pas encore installé en base : liste personnelle d'avant.
+    let listId: string | null = null;
+    try {
+      const r = await sb.rpc("my_shopping_list");
+      if (!r.error && typeof r.data === "string") listId = r.data;
+    } catch {}
     // Fusion unique des articles gardés sur l'appareil avant la connexion
     if (local.length) {
       const ins = await sb.from("shopping_items").insert(
-        local.map((it) => ({ user_id: id, name: it.name, quantity: it.qty, unit: "", category: it.aisle, is_checked: it.checked })),
+        local.map((it) => ({
+          user_id: id,
+          ...(listId ? { list_id: listId } : {}),
+          name: it.name,
+          quantity: it.qty,
+          unit: "",
+          category: it.aisle,
+          is_checked: it.checked,
+        })),
       );
       if (!ins.error) writeLocal([]);
     }
-    const remote = await loadRemote(id);
-    set({ items: remote ?? [], userId: id, ready: true });
+    const remote = await loadRemote(id, listId);
+    set({ items: remote ?? [], userId: id, listId, ready: true });
+    if (listId) {
+      await refreshMembers();
+      startLive(listId);
+    }
   } catch {
     set({ items: local, userId: null, ready: true });
   }
@@ -170,7 +197,7 @@ async function consolidate() {
   if (!gone.length) return;
   set({ items: out });
   if (!state.userId) return writeLocal(out);
-  const sb = createClient();
+  const sb = sbc();
   for (const c of changed) await sb.from("shopping_items").update({ quantity: c.qty, unit: "" }).eq("id", c.id);
   await sb.from("shopping_items").delete().in("id", gone);
 }
@@ -196,12 +223,13 @@ export async function addShopItems(list: NewShopItem[]) {
     writeLocal(items);
     return set({ items });
   }
-  const sb = createClient();
+  const sb = sbc();
   for (const u of updated) await sb.from("shopping_items").update({ quantity: u.qty, unit: "" }).eq("id", u.id);
   if (fresh.length) {
     await sb.from("shopping_items").insert(
       fresh.map((n) => ({
         user_id: state.userId,
+        ...(state.listId ? { list_id: state.listId } : {}),
         name: n.name,
         quantity: n.quantity,
         unit: n.unit,
@@ -211,7 +239,7 @@ export async function addShopItems(list: NewShopItem[]) {
       })),
     );
   }
-  const remote = await loadRemote(state.userId);
+  const remote = await loadRemote(state.userId, state.listId);
   if (remote) set({ items: remote });
 }
 
@@ -221,7 +249,7 @@ export async function toggleShopItem(id: string) {
   const items = state.items.map((i) => (i.id === id ? { ...i, checked: !i.checked } : i));
   set({ items });
   if (!state.userId) return writeLocal(items);
-  await createClient().from("shopping_items").update({ is_checked: !cur.checked }).eq("id", id);
+  await sbc().from("shopping_items").update({ is_checked: !cur.checked }).eq("id", id);
 }
 
 export async function clearChecked() {
@@ -229,7 +257,7 @@ export async function clearChecked() {
   const items = state.items.filter((i) => !i.checked);
   set({ items });
   if (!state.userId) return writeLocal(items);
-  if (gone.length) await createClient().from("shopping_items").delete().in("id", gone);
+  if (gone.length) await sbc().from("shopping_items").delete().in("id", gone);
 }
 
 const subscribe = (l: () => void) => {
@@ -237,14 +265,14 @@ const subscribe = (l: () => void) => {
   init();
   return () => listeners.delete(l);
 };
-const SERVER: State = { items: [], userId: null, ready: false };
+const SERVER: State = { items: [], userId: null, ready: false, listId: null, members: [] };
 export function useShopping() {
   const s = useSyncExternalStore(
     subscribe,
     () => state,
     () => SERVER,
   );
-  return { items: s.items, ready: s.ready, loggedIn: !!s.userId };
+  return { items: s.items, ready: s.ready, loggedIn: !!s.userId, sharing: !!s.listId, members: s.members };
 }
 
 /** Ligne d'un article, comme sur une liste papier : « 2 carottes », « 1 gousse d'ail », « 1 boîte de thon ». */
@@ -257,4 +285,79 @@ export function shopLabel(it: { name: string; qty: string }, lang: "fr" | "he" =
   const unit = m ? m[2] : "";
   const lower = it.name.charAt(0).toLowerCase() + it.name.slice(1);
   return `${q} ${frName(lower, num, unit)}`;
+}
+
+// ---------- partage de la liste + mise à jour en direct ----------
+let channel: ReturnType<ReturnType<typeof createClient>["channel"]> | null = null;
+let liveStarted = false;
+let timer: ReturnType<typeof setTimeout> | null = null;
+
+/** Recharge les articles depuis la base (regroupe les rafales d'événements en un seul rechargement). */
+function reloadSoon() {
+  if (timer) clearTimeout(timer);
+  timer = setTimeout(async () => {
+    if (!state.userId) return;
+    const r = await loadRemote(state.userId, state.listId);
+    if (r) set({ items: r });
+  }, 200);
+}
+
+function startLive(listId: string) {
+  const sb = sbc();
+  if (channel) sb.removeChannel(channel);
+  channel = sb
+    .channel("shop-" + listId)
+    .on("postgres_changes", { event: "*", schema: "public", table: "shopping_items", filter: `list_id=eq.${listId}` }, reloadSoon)
+    .on("postgres_changes", { event: "DELETE", schema: "public", table: "shopping_items" }, reloadSoon)
+    .subscribe();
+  if (liveStarted || typeof document === "undefined") return;
+  liveStarted = true;
+  // Filet de sécurité : au retour sur la page, et toutes les 20 s si la liste est partagée
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) reloadSoon();
+  });
+  window.setInterval(() => {
+    if (!document.hidden && state.members.filter((m) => m.kind === "member").length > 1) reloadSoon();
+  }, 20000);
+}
+
+export async function refreshMembers() {
+  if (!state.listId) return;
+  const r = await sbc().rpc("list_members", { l: state.listId });
+  if (r.error || !Array.isArray(r.data)) return;
+  const members = (r.data as { kind: string; ref: string; email: string; name: string | null; is_me: boolean }[]).map((m) => ({
+    kind: m.kind === "invite" ? ("invite" as const) : ("member" as const),
+    ref: m.ref,
+    email: m.email,
+    name: m.name,
+    me: m.is_me,
+  }));
+  set({ members });
+}
+
+export type InviteResult = "ok" | "invalid" | "self" | "already" | "error";
+export async function inviteMember(email: string): Promise<InviteResult> {
+  if (!state.listId) return "error";
+  const r = await sbc().rpc("invite_to_list", { l: state.listId, mail: email });
+  if (r.error || typeof r.data !== "string") return "error";
+  await refreshMembers();
+  return r.data as InviteResult;
+}
+
+export async function cancelInvite(id: string) {
+  await sbc().rpc("cancel_list_invite", { inv: id });
+  await refreshMembers();
+}
+
+/** Quitter la liste partagée : on repart avec une nouvelle liste personnelle vide. */
+export async function leaveList() {
+  const sb = sbc();
+  await sb.rpc("leave_shopping_list");
+  const r = await sb.rpc("my_shopping_list");
+  const listId = !r.error && typeof r.data === "string" ? r.data : null;
+  set({ items: [], listId, members: [] });
+  if (listId) {
+    await refreshMembers();
+    startLive(listId);
+  }
 }

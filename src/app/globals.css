@@ -1330,3 +1330,36 @@ body.gate-on .a2hs{display:none}
 .sl-top .pbtn.icon{padding:10px 12px}
 .sl-top .pbtn.push{margin-left:auto}
 [dir="rtl"] .sl-top .pbtn.push{margin-left:0;margin-right:auto}
+
+/* Liste partagée : bouton + fenêtre « Membres » */
+.sl-members{display:inline-flex;align-items:center;gap:8px;margin-top:12px;border:0;background:none;color:var(--accent-deep);font:inherit;font-size:14px;font-weight:600;cursor:pointer;padding:6px 2px}
+.sl-members svg{width:18px;height:18px}
+.sl-members .n{background:var(--accent-soft);color:var(--accent-deep);border-radius:999px;font-size:12px;padding:1px 8px}
+.sm-back{position:fixed;inset:0;z-index:200;background:rgba(36,28,23,.45);display:flex;align-items:flex-end;justify-content:center;padding:0}
+.sm-box{background:var(--panel,#fff);width:100%;max-width:480px;max-height:88vh;overflow:auto;border-radius:20px 20px 0 0;padding:20px 20px 26px;box-shadow:0 -10px 40px rgba(36,28,23,.25)}
+@media(min-width:700px){.sm-back{align-items:center;padding:20px}.sm-box{border-radius:20px}}
+.sm-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.sm-head h2{font-size:22px;margin:0}
+.sm-x{border:0;background:none;font-size:30px;line-height:1;color:var(--muted);cursor:pointer;padding:0 4px}
+.sm-sub{color:var(--muted);font-size:14px;margin:6px 0 16px;line-height:1.5}
+.sm-add{display:flex;gap:8px}
+.sm-add input{flex:1;min-width:0;border:2px solid var(--accent);border-radius:12px;padding:12px 14px;font:inherit;font-size:16px;background:#fff;outline:none}
+.sm-add button{border:0;border-radius:12px;background:var(--accent);color:#fff;font:inherit;font-weight:600;font-size:15px;padding:0 16px;cursor:pointer}
+.sm-add button:disabled{background:#e6d9c9;cursor:default}
+.sm-msg{margin:10px 0 0;font-size:13.5px;color:#b24a32;line-height:1.45}
+.sm-msg.good{color:var(--accent-deep)}
+.sm-list{list-style:none;margin:18px 0 0;padding:0;border-top:1px solid var(--line)}
+.sm-list li{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.sm-av{width:38px;height:38px;border-radius:50%;background:var(--accent-soft);color:var(--accent-deep);display:flex;align-items:center;justify-content:center;font-weight:700;flex:none}
+.sm-list .wait .sm-av{background:var(--cream);color:var(--muted)}
+.sm-who{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.sm-who b{font-weight:600;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sm-who small{color:var(--muted);font-size:12.5px;line-height:1.4}
+.sm-tag{background:var(--sage-soft);color:#566a3c;border-radius:999px;font-size:12px;font-weight:600;padding:2px 10px;flex:none}
+.sm-rm{border:0;background:none;font-size:24px;color:#a89c8e;cursor:pointer;padding:0 4px;flex:none}
+.sm-leave{margin-top:18px;border:0;background:none;color:#b24a32;font:inherit;font-size:14px;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:0}
+.sm-leave-ask{margin-top:18px;background:#faece7;border-radius:12px;padding:14px}
+.sm-leave-ask p{margin:0 0 10px;font-size:14px;line-height:1.5}
+.sm-leave-ask div{display:flex;gap:8px}
+.sm-leave-ask button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 16px;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.sm-leave-ask .sm-danger{background:#b24a32;border-color:#b24a32;color:#fff}
