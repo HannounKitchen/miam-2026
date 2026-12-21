@@ -65,6 +65,15 @@ function cleanLink<T extends { slug: string; title: string; title_he?: string | 
   return l.slug ? (rest as unknown as T) : null;
 }
 
+/** Nouvelle recette abandonnée : supprime son brouillon créé par l'aperçu (admin, brouillons seulement). */
+export async function discardDraft(id: string): Promise<boolean> {
+  const account = await getAccount();
+  if (!account || !isAdmin(account) || !id) return false;
+  const sb = await createClient();
+  const r = await sb.from("recipes").delete().eq("id", id).eq("status", "draft");
+  return !r.error;
+}
+
 export async function saveRecipe(input: SaveInput, skipLog = false, mode?: "preview"): Promise<SaveResult> {
   const account = await getAccount();
   if (!account) return { ok: false, error: "auth" };

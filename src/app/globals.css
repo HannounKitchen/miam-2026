@@ -1488,3 +1488,7 @@ html.embed .recipe{padding-top:18px;padding-bottom:110px}
 .ed-center .pbtn.big{display:inline-flex;align-items:center;justify-content:center;gap:12px;height:auto;min-height:58px;padding:12px 26px;text-align:left;line-height:1.25;white-space:normal;max-width:100%}
 .ed-center .pbtn.big .ai-star{font-size:38px;line-height:1;flex:none}
 .ed-revert{margin-top:10px}
+
+.lg-del{background:transparent;border:0;color:#b5482f;font:inherit;font-size:14px;padding:8px;cursor:pointer}
+.lg-spin{width:34px;height:34px;margin:14px auto 4px;border:3px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:lgspin 0.9s linear infinite}
+@keyframes lgspin{to{transform:rotate(360deg)}}

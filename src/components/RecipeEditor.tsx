@@ -7,6 +7,7 @@ import Link from "next/link";
 import { saveRecipe, type Intent, type SaveInput } from "@/app/ajouter/actions";
 import { approveWithEdits, saveHebrew } from "@/app/admin/actions";
 import LeaveGuard from "./LeaveGuard";
+import { discardDraft } from "@/app/ajouter/actions";
 import RecipePreview from "./RecipePreview";
 import { missingForPublish } from "@/lib/recipeRules";
 import { frSig, outAsIn, polishIn, type PolishOut } from "@/lib/aiPolish";
@@ -1059,6 +1060,21 @@ export default function RecipeEditor({
         he={L.isHe}
         isDirty={isDirty}
         onSave={moderation || role === "admin" ? null : () => submit(statusEdit ? stChoice : "draft")}
+        fresh={
+          role === "admin" && !moderation && !quickEdit && !statusEdit
+            ? {
+                draft: () => submit("draft"),
+                discard: async () => {
+                  try {
+                    localStorage.removeItem(DRAFT_KEY);
+                  } catch {}
+                  baseline.current = JSON.stringify(snapRef.current); // plus de « modifications non enregistrées »
+                  if (recipeId.current) await discardDraft(recipeId.current);
+                },
+              }
+            : null
+        }
+        ai={role === "admin" && quickEdit && !moderation ? { run: runAi, busy: aiBusy, msg: aiMsg } : null}
         mod={
           moderation || role === "admin"
             ? {
