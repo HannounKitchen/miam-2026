@@ -148,7 +148,7 @@ export default function HeaderSearch({
         onClick={() => (open ? setOpen(false) : openPanel())}
       >
         <SearchSvg />
-        <span>{placeholder}</span>
+        <span>{lang === "he" ? "חיפוש מתכון…" : "Rechercher…"}</span>
       </button>
 
       <div className={`qsearch-panel${open ? " open" : ""}`}>
