@@ -1576,3 +1576,52 @@ html.embed .recipe{padding-top:18px;padding-bottom:110px}
 .wiz-times{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:6px}
 .wiz-times label{font-size:12.5px;font-weight:600;color:var(--muted)}
 .wiz-times .wiz-in{font-size:17px;padding:10px;text-align:center;margin:4px 0 12px}
+
+/* Fenêtre « Recette IA » */
+.imp-back{align-items:flex-end;padding:0}
+@media(min-width:620px){.imp-back{align-items:center;padding:20px}}
+.imp-card{width:100%;max-width:480px;max-height:92vh;overflow:auto;background:#fff;border-radius:26px 26px 0 0;box-shadow:0 -10px 50px rgba(40,28,16,.35);animation:impup .28s ease-out}
+@media(min-width:620px){.imp-card{border-radius:26px}}
+@keyframes impup{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}
+.imp-head{display:flex;gap:14px;align-items:center;padding:20px 22px 18px;background:linear-gradient(135deg,#fdeede 0%,#f9dcc0 100%);border-bottom:1px solid #f0d6b8}
+.imp-logo{flex:none;display:grid;place-items:center;width:54px;height:54px;border-radius:50%;color:#fff;background:linear-gradient(140deg,#f08a3c,var(--accent) 45%,var(--accent-deep));box-shadow:0 8px 18px -8px rgba(180,83,26,.7)}
+.imp-logo svg{width:30px;height:30px}
+.imp-head h3{margin:0;font-size:23px;line-height:1.15}
+.imp-head p{margin:3px 0 0;font-size:13.5px;line-height:1.4;color:#7a5a3c}
+.imp-body{padding:20px 22px 22px;display:flex;flex-direction:column;gap:12px}
+.imp-tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.imp-tile{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;padding:20px 10px 16px;border:2px dashed #e6c9a6;border-radius:18px;background:#fffaf4;cursor:pointer;transition:border-color .15s,background .15s,transform .15s}
+.imp-tile:hover{border-color:var(--accent);background:#fff3e4;transform:translateY(-2px)}
+.imp-ic{display:grid;place-items:center;width:46px;height:46px;border-radius:14px;background:#fff;color:var(--accent-deep);box-shadow:0 4px 12px -6px rgba(120,60,10,.4);margin-bottom:6px}
+.imp-ic svg{width:26px;height:26px}
+.imp-tile b{font-size:14.5px;color:var(--ink)}
+.imp-tile small{font-size:12px;color:var(--muted)}
+.imp-shot{position:relative;border-radius:18px;overflow:hidden;border:1px solid var(--line);background:var(--cream)}
+.imp-shot img{display:block;width:100%;max-height:200px;object-fit:contain}
+.imp-shot button{position:absolute;right:10px;bottom:10px;border:0;border-radius:999px;background:rgba(36,28,23,.8);color:#fff;font:inherit;font-size:12.5px;font-weight:600;padding:7px 13px;cursor:pointer}
+.imp-lab{font-size:13px;font-weight:700;color:var(--ink);margin-top:2px}
+.imp-lab em{font-style:normal;font-weight:500;color:var(--muted);margin-inline-start:6px}
+.imp-notes{width:100%;border:1.5px solid var(--line);border-radius:14px;padding:11px 13px;font:inherit;font-size:15px;line-height:1.45;background:var(--cream);resize:none;outline:none;margin:0}
+.imp-notes:focus{border-color:var(--accent);box-shadow:0 0 0 4px var(--accent-soft);background:#fff}
+.imp-sugg{display:flex;flex-wrap:wrap;gap:6px}
+.imp-sugg button{border:1px solid #ecd2b4;background:#fff7ec;color:var(--accent-deep);border-radius:999px;padding:5px 11px;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer}
+.imp-sugg button:hover{background:#ffeed9}
+.imp-go{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;height:54px;margin-top:4px;border:0;border-radius:999px;cursor:pointer;color:#fff;font:inherit;font-size:16.5px;font-weight:700;background:linear-gradient(140deg,#f08a3c,var(--accent) 45%,var(--accent-deep));box-shadow:0 12px 24px -12px rgba(180,83,26,.8)}
+.imp-go span{font-size:20px}
+.imp-go:disabled{background:var(--line);color:var(--muted);box-shadow:none;cursor:default}
+.imp-err{margin:0;font-size:14px}
+.imp-note{margin:0;font-size:14.5px;color:var(--muted);line-height:1.5}
+.imp-steps{list-style:none;margin:6px 0;padding:0;display:flex;flex-direction:column;gap:14px}
+.imp-steps li{display:flex;align-items:center;gap:12px;font-size:15px;color:#a89b8c}
+.imp-steps li i{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid #e3d8ca;box-sizing:border-box}
+.imp-steps li.done{color:var(--ink)}
+.imp-steps li.done i{background:var(--sage);border-color:var(--sage);box-shadow:inset 0 0 0 4px #fff}
+.imp-steps li.now{color:var(--ink);font-weight:700}
+.imp-steps li.now i{border-color:var(--accent);border-top-color:transparent;animation:lgspin .9s linear infinite}
+
+.imp-notes-wrap{position:relative}
+.imp-notes-wrap .imp-notes{padding-right:52px}
+.imp-mic{position:absolute;right:8px;bottom:8px;width:38px;height:38px;border-radius:50%;border:0;display:grid;place-items:center;cursor:pointer;color:var(--accent-deep);background:#fff;box-shadow:0 2px 8px -2px rgba(120,60,10,.45)}
+.imp-mic svg{width:20px;height:20px}
+.imp-mic.on{color:#fff;background:#d6402c;animation:micpulse 1.2s ease-in-out infinite}
+@keyframes micpulse{0%,100%{box-shadow:0 0 0 0 rgba(214,64,44,.5)}50%{box-shadow:0 0 0 9px rgba(214,64,44,0)}}

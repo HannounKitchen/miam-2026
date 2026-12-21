@@ -355,6 +355,48 @@ export default function RecipeEditor({
   const [impNotes, setImpNotes] = useState("");
   const [impMsg, setImpMsg] = useState("");
   const [pendingRun, setPendingRun] = useState(false);
+  // dictée vocale des directives (Web Speech API : Chrome, Edge, Safari)
+  type Rec = { lang: string; interimResults: boolean; continuous: boolean; onresult: ((ev: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null; onend: (() => void) | null; onerror: (() => void) | null; start: () => void; stop: () => void };
+  const recRef = useRef<Rec | null>(null);
+  const [listening, setListening] = useState(false);
+  const stopMic = () => {
+    try {
+      recRef.current?.stop();
+    } catch {}
+    setListening(false);
+  };
+  const toggleMic = () => {
+    if (listening) {
+      stopMic();
+      return;
+    }
+    const w = window as unknown as { SpeechRecognition?: new () => Rec; webkitSpeechRecognition?: new () => Rec };
+    const SR = w.SpeechRecognition || w.webkitSpeechRecognition;
+    if (!SR) {
+      setImpMsg("La dictée vocale n'est pas disponible sur ce navigateur. Écrivez vos directives, ou utilisez le micro du clavier de votre téléphone.");
+      return;
+    }
+    setImpMsg("");
+    const r = new SR();
+    r.lang = "fr-FR";
+    r.interimResults = true;
+    r.continuous = true;
+    const base = impNotes.trim();
+    r.onresult = (ev) => {
+      let t = "";
+      for (let i = 0; i < ev.results.length; i++) t += ev.results[i][0].transcript;
+      setImpNotes(((base ? base + " " : "") + t.trim()).slice(0, 600));
+    };
+    r.onend = () => setListening(false);
+    r.onerror = () => setListening(false);
+    recRef.current = r;
+    try {
+      r.start();
+      setListening(true);
+    } catch {
+      setListening(false);
+    }
+  };
   // assistant « il manque … » : une question à la fois, dans une fenêtre, sans quitter l'écran
   type WStep = "title" | "servings" | "difficulty" | "time" | "categories" | "photo";
   const [wiz, setWiz] = useState<{ steps: WStep[]; i: number } | null>(null);
@@ -1011,6 +1053,7 @@ export default function RecipeEditor({
     }
     const hasContent = title.trim() || ings.some((g) => g.rows.some((r) => r.text.trim())) || steps.some((g) => g.rows.some((r) => r.text.trim()));
     if (hasContent && !window.confirm("L'IA va remplacer ce que vous avez déjà écrit dans cette recette. Continuer ?")) return;
+    stopMic();
     setImp("reading");
     setImpMsg("");
     try {
@@ -1310,66 +1353,119 @@ export default function RecipeEditor({
         !wiz &&
         mounted &&
         createPortal(
-          <div className="lg-back" role="dialog" aria-modal="true" aria-label="Recette à partir d'une photo">
-            <div className="lg-modal imp-modal">
+          <div className="lg-back imp-back" role="dialog" aria-modal="true" aria-label="Recette à partir d'une photo">
+            <div className="imp-card">
+              <div className="imp-head">
+                <span className="imp-logo" aria-hidden="true">
+                  <svg viewBox="0 0 32 32" fill="none">
+                    <path d="M5 11V7a2 2 0 0 1 2-2h4M21 5h4a2 2 0 0 1 2 2v4M27 21v4a2 2 0 0 1-2 2h-4M11 27H7a2 2 0 0 1-2-2v-4" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
+                    <path d="M16 9.5c.7 3.9 2.6 5.8 6.5 6.5-3.9.7-5.8 2.6-6.5 6.5-.7-3.9-2.6-5.8-6.5-6.5 3.9-.7 5.8-2.6 6.5-6.5z" fill="currentColor" />
+                    <circle cx="23.4" cy="8.6" r="1.5" fill="currentColor" />
+                  </svg>
+                </span>
+                <div>
+                  <h3 className="serif">{imp === "form" ? "Recette IA" : imp === "reading" ? "Lecture de la photo…" : "Dernières finitions…"}</h3>
+                  <p>{imp === "form" ? "Une photo, quelques directives, et la recette s'écrit toute seule." : "Cela peut prendre jusqu'à une minute."}</p>
+                </div>
+              </div>
+
               {imp === "form" ? (
-                <>
-                  <h3 className="serif">Écrire la recette depuis une photo</h3>
-                  <p>Photo d&apos;une recette (livre, carnet, capture…) ou d&apos;un plat. L&apos;IA la rédige, la corrige, la traduit en hébreu, puis ouvre l&apos;aperçu.</p>
-                  <div className="imp-pick">
-                    <label className="pbtn">
-                      📷 Prendre une photo
-                      <input type="file" accept="image/*" capture="environment" hidden onChange={(ev) => pickImpFile(ev.target.files?.[0] ?? null)} />
-                    </label>
-                    <label className="pbtn">
-                      🖼 Choisir une photo
-                      <input type="file" accept="image/*" hidden onChange={(ev) => pickImpFile(ev.target.files?.[0] ?? null)} />
-                    </label>
-                  </div>
-                  {impUrl && (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img className="imp-thumb" src={impUrl} alt="Photo choisie" />
+                <div className="imp-body">
+                  {impUrl ? (
+                    <div className="imp-shot">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={impUrl} alt="Photo choisie" />
+                      <button type="button" onClick={() => pickImpFile(null)}>
+                        Changer de photo
+                      </button>
+                    </div>
+                  ) : (
+                    <div className="imp-tiles">
+                      <label className="imp-tile">
+                        <span className="imp-ic">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                            <path d="M4 8h3l1.5-2h7L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z" />
+                            <circle cx="12" cy="13.5" r="3.5" />
+                          </svg>
+                        </span>
+                        <b>Prendre une photo</b>
+                        <small>avec l&apos;appareil</small>
+                        <input type="file" accept="image/*" capture="environment" hidden onChange={(ev) => pickImpFile(ev.target.files?.[0] ?? null)} />
+                      </label>
+                      <label className="imp-tile">
+                        <span className="imp-ic">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                            <rect x="3" y="4" width="18" height="16" rx="2" />
+                            <circle cx="9" cy="10" r="1.6" />
+                            <path d="M21 16l-5-5-8 9" />
+                          </svg>
+                        </span>
+                        <b>Importer une photo</b>
+                        <small>depuis la galerie</small>
+                        <input type="file" accept="image/*" hidden onChange={(ev) => pickImpFile(ev.target.files?.[0] ?? null)} />
+                      </label>
+                    </div>
                   )}
-                  <textarea
-                    className="imp-notes"
-                    rows={2}
-                    maxLength={600}
-                    placeholder="Directives (facultatif) : pour 6 personnes, sans lactose, ignorer la 2e recette…"
-                    value={impNotes}
-                    onChange={(ev) => setImpNotes(ev.target.value)}
-                  />
-                  {impMsg && <p className="lg-err">{impMsg}</p>}
-                  <div className="lg-actions">
-                    <button type="button" className="pbtn primary" disabled={!impFile} onClick={runImport}>
-                      ✦ Écrire la recette
-                    </button>
-                    <button type="button" className="lg-stay" onClick={() => { setImp("closed"); pickImpFile(null); }}>
-                      Annuler
+                  <label className="imp-lab" htmlFor="imp-notes">
+                    Directives pour l&apos;IA <em>facultatif</em>
+                  </label>
+                  <div className="imp-notes-wrap">
+                    <textarea
+                      id="imp-notes"
+                      className="imp-notes"
+                      rows={2}
+                      maxLength={600}
+                      placeholder={listening ? "Je vous écoute…" : "Ex. : pour 6 personnes, sans lactose, ignorer la 2e recette…"}
+                      value={impNotes}
+                      onChange={(ev) => setImpNotes(ev.target.value)}
+                    />
+                    <button type="button" className={listening ? "imp-mic on" : "imp-mic"} onClick={toggleMic} aria-label={listening ? "Arrêter la dictée" : "Dicter les directives"} title={listening ? "Arrêter la dictée" : "Dicter les directives"}>
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <rect x="9" y="3" width="6" height="11" rx="3" />
+                        <path d="M5 11a7 7 0 0 0 14 0M12 18v3" />
+                      </svg>
                     </button>
                   </div>
-                </>
+                  <div className="imp-sugg">
+                    {["Pour 6 personnes", "Sans lactose", "Version végétarienne", "Ignorer la 2e recette"].map((t) => (
+                      <button key={t} type="button" onClick={() => setImpNotes((v) => (v.trim() ? v.trim() + ", " + t.toLowerCase() : t))}>
+                        + {t}
+                      </button>
+                    ))}
+                  </div>
+                  {impMsg && <p className="lg-err imp-err">{impMsg}</p>}
+                  <button type="button" className="imp-go" disabled={!impFile} onClick={runImport}>
+                    <span aria-hidden="true">✦</span> Écrire la recette
+                  </button>
+                  <button type="button" className="lg-stay" onClick={() => { stopMic(); setImp("closed"); pickImpFile(null); }}>
+                    Annuler
+                  </button>
+                </div>
               ) : aiMsg && !aiBusy && imp === "polish" ? (
-                <>
-                  <h3 className="serif">Recette écrite, il reste un point</h3>
-                  <p className="lg-err">{aiMsg}</p>
-                  <p>La recette est dans l&apos;éditeur : complétez ce qui manque, puis cliquez sur le bouton « Corriger, traduire et calculer ».</p>
-                  <div className="lg-actions">
-                    <button type="button" className="pbtn primary" onClick={() => { setImp("closed"); pickImpFile(null); }}>
-                      Compléter la recette
-                    </button>
-                  </div>
-                </>
+                <div className="imp-body">
+                  <p className="lg-err imp-err">{aiMsg}</p>
+                  <p className="imp-note">La recette est dans l&apos;éditeur : complétez ce qui manque, puis cliquez sur « Corriger, traduire et calculer ».</p>
+                  <button type="button" className="imp-go" onClick={() => { setImp("closed"); pickImpFile(null); }}>
+                    Compléter la recette
+                  </button>
+                </div>
               ) : (
-                <>
-                  <h3 className="serif">{imp === "reading" ? "L'IA lit la photo…" : "L'IA corrige et traduit…"}</h3>
-                  <p>
-                    {imp === "reading"
-                      ? "Rédaction de la recette en français à partir de la photo."
-                      : "Correction, traduction en hébreu et calcul de la nutrition. L'aperçu s'ouvrira ensuite."}{" "}
-                    Cela peut prendre jusqu&apos;à une minute.
-                  </p>
-                  <div className="lg-spin" aria-hidden="true" />
-                </>
+                <div className="imp-body">
+                  <ol className="imp-steps">
+                    <li className={imp === "reading" ? "now" : "done"}>
+                      <i />
+                      Lecture de la photo et rédaction en français
+                    </li>
+                    <li className={imp === "polish" ? "now" : ""}>
+                      <i />
+                      Correction, traduction en hébreu et nutrition
+                    </li>
+                    <li>
+                      <i />
+                      Aperçu de la recette, prête à publier
+                    </li>
+                  </ol>
+                </div>
               )}
             </div>
           </div>,
