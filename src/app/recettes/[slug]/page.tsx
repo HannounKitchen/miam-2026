@@ -22,6 +22,8 @@ import { glossify } from "@/components/glossify";
 const RB = ["a", "b", "c", "d", "e", "f"];
 
 import { SITE } from "@/lib/site";
+import { createClient } from "@/lib/supabase/server";
+import PreviewChrome from "@/components/PreviewChrome";
 
 // ---------- SEO : métadonnées par recette ----------
 export async function generateMetadata({
@@ -151,14 +153,23 @@ function Stat({ icon, k, v }: { icon: React.ReactNode; k: string; v: string }) {
 
 export default async function RecipePage({
   params,
+  searchParams,
 }: {
   params: Promise<{ slug: string }>;
+  searchParams: Promise<{ preview?: string; lang?: string }>;
 }) {
   const { slug } = await params;
-  const lang = await getLang();
+  const sp = await searchParams;
   const account = await getAccount();
+  // Aperçu admin (depuis l'éditeur) : la version en cours d'écriture, dans la langue choisie
+  const preview = sp.preview === "1" && isAdmin(account);
+  const lang = preview && (sp.lang === "he" || sp.lang === "fr") ? sp.lang : await getLang();
   const recipe = await getRecipeBySlug(slug);
   if (!recipe) notFound();
+  if (preview) {
+    const pv = await (await createClient()).from("recipe_previews").select("payload").eq("recipe_id", recipe.id).maybeSingle();
+    if (pv.data?.payload) Object.assign(recipe, pv.data.payload as Partial<Recipe>);
+  }
 
   const glossary = await loadGlossary();
   const glossSeen = new Set<string>();
@@ -271,6 +282,7 @@ export default async function RecipePage({
 
   return (
     <article className="wrap recipe">
+      {preview && <PreviewChrome lang={lang} />}
       <script
         type="application/ld+json"
         // eslint-disable-next-line react/no-danger

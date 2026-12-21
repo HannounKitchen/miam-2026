@@ -8,6 +8,7 @@ import { estimateNutrition } from "@/lib/nutrition";
 import type { IngredientSection, StepSection } from "@/lib/types";
 import { ingredientText } from "@/lib/editorInitial";
 import { parseIngredient } from "@/lib/ingredientParse";
+import { missingForPublish } from "@/lib/recipeRules";
 import { frSig, hebrewComplete, outAsIn, polishFits, polishIn, type PolishOut } from "@/lib/aiPolish";
 
 export type Intent = "draft" | "mine" | "mod" | "all";
@@ -21,7 +22,7 @@ export type SaveInput = {
   cookMin: number;
   restMin: number;
   servings: number | null;
-  difficulty: "easy" | "medium" | "hard";
+  difficulty: "easy" | "medium" | "hard" | "";
   categories: string[];
   fetes: string[];
   origins: string[];
@@ -64,7 +65,7 @@ function cleanLink<T extends { slug: string; title: string; title_he?: string | 
   return l.slug ? (rest as unknown as T) : null;
 }
 
-export async function saveRecipe(input: SaveInput, skipLog = false): Promise<SaveResult> {
+export async function saveRecipe(input: SaveInput, skipLog = false, mode?: "preview"): Promise<SaveResult> {
   const account = await getAccount();
   if (!account) return { ok: false, error: "auth" };
   const title = input.title.trim().slice(0, 140);
@@ -74,6 +75,7 @@ export async function saveRecipe(input: SaveInput, skipLog = false): Promise<Sav
   const status =
     input.intent === "draft" ? "draft" : input.intent === "mine" ? "private" : input.intent === "mod" ? "pending" : "published";
   if (status === "published" && !admin) return { ok: false, error: "forbidden" };
+  if (status === "published" && missingForPublish(input).length) return { ok: false, error: "incomplete" };
 
   const sb = await createClient();
 
@@ -256,7 +258,7 @@ export async function saveRecipe(input: SaveInput, skipLog = false): Promise<Sav
     cook_time_min: input.cookMin || null,
     rest_time_min: input.restMin || null,
     servings: input.servings && input.servings > 0 ? input.servings : null,
-    difficulty: DIFF[input.difficulty] ?? "moyen",
+    difficulty: (input.difficulty && DIFF[input.difficulty]) || "moyen",
     calories: nutri?.kcal ?? null,
     protein: nutri?.protein ?? null,
     ingredients,
@@ -289,6 +291,17 @@ export async function saveRecipe(input: SaveInput, skipLog = false): Promise<Sav
 
   let id = input.id ?? null;
   let slug = "";
+
+  if (mode === "preview" && id) {
+    // Aperçu d'une recette existante : la version en cours d'écriture est gardée à part, la recette publiée ne bouge pas
+    const { status: _st, ...payload } = row;
+    void _st;
+    const up = await sb.from("recipe_previews").upsert({ recipe_id: id, payload, updated_at: new Date().toISOString() });
+    if (up.error) return { ok: false, error: "preview" };
+    const cur = await sb.from("recipes").select("slug,status").eq("id", id).maybeSingle();
+    if (!cur.data) return { ok: false, error: "save" };
+    return { ok: true, id, slug: cur.data.slug as string, status: cur.data.status as string };
+  }
 
   if (id) {
     const upd = await sb.from("recipes").update(row).eq("id", id).select("id,slug,status").maybeSingle();

@@ -7,7 +7,8 @@ import Link from "next/link";
 import { saveRecipe, type Intent, type SaveInput } from "@/app/ajouter/actions";
 import { approveWithEdits, saveHebrew } from "@/app/admin/actions";
 import LeaveGuard from "./LeaveGuard";
-import AiPolish from "./AiPolish";
+import RecipePreview from "./RecipePreview";
+import { missingForPublish } from "@/lib/recipeRules";
 import { frSig, outAsIn, polishIn, type PolishOut } from "@/lib/aiPolish";
 import type { EditorInitial } from "@/lib/editorInitial";
 import { uploadPhoto } from "@/lib/photoUpload";
@@ -318,7 +319,7 @@ export default function RecipeEditor({
   const [cook, setCook] = useState<Time>(initial?.cook ?? { h: "", m: "" });
   const [rest, setRest] = useState<Time>(initial?.rest ?? { h: "", m: "" });
   const [servings, setServings] = useState(initial?.servings ?? "");
-  const [difficulty, setDifficulty] = useState<string>(initial?.difficulty ?? "easy");
+  const [difficulty, setDifficulty] = useState<string>(initial?.difficulty ?? "");
   const [fetes, setFetes] = useState<string[]>(initial?.fetes ?? []);
   const [origins, setOrigins] = useState<string[]>(initial?.origins ?? []);
   const [categories, setCategories] = useState<string[]>(initial?.categories ?? []);
@@ -332,6 +333,12 @@ export default function RecipeEditor({
   const [flash, setFlash] = useState("");
   // « Corriger, traduire et calculer » : résultat valable tant que le français n'a pas changé depuis
   const [ai, setAi] = useState<{ out: PolishOut; sig: string } | null>(null);
+  const [aiBusy, setAiBusy] = useState(false);
+  const [aiMsg, setAiMsg] = useState("");
+  const [pendingPreview, setPendingPreview] = useState(false);
+  const [previewOpen, setPreviewOpen] = useState(false);
+  const [previewSlug, setPreviewSlug] = useState<string | null>(null);
+  const [previewNonce, setPreviewNonce] = useState(0);
   const curIn = () =>
     polishIn({ title, desc, tip, servings: parseInt(servings, 10) || null, ings: ings.map((g) => ({ name: g.name, rows: g.rows })), steps: steps.map((g) => ({ name: g.name, rows: g.rows })) });
   const aiReady = !!ai && ai.sig === frSig(curIn());
@@ -361,7 +368,6 @@ export default function RecipeEditor({
     setIngs((g) => merge(g, out.ings));
     setSteps((g) => merge(g, out.steps));
     setAi({ out, sig: frSig(outAsIn(out, sv)) });
-    say(out.corrections.length ? "✓ Texte corrigé, hébreu et nutrition prêts : vous pouvez publier." : "✓ Hébreu et nutrition prêts : vous pouvez publier.");
   };
   const [dragId, setDragId] = useState<number | null>(null);
   const [over, setOver] = useState<{ id: number; after: boolean } | null>(null);
@@ -654,7 +660,7 @@ export default function RecipeEditor({
 
   // ---- enregistrement réel (compte connecté)
   const toMin = (t: Time) => (parseInt(t.h || "0", 10) || 0) * 60 + (parseInt(t.m || "0", 10) || 0);
-  const submit = async (intent: Intent): Promise<boolean> => {
+  const submit = async (intent: Intent, mode?: "preview"): Promise<boolean> => {
     if (!account) {
       setNeedLogin(true);
       return false;
@@ -702,6 +708,19 @@ export default function RecipeEditor({
         steps: stepsOut,
         ai: aiReady ? ai!.out : null,
       };
+      if (mode === "preview") {
+        // aperçu : version en cours d'écriture gardée à part (une nouvelle recette est créée en brouillon)
+        const rp = await saveRecipe(input, true, "preview");
+        if (!rp.ok) {
+          setAiMsg(rp.error === "preview" ? "Aperçu indisponible : le SQL 0024 n'a pas encore été lancé dans Supabase." : "L'aperçu n'a pas pu être préparé, réessayez.");
+          return false;
+        }
+        recipeId.current = rp.id;
+        setSavedSlug(rp.slug);
+        setPreviewSlug(rp.slug);
+        setPreviewNonce(Date.now());
+        return true;
+      }
       if (moderation && intent === "draft") {
         const r0 = await saveRecipe({ ...input, id: moderation.recipeId, intent: "draft" }, true);
         if (!r0.ok) {
@@ -725,7 +744,7 @@ export default function RecipeEditor({
       }
       const res = await saveRecipe(input);
       if (!res.ok) {
-        say(res.error === "auth" ? L.needLogin : res.error === "hebrew" ? HE_MSG : L.failed);
+        say(res.error === "auth" ? L.needLogin : res.error === "hebrew" ? HE_MSG : res.error === "incomplete" ? "Recette incomplète : titre, ingrédients, étapes, difficulté, un temps et une catégorie sont obligatoires." : L.failed);
         if (res.error === "auth") setNeedLogin(true);
         if (res.error === "hebrew") document.getElementById("ed-ai")?.scrollIntoView({ behavior: "smooth", block: "center" });
         return false;
@@ -835,6 +854,100 @@ export default function RecipeEditor({
         : base;
 
   // Admin : deux boutons d'enregistrement, « Publier sur le site » et « Enregistrer en brouillon »
+  // ---- Bouton unique « Corriger, traduire et calculer » → aperçu visiteur → Publier
+  const runAi = async () => {
+    setAiMsg("");
+    if (!account) {
+      setNeedLogin(true);
+      return;
+    }
+    const miss = missingForPublish({
+      title,
+      difficulty,
+      prepMin: toMin(prep),
+      cookMin: toMin(cook),
+      restMin: toMin(rest),
+      categories,
+      ings,
+      steps,
+    });
+    if (miss.length) {
+      setAiMsg(`Pour continuer, il manque : ${miss.join(", ")}.`);
+      return;
+    }
+    if (aiReady) {
+      // texte inchangé depuis la dernière correction : on rouvre simplement l'aperçu
+      setAiBusy(true);
+      const ok = await submit("draft", "preview");
+      setAiBusy(false);
+      if (ok) setPreviewOpen(true);
+      return;
+    }
+    setAiBusy(true);
+    try {
+      const r = await fetch("/api/ai/polish", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(curIn()) });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) {
+        const e = (d as { error?: string }).error ?? "";
+        setAiMsg(
+          ({
+            "no-key": "La clé de l'IA n'est pas configurée sur le site.",
+            forbidden: "Réservé aux administrateurs.",
+            refusal: "L'IA a refusé de traiter cette recette. Corrigez à la main ou réessayez.",
+            "too-long": "La recette est trop longue pour être traitée en une fois.",
+            shape: "L'IA a renvoyé une recette de forme différente. Réessayez.",
+          } as Record<string, string>)[e] ?? "L'IA n'a pas répondu. Réessayez dans un instant.",
+        );
+        setAiBusy(false);
+        return;
+      }
+      applyAi(d as PolishOut);
+      setPendingPreview(true); // l'aperçu s'enregistre dès que le texte corrigé est dans l'éditeur (effet ci-dessous)
+    } catch {
+      setAiMsg("L'IA n'a pas répondu. Réessayez dans un instant.");
+      setAiBusy(false);
+    }
+  };
+  useEffect(() => {
+    if (!pendingPreview || !aiReady) return;
+    (async () => {
+      setPendingPreview(false);
+      const ok = await submit("draft", "preview");
+      setAiBusy(false);
+      if (ok) setPreviewOpen(true);
+    })();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pendingPreview, aiReady]);
+
+  const publishFromPreview = async () => {
+    const ok = await submit("all");
+    setPreviewOpen(false);
+    if (ok && !moderation) setPub("all");
+  };
+
+  const aiButton = (
+    <div className="ed-center">
+      <button type="button" className="pbtn primary big" disabled={aiBusy || busy} onClick={runAi}>
+        {aiBusy ? "L'IA travaille… (jusqu'à une minute)" : aiReady ? "👁 Voir l'aperçu" : "✦ Corriger, traduire et calculer"}
+      </button>
+      {aiMsg && <p className="ed-ai-msg">{aiMsg}</p>}
+      {!moderation && (
+        <button
+          type="button"
+          className="ed-draftlink"
+          disabled={busy}
+          onClick={async () => {
+            if (account) {
+              if (await submit("draft")) say(L.savedDb);
+            } else saveDraft();
+          }}
+        >
+          Enregistrer en brouillon
+        </button>
+      )}
+    </div>
+  );
+
   const adminButtons = (after: "pub" | "st") => (
     <>
       <div className="ed-pub-actions">
@@ -871,6 +984,17 @@ export default function RecipeEditor({
 
   return (
     <form className={dragId ? "ed-form is-dragging" : "ed-form"} onSubmit={(e) => e.preventDefault()}>
+      {previewOpen && previewSlug && (
+        <RecipePreview
+          slug={previewSlug}
+          nonce={previewNonce}
+          corrections={ai?.out.corrections ?? []}
+          busy={busy}
+          publishLabel={moderation ? "Approuver et publier" : "Publier"}
+          onBack={() => setPreviewOpen(false)}
+          onPublish={publishFromPreview}
+        />
+      )}
       {mounted && createPortal(
         <div className={kb ? "ed-undo kb" : "ed-undo"} role="toolbar" aria-label="Annuler / rétablir">
           <button type="button" onClick={undo} disabled={hist.current.past.length === 0 && JSON.stringify(hist.current.last) === JSON.stringify(snap)} aria-label="Annuler la dernière modification" title="Annuler">
@@ -1278,8 +1402,6 @@ export default function RecipeEditor({
         <textarea rows={2} placeholder={L.tipPh} value={tip} onChange={(e) => setTip(e.target.value)} />
       </section>
 
-      {role === "admin" && <AiPolish getInput={curIn} onApply={applyAi} ready={aiReady} servings={servings} />}
-
       {moderation ? (
         <section className="ed-publish ed-mod">
           {modDone ? (
@@ -1315,20 +1437,14 @@ export default function RecipeEditor({
                   onChange={(e) => setModMsg(e.target.value)}
                 />
               </div>
-              <div className="ed-pub-actions">
-                <button
-                  type="button"
-                  className="pbtn primary"
-                  disabled={busy}
-                  onClick={async () => {
-                    await submit("all");
-                  }}
-                >
-                  {busy ? L.busy : "Enregistrer et approuver"}
-                </button>
-              </div>
+              {aiButton}
             </>
           )}
+          {flash && <p className="ed-flash">{flash}</p>}
+        </section>
+      ) : role === "admin" && pub === null ? (
+        <section className="ed-publish ed-center-sec">
+          {aiButton}
           {flash && <p className="ed-flash">{flash}</p>}
         </section>
       ) : (

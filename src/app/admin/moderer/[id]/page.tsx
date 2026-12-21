@@ -93,7 +93,7 @@ export default async function ModerePage({ params }: { params: Promise<{ id: str
       </section>
 
       <ModerationShell
-        view={<RecipePage params={Promise.resolve({ slug: r.slug as string })} />}
+        view={<RecipePage params={Promise.resolve({ slug: r.slug as string })} searchParams={Promise.resolve({})} />}
         editor={
           <RecipeEditor
             labels={labels}

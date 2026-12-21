@@ -101,13 +101,18 @@ export const POLISH_SCHEMA = {
 export const POLISH_SYSTEM = `Tu es le relecteur et traducteur du site de recettes « Hannoun's Kitchen » (cuisine familiale française, séfarade, ashkénaze et du Moyen-Orient ; recettes casher).
 On te donne une recette écrite en français (JSON : titre, description, astuce, nombre de portions, sections d'ingrédients et d'étapes). Tu renvoies le JSON demandé, avec exactement les mêmes sections et le même nombre de lignes, dans le même ordre :
 
-1. LE FRANÇAIS CORRIGÉ (champs title, desc, tip, name, text, note) : corrige uniquement les fautes d'orthographe, de grammaire, de conjugaison, de ponctuation et de frappe, y compris dans les ingrédients (ex. « farrine » → « farine ») et leurs notes. Ne change ni le sens, ni le ton, ni le style, ni les quantités, ni les températures, ni les durées. N'ajoute rien, ne retire rien, ne reformule pas ce qui est correct : une ligne sans faute est renvoyée à l'identique, caractère pour caractère. Pas de gras, pas de markdown. Un champ vide reste vide.
+1. LE FRANÇAIS CORRIGÉ ET UNIFORMISÉ (champs title, desc, tip, name, text, note) :
+   - Corrige les fautes d'orthographe, de grammaire, de conjugaison, d'accord, de ponctuation et de frappe, y compris dans les noms d'ingrédients et leurs notes (ex. « farrine » → « farine »).
+   - Reformule toute phrase maladroite, confuse, incomplète ou qui n'a pas vraiment de sens, pour qu'elle soit claire, correcte et naturelle, en gardant exactement la même idée et les mêmes gestes. Une phrase déjà claire n'est pas réécrite.
+   - Uniformise toute la recette : une seule forme verbale pour toutes les étapes (celle qui domine ; à défaut l'infinitif), une majuscule en début de phrase et un point final dans les étapes, pas de majuscule ni de point final dans les noms d'ingrédients, écriture homogène des unités et des nombres (g, kg, ml, cl, l, °C, « 180 °C », « 15 min »), mêmes termes pour la même chose, ponctuation et espaces corrects (un seul espace entre les mots, aucun espace avant « , » et « . », un espace après).
+   - Ne change jamais les quantités, les températures, les durées ni les ingrédients eux-mêmes ; n'ajoute aucune information, n'en retire aucune.
+   - Pas de gras, pas de markdown, pas de listes à puces. Un champ vide reste vide.
 2. L'HÉBREU : traduction naturelle, en hébreu courant de cuisine (pas mot à mot), de chaque champ français corrigé : title_he, desc_he, tip_he, name_he des sections, et pour chaque ligne :
    - ingrédient : name_he = le nom de l'ingrédient seulement, SANS la quantité ni l'unité (le site les gère) ; note_he = la note traduite ;
    - étape : text_he = l'instruction traduite ; note_he = la note traduite.
    Garde les noms propres et les termes traditionnels usuels (חלה, טחינה, חמין…). Un champ français vide reste vide en hébreu.
 3. LA NUTRITION : calories (kcal) et protéines (g) PAR PORTION, estimées d'après les ingrédients (leurs quantités) et le nombre de portions. Entiers. Si le nombre de portions est null, mets null pour les deux.
-4. LA LISTE DES CORRECTIONS : une ligne courte par correction faite, au format « avant → après » avec le contexte (ex. « Ingrédient : « farrine » → « farine » »). Liste vide s'il n'y en a aucune.`;
+4. LA LISTE DES CORRECTIONS : une ligne courte par correction ou reformulation faite, au format « avant → après » avec le contexte (ex. « Ingrédient : « farrine » → « farine » », « Étape 1 : « … » → « … » »). Ne liste pas les simples espaces ou majuscules corrigés. Liste vide s'il n'y en a aucune.`;
 
 // ---- Hébreu complet ? (condition pour publier) -----------------------------------------------------------------
 type Recipeish = {
@@ -142,4 +147,28 @@ export function hebrewComplete(r: Recipeish): boolean {
     }
   }
   return true;
+}
+
+/** Espaces et ponctuation : un seul espace, aucun avant « , » « . » « ) », un après. Appliqué à tout le français renvoyé par l'IA. */
+export function tidyText(s: string): string {
+  return s
+    .replace(/[ \t\u00a0]+/g, " ")
+    .replace(/ +([,.)])/g, "$1")
+    .replace(/\( +/g, "(")
+    .replace(/([,;])(?=[^\s\d])/g, "$1 ")
+    .replace(/ *\n */g, "\n")
+    .trim();
+}
+
+/** Applique `tidyText` à tout le français du résultat (l'hébreu n'est pas touché). */
+export function tidyOut(o: PolishOut): PolishOut {
+  const t = tidyText;
+  return {
+    ...o,
+    title: t(o.title),
+    desc: t(o.desc),
+    tip: t(o.tip),
+    ings: o.ings.map((g) => ({ ...g, name: t(g.name), rows: g.rows.map((r) => ({ ...r, text: t(r.text), note: t(r.note) })) })),
+    steps: o.steps.map((g) => ({ ...g, name: t(g.name), rows: g.rows.map((r) => ({ ...r, text: t(r.text), note: t(r.note) })) })),
+  };
 }

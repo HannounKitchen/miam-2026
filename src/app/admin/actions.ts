@@ -128,7 +128,7 @@ export async function approveWithEdits(
     cook: t(input.cookMin),
     rest: t(input.restMin),
     servings: input.servings ? String(input.servings) : "",
-    difficulty: input.difficulty,
+    difficulty: input.difficulty || "easy",
     categories: input.categories,
     fetes: input.fetes,
     origins: input.origins,

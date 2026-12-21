@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import Anthropic from "@anthropic-ai/sdk";
 import { getAccount, isAdmin } from "@/lib/auth";
-import { POLISH_SCHEMA, POLISH_SYSTEM, polishFits, polishIn, type PolishIn, type PolishOut } from "@/lib/aiPolish";
+import { POLISH_SCHEMA, POLISH_SYSTEM, polishFits, polishIn, tidyOut, type PolishIn, type PolishOut } from "@/lib/aiPolish";
 
 export const maxDuration = 120; // la traduction d'une recette complète peut prendre une minute
 
@@ -26,7 +26,7 @@ export async function POST(req: NextRequest) {
       max_tokens: 24000,
       system: POLISH_SYSTEM,
       thinking: { type: "adaptive" },
-      output_config: { effort: "medium", format: { type: "json_schema", schema: POLISH_SCHEMA as unknown as Record<string, unknown> } },
+      output_config: { effort: "high", format: { type: "json_schema", schema: POLISH_SCHEMA as unknown as Record<string, unknown> } },
       messages: [{ role: "user", content: JSON.stringify(input) }],
     });
     const msg = await stream.finalMessage();
@@ -35,7 +35,7 @@ export async function POST(req: NextRequest) {
     const block = msg.content.find((c) => c.type === "text");
     const out = JSON.parse(block && block.type === "text" ? block.text : "") as PolishOut;
     if (!polishFits(out, input)) return NextResponse.json({ error: "shape" }, { status: 502 });
-    return NextResponse.json(out, { headers: { "Cache-Control": "no-store" } });
+    return NextResponse.json(tidyOut(out), { headers: { "Cache-Control": "no-store" } });
   } catch (e) {
     console.error("polish", e instanceof Error ? e.message : e);
     return NextResponse.json({ error: "api" }, { status: 502 });
