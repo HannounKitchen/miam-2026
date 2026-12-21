@@ -24,7 +24,6 @@ export default function ShoppingList({
   const { items, ready, loggedIn } = useShopping();
   const [copied, setCopied] = useState(false);
   const [draft, setDraft] = useState("");
-  const [drafts, setDrafts] = useState<Record<string, string>>({});
 
   const visible = useMemo(
     () =>
@@ -58,14 +57,6 @@ export default function ShoppingList({
       const p = parseManual(n);
       addShopItems([{ ...p, aisle: aisleOf(p.name) }]);
     }
-  };
-
-  // Ajout rapide sous le dernier article d'un rayon : Entrée / retour à la ligne ajoute et laisse un champ vide prêt
-  const addInAisle = (aisle: (typeof AISLE_ORDER)[number]) => {
-    const n = (drafts[aisle] ?? "").trim();
-    if (!n) return;
-    setDrafts((d) => ({ ...d, [aisle]: "" }));
-    addShopItems([{ ...parseManual(n), aisle }]);
   };
 
   const [todoMsg, setTodoMsg] = useState("");
@@ -115,7 +106,7 @@ export default function ShoppingList({
       )}
 
       <form className="sl-add" onSubmit={(e) => { e.preventDefault(); addManual(); }}>
-        <input type="text" placeholder={labels.add} autoComplete="off" enterKeyHint="done" value={draft} onChange={(e) => setDraft(e.target.value)} />
+        <input type="text" placeholder={labels.add} autoComplete="off" enterKeyHint="enter" value={draft} onChange={(e) => setDraft(e.target.value)} />
       </form>
 
       {ready && items.length === 0 && <p className="fc-empty">{labels.empty}</p>}
@@ -140,24 +131,7 @@ export default function ShoppingList({
                 </span>
               </button>
             ))}
-            <form
-              className="sl-quick"
-              onSubmit={(e) => {
-                e.preventDefault();
-                addInAisle(g.key);
-              }}
-            >
-              <span className="plus" aria-hidden="true">+</span>
-              <input
-                type="text"
-                placeholder={labels.add}
-                autoComplete="off"
-                autoCapitalize="none"
-                enterKeyHint="next"
-                value={drafts[g.key] ?? ""}
-                onChange={(e) => setDrafts((d) => ({ ...d, [g.key]: e.target.value }))}
-              />
-            </form>
+            {g.items.length === 0 && <div className="sl-none">—</div>}
           </div>
         </div>
       ))}
