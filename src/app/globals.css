@@ -1283,9 +1283,13 @@ body.gate-on .a2hs{display:none}
 .recipe .steps p.step-note{font-size:14px;line-height:1.55;color:var(--muted);margin-top:6px}
 [dir="rtl"] .recipe .steps p.step-note{font-size:16px;line-height:1.6}
 
-/* Note d'une étape dans l'éditeur */
-.ed-stepnote{font-size:14px!important;font-style:italic;color:var(--muted);background:var(--cream)!important;border-style:dashed!important;min-height:0!important;margin-left:46px;width:calc(100% - 46px)}
-.ed-stepnotebtn{color:#b9ad9f}
-.ed-stepnotebtn.on,.ed-stepnotebtn:hover{color:var(--accent)}
-.ed-stepnotebtn svg{width:17px;height:17px}
-[dir="rtl"] .ed-stepnote{margin-left:0;margin-right:46px}
+/* Note d'une étape dans l'éditeur : lien discret, puis champ pleine largeur */
+.ed-addnote{align-self:flex-start;background:none;border:none;padding:0 2px;font-size:13px;color:#a89c8e;cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px}
+.ed-addnote:hover{color:var(--accent)}
+.ed-stepnotebox{position:relative;margin-left:42px;min-width:0}
+.ed-addnote{margin-left:42px}
+[dir="rtl"] .ed-stepnotebox,[dir="rtl"] .ed-addnote{margin-left:0;margin-right:42px}
+.ed-stepnotebox textarea{display:block;width:100%;box-sizing:border-box;margin:0;min-height:0!important;font-size:14px!important;font-style:italic;color:var(--muted);background:var(--cream)!important;border-style:dashed!important;padding-right:34px}
+.ed-stepnotebox button{position:absolute;top:6px;right:8px;width:24px;height:24px;border:none;background:none;color:#a89c8e;font-size:20px;line-height:1;cursor:pointer;padding:0}
+[dir="rtl"] .ed-stepnotebox textarea{padding-right:12px;padding-left:34px}
+[dir="rtl"] .ed-stepnotebox button{right:auto;left:8px}

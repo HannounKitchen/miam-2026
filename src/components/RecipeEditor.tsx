@@ -1089,15 +1089,6 @@ export default function RecipeEditor({
                         <button type="button" className="ed-del" aria-label={L.remove} onClick={() => delRow(setSteps, g.id, r.id)}>
                           {CROSS}
                         </button>
-                        <button
-                          type="button"
-                          className={`ed-del ed-stepnotebtn${typeof r.note === "string" ? " on" : ""}`}
-                          aria-label={L.stepNote}
-                          title={L.stepNote}
-                          onClick={() => editRow(setSteps, g.id, r.id, { note: typeof r.note === "string" ? null : "" })}
-                        >
-                          {NOTE}
-                        </button>
                         <label className="ed-del ed-gal" title={L.stepPhoto} aria-label={L.stepPhoto}>
                           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
                             <rect x="3" y="4" width="18" height="16" rx="2.5" />
@@ -1128,15 +1119,23 @@ export default function RecipeEditor({
                         </button>
                       </div>
                     </div>
-                    {typeof r.note === "string" && (
-                      <textarea
-                        rows={2}
-                        className="ed-stepnote"
-                        autoFocus={r.note === ""}
-                        placeholder={L.stepNotePh}
-                        value={r.note}
-                        onChange={(e) => editRow(setSteps, g.id, r.id, { note: e.target.value })}
-                      />
+                    {typeof r.note === "string" ? (
+                      <div className="ed-stepnotebox">
+                        <textarea
+                          rows={2}
+                          autoFocus={r.note === ""}
+                          placeholder={L.stepNotePh}
+                          value={r.note}
+                          onChange={(e) => editRow(setSteps, g.id, r.id, { note: e.target.value })}
+                        />
+                        <button type="button" aria-label={L.remove} title={L.remove} onClick={() => editRow(setSteps, g.id, r.id, { note: null })}>
+                          ×
+                        </button>
+                      </div>
+                    ) : (
+                      <button type="button" className="ed-addnote" onClick={() => editRow(setSteps, g.id, r.id, { note: "" })}>
+                        + {L.stepNote}
+                      </button>
                     )}
                     {linkOpen === r.id && (
                       <div className="ed-linkpick">
