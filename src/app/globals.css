@@ -1381,6 +1381,6 @@ body.gate-on .a2hs{display:none}
 
 /* Accueil (v2) : photo nette sur la moitié de la tuile, fondue vers le texte */
 .cat.has{min-height:84px}
-.cat.has::before{inset:0 0 0 auto;width:46%;background:var(--bg) center/cover no-repeat;filter:none;opacity:.85;-webkit-mask-image:linear-gradient(to right,transparent,#000 70%);mask-image:linear-gradient(to right,transparent,#000 55%)}
+.cat.has::before{inset:0 0 0 auto;width:58%;background:var(--bg) center/cover no-repeat;filter:none;opacity:.85;-webkit-mask-image:linear-gradient(to right,transparent 0%,rgba(0,0,0,.12) 18%,rgba(0,0,0,.4) 42%,rgba(0,0,0,.75) 70%,#000 100%);mask-image:linear-gradient(to right,transparent 0%,rgba(0,0,0,.12) 18%,rgba(0,0,0,.4) 42%,rgba(0,0,0,.75) 70%,#000 100%)}
 .cat.has:hover::before{opacity:1}
-[dir="rtl"] .cat.has::before{inset:0 auto 0 0;-webkit-mask-image:linear-gradient(to left,transparent,#000 70%);mask-image:linear-gradient(to left,transparent,#000 70%)}
+[dir="rtl"] .cat.has::before{inset:0 auto 0 0;-webkit-mask-image:linear-gradient(to left,transparent 0%,rgba(0,0,0,.12) 18%,rgba(0,0,0,.4) 42%,rgba(0,0,0,.75) 70%,#000 100%);mask-image:linear-gradient(to left,transparent 0%,rgba(0,0,0,.12) 18%,rgba(0,0,0,.4) 42%,rgba(0,0,0,.75) 70%,#000 100%)}
