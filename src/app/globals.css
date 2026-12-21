@@ -1243,3 +1243,8 @@ body.gate-on .a2hs{display:none}
 .lg-stay{background:transparent;border:0;color:var(--muted);font:inherit;font-size:14px;padding:8px;cursor:pointer;text-decoration:underline}
 .lg-hint{display:block;margin:-2px 2px 0;color:#b5482f;font-size:12.5px;line-height:1.4;text-align:center}
 .ed-form .ed-hint{color:var(--muted);font-size:12.5px;line-height:1.4;font-weight:400}
+
+/* lien externe dans l'éditeur */
+.ed-linkext-t{margin-top:6px;border-top:1px solid var(--line);padding-top:10px}
+.ed-linkext-ok{align-self:flex-start;border:0;border-radius:999px;background:var(--accent);color:#fff;font-weight:600;padding:8px 16px;cursor:pointer}
+.ed-linkext-ok:disabled{opacity:.45;cursor:default}

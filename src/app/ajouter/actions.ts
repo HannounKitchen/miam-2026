@@ -30,7 +30,7 @@ export type SaveInput = {
   ings: { name: string; rows: { text: string; note: string }[] }[];
   steps: {
     name: string;
-    rows: { text: string; photo: string | null; link: { slug: string; title: string; title_he?: string | null } | null }[];
+    rows: { text: string; photo: string | null; link: { slug: string; title: string; title_he?: string | null; url?: string } | null }[];
   }[];
 };
 
@@ -48,6 +48,18 @@ const slugify = (s: string) =>
     .slice(0, 60) || "recette";
 
 const DIFF = { easy: "facile", medium: "moyen", hard: "difficile" } as const;
+
+function cleanLink<T extends { slug: string; title: string; title_he?: string | null; url?: string }>(l: T | null | undefined): T | null {
+  if (!l) return null;
+  if (l.url !== undefined && l.url !== "") {
+    // lien externe : uniquement http(s)
+    if (!/^https?:\/\/[^\s]+$/i.test(l.url)) return null;
+    return { ...l, slug: "", url: l.url };
+  }
+  const { url: _u, ...rest } = l;
+  void _u;
+  return l.slug ? (rest as unknown as T) : null;
+}
 
 export async function saveRecipe(input: SaveInput, skipLog = false): Promise<SaveResult> {
   const account = await getAccount();
@@ -154,10 +166,10 @@ export async function saveRecipe(input: SaveInput, skipLog = false): Promise<Sav
                 text_fr: t,
                 text_he: "",
                 image: r.photo ?? "",
-                ...(r.link ? { link: r.link } : {}),
+                ...(cleanLink(r.link) ? { link: cleanLink(r.link) } : {}),
               };
             }
-            const item = { ...rest, image: r.photo ?? "", ...(r.link ? { link: r.link } : {}) } as OldStep;
+            const item = { ...rest, image: r.photo ?? "", ...(cleanLink(r.link) ? { link: cleanLink(r.link) } : {}) } as OldStep;
             if (edited) {
               if (base.title_fr) {
                 item.title_fr = t;

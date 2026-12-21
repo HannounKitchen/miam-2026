@@ -1,9 +1,9 @@
 # Hannoun's Kitchen 2026 — Progression du projet
 
-**Avancement global : 86 %** (mis à jour le 20 déc. 2026)
+**Avancement global : 86 %** (mis à jour le 21 déc. 2026)
 `████████████████████░░░░` 86 %
 
-> ⚠️ **À FAIRE CE SOIR, DANS CET ORDRE (demande de Noam, 20 déc.)** : (1) **ajouter TOUTES les descriptions des recettes AVANT d'accepter les améliorations** ; (2) ensuite seulement valider RECETTES-MODIFICATIONS.html / RECETTES-HEBREU.md (25 questions, 30 liens entre recettes) ; (3) puis SQL par lots.
+> ⚠️ **21 déc. 2026 — état** : Noam a **validé l'ensemble des modifications françaises** des recettes et répondu aux questions (appliquées dans le fichier de travail : n°13 réparti en sections, n°76 supprimée, ingrédients ajoutés, liens externes Instagram/YouTube, etc.). **Reste avant tout SQL** : (1) Noam envoie l'export WordPress (Outils → Exporter → « Tous les contenus ») pour que j'en extraie **toutes les descriptions** ; (2) relire `RECETTES-HEBREU.md` ; (3) puis SQL par lots de ~20 recettes. Nouveauté site : option **« lien externe »** dans l'éditeur (étapes).
 
 > **Chantier en cours — hébreu + français des recettes** : les 126 recettes sont corrigées (français) et traduites (hébreu) **en brouillon, sans rien écrire dans la base**. Noam doit relire `RECETTES-MODIFICATIONS.html` (+ `RECETTES-HEBREU.md`) et répondre « OK / OK sauf n°… » + les 21 questions. Prochaine action : générer le SQL par lots de ~20 recettes une fois validé. Côté site : unités/quantités en hébreu (singulier/pluriel) et titre du site en hébreu faits.
 

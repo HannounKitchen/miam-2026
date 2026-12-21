@@ -56,6 +56,10 @@ export type EditorLabels = {
   linkPh: string;
   linkNone: string;
   linkRemove: string;
+  linkExt: string;
+  linkExtUrl: string;
+  linkExtLabel: string;
+  linkExtOk: string;
   tip: string;
   tipOpt: string;
   tipPh: string;
@@ -94,7 +98,7 @@ export type EditorLabels = {
   categories: { value: string; label: string }[];
 };
 
-type RLink = { slug: string; title: string; title_he?: string | null };
+type RLink = { slug: string; title: string; title_he?: string | null; url?: string };
 type Row = { id: number; text: string; note?: string | null; photo?: string | null; link?: RLink | null };
 type IndexItem = { slug: string; fr: string; he: string | null };
 const norm = (t: string) =>
@@ -327,6 +331,8 @@ export default function RecipeEditor({
   const [focusId, setFocusId] = useState<number | null>(null);
   const [linkOpen, setLinkOpen] = useState<number | null>(null);
   const [linkQ, setLinkQ] = useState("");
+  const [extUrl, setExtUrl] = useState("");
+  const [extLabel, setExtLabel] = useState("");
   const [index, setIndex] = useState<IndexItem[] | null>(null);
 
   // ---- Annuler / rétablir (flèches flottantes) : instantanés du contenu, pris 0,5 s après la dernière frappe
@@ -1139,12 +1145,41 @@ export default function RecipeEditor({
                             ))}
                           </ul>
                         )}
+                        <span className="ed-linkphrase ed-linkext-t">{L.linkExt}</span>
+                        <input
+                          type="url"
+                          dir="ltr"
+                          inputMode="url"
+                          placeholder={L.linkExtUrl}
+                          value={extUrl}
+                          onChange={(e) => setExtUrl(e.target.value)}
+                        />
+                        <input
+                          type="text"
+                          placeholder={L.linkExtLabel}
+                          value={extLabel}
+                          onChange={(e) => setExtLabel(e.target.value)}
+                        />
+                        <button
+                          type="button"
+                          className="ed-linkext-ok"
+                          disabled={!/^https?:\/\/\S+$/i.test(extUrl.trim()) || !extLabel.trim()}
+                          onClick={() => {
+                            const t = extLabel.trim();
+                            editRow(setSteps, g.id, r.id, { link: { slug: "", title: t, title_he: L.isHe ? t : null, url: extUrl.trim() } });
+                            setExtUrl("");
+                            setExtLabel("");
+                            setLinkOpen(null);
+                          }}
+                        >
+                          {L.linkExtOk}
+                        </button>
                       </div>
                     )}
                     {r.link && (
                       <div className="ed-linkchip">
                         <span>
-                          {L.linkPhrase} <b>«&nbsp;{(L.isHe && r.link.title_he) || r.link.title}&nbsp;»</b>
+                          {r.link.url ? "↗" : L.linkPhrase} <b>«&nbsp;{(L.isHe && r.link.title_he) || r.link.title}&nbsp;»</b>
                         </span>
                         <button type="button" aria-label={L.linkRemove} title={L.linkRemove} onClick={() => editRow(setSteps, g.id, r.id, { link: null })}>
                           {CROSS}
