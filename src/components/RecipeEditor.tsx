@@ -349,11 +349,14 @@ export default function RecipeEditor({
   const lastSlug = useRef<string | null>(null);
   const [previewNonce, setPreviewNonce] = useState(0);
   // ---- IA : écrire la recette à partir d'une photo (nouvelle recette, admin)
-  const [imp, setImp] = useState<"closed" | "form" | "reading" | "polish">("closed");
+  const [imp, setImp] = useState<"closed" | "form" | "ask" | "reading" | "polish">("closed");
   const [impFile, setImpFile] = useState<File | null>(null);
   const [impUrl, setImpUrl] = useState<string | null>(null);
   const [impNotes, setImpNotes] = useState("");
   const [impMsg, setImpMsg] = useState("");
+  const [impMode, setImpMode] = useState<"photo" | "voice">("photo");
+  const [impText, setImpText] = useState(""); // recette dictée
+  const [impQ, setImpQ] = useState<{ qs: string[]; i: number; answers: { q: string; a: string }[]; cur: string } | null>(null);
   const [pendingRun, setPendingRun] = useState(false);
   // dictée vocale des directives (Web Speech API : Chrome, Edge, Safari)
   type Rec = { lang: string; interimResults: boolean; continuous: boolean; onresult: ((ev: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null; onend: (() => void) | null; onerror: (() => void) | null; start: () => void; stop: () => void };
@@ -365,7 +368,7 @@ export default function RecipeEditor({
     } catch {}
     setListening(false);
   };
-  const toggleMic = () => {
+  const toggleMic = (cur: string = impNotes, put: (v: string) => void = setImpNotes) => {
     if (listening) {
       stopMic();
       return;
@@ -381,11 +384,11 @@ export default function RecipeEditor({
     r.lang = "fr-FR";
     r.interimResults = true;
     r.continuous = true;
-    const base = impNotes.trim();
+    const base = cur.trim();
     r.onresult = (ev) => {
       let t = "";
       for (let i = 0; i < ev.results.length; i++) t += ev.results[i][0].transcript;
-      setImpNotes(((base ? base + " " : "") + t.trim()).slice(0, 600));
+      put(((base ? base + " " : "") + t.trim()).slice(0, 6000));
     };
     r.onend = () => setListening(false);
     r.onerror = () => setListening(false);
@@ -1065,23 +1068,23 @@ export default function RecipeEditor({
       };
       img.src = u;
     });
-  const runImport = async () => {
-    if (!impFile) return;
+  const runImport = async (answers: { q: string; a: string }[] = []) => {
+    if (impMode === "photo" ? !impFile : !impText.trim()) return;
     if (!account) {
       setNeedLogin(true);
       return;
     }
     const hasContent = title.trim() || ings.some((g) => g.rows.some((r) => r.text.trim())) || steps.some((g) => g.rows.some((r) => r.text.trim()));
-    if (hasContent && !window.confirm("L'IA va remplacer ce que vous avez déjà écrit dans cette recette. Continuer ?")) return;
+    if (!answers.length && hasContent && !window.confirm("L'IA va remplacer ce que vous avez déjà écrit dans cette recette. Continuer ?")) return;
     stopMic();
     setImp("reading");
     setImpMsg("");
     try {
-      const image = await shrinkImage(impFile);
+      const image = impMode === "photo" && impFile ? await shrinkImage(impFile) : undefined;
       const r = await fetch("/api/ai/import-photo", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ image, notes: impNotes, categories: L.categories }),
+        body: JSON.stringify({ image, text: impMode === "voice" ? impText : undefined, answers, notes: impMode === "photo" ? impNotes : "", categories: L.categories }),
       });
       const d = await r.json().catch(() => ({}));
       if (!r.ok) {
@@ -1098,8 +1101,14 @@ export default function RecipeEditor({
         setImp("form");
         return;
       }
-      type Imp = { title: string; desc: string; tip: string; servings: number | null; prep_min: number | null; cook_min: number | null; rest_min: number | null; difficulty: string; categories: string[]; ings: { name: string; rows: { text: string; note: string }[] }[]; steps: { name: string; rows: { text: string; note: string }[] }[]; remarks: string };
+      type Imp = { questions?: string[]; title: string; desc: string; tip: string; servings: number | null; prep_min: number | null; cook_min: number | null; rest_min: number | null; difficulty: string; categories: string[]; ings: { name: string; rows: { text: string; note: string }[] }[]; steps: { name: string; rows: { text: string; note: string }[] }[]; remarks: string };
       const x = d as Imp;
+      if (impMode === "voice" && !answers.length && Array.isArray(x.questions) && x.questions.length) {
+        // il manque des informations : l'IA pose ses questions, une par une
+        setImpQ({ qs: x.questions.slice(0, 4), i: 0, answers: [], cur: "" });
+        setImp("ask");
+        return;
+      }
       const tm = (n: number | null): Time => (!n ? { h: "", m: "" } : { h: n >= 60 ? String(Math.floor(n / 60)) : "", m: n % 60 ? String(n % 60) : "" });
       const grp = (gs: Imp["ings"]): Group[] => {
         const out = gs.filter((g) => g.rows.length).map((g) => ({ id: newId(), name: g.name, rows: g.rows.map((rw) => ({ id: newId(), text: rw.text, note: rw.note || null })) }));
@@ -1136,6 +1145,9 @@ export default function RecipeEditor({
       setImp("closed");
       pickImpFile(null);
       setImpNotes("");
+      setImpText("");
+      setImpQ(null);
+      setImpMode("photo");
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [imp, previewOpen]);
@@ -1371,7 +1383,94 @@ export default function RecipeEditor({
         createPortal(
           <div className="lg-back" role="dialog" aria-modal="true" aria-label="Recette depuis une photo">
             <div className="lg-modal imp-simple">
-              {imp === "form" ? (
+              {imp === "ask" && impQ ? (
+                <>
+                  <div className="wiz-step">
+                    Question {impQ.i + 1} / {impQ.qs.length}
+                  </div>
+                  <h3 className="serif imp-q">{impQ.qs[impQ.i]}</h3>
+                  <div className="imp-notes-wrap">
+                    <textarea
+                      className="imp-notes"
+                      rows={2}
+                      autoFocus
+                      aria-label="Votre réponse"
+                      placeholder={listening ? "Je vous écoute…" : "Votre réponse"}
+                      value={impQ.cur}
+                      onChange={(ev) => setImpQ({ ...impQ, cur: ev.target.value })}
+                    />
+                    <button type="button" className={listening ? "imp-mic on" : "imp-mic"} onClick={() => toggleMic(impQ.cur, (v) => setImpQ((q) => (q ? { ...q, cur: v } : q)))} aria-label="Dicter la réponse" title="Dicter la réponse">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <rect x="9" y="3" width="6" height="11" rx="3" />
+                        <path d="M5 11a7 7 0 0 0 14 0M12 18v3" />
+                      </svg>
+                    </button>
+                  </div>
+                  <div className="lg-actions">
+                    <button
+                      type="button"
+                      className="pbtn primary"
+                      disabled={!impQ.cur.trim()}
+                      onClick={() => {
+                        stopMic();
+                        const answers = [...impQ.answers, { q: impQ.qs[impQ.i], a: impQ.cur.trim() }];
+                        if (impQ.i + 1 < impQ.qs.length) setImpQ({ ...impQ, i: impQ.i + 1, answers, cur: "" });
+                        else {
+                          setImpQ(null);
+                          runImport(answers);
+                        }
+                      }}
+                    >
+                      {impQ.i + 1 < impQ.qs.length ? "Continuer" : "Écrire la recette"}
+                    </button>
+                    <button
+                      type="button"
+                      className="lg-stay"
+                      onClick={() => {
+                        stopMic();
+                        const answers = [...impQ.answers, { q: impQ.qs[impQ.i], a: "(non précisé)" }];
+                        if (impQ.i + 1 < impQ.qs.length) setImpQ({ ...impQ, i: impQ.i + 1, answers, cur: "" });
+                        else {
+                          setImpQ(null);
+                          runImport(answers);
+                        }
+                      }}
+                    >
+                      Passer cette question
+                    </button>
+                  </div>
+                </>
+              ) : imp === "form" && impMode === "voice" ? (
+                <>
+                  <h3 className="serif">Dicter la recette</h3>
+                  <div className="imp-notes-wrap">
+                    <textarea
+                      className="imp-notes imp-dict"
+                      rows={6}
+                      maxLength={6000}
+                      aria-label="Recette dictée"
+                      placeholder={listening ? "Je vous écoute…" : "Ingrédients et ce que vous avez fait"}
+                      value={impText}
+                      onChange={(ev) => setImpText(ev.target.value)}
+                    />
+                    <button type="button" className={listening ? "imp-mic on" : "imp-mic"} onClick={() => toggleMic(impText, setImpText)} aria-label="Dicter la recette" title="Dicter la recette">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <rect x="9" y="3" width="6" height="11" rx="3" />
+                        <path d="M5 11a7 7 0 0 0 14 0M12 18v3" />
+                      </svg>
+                    </button>
+                  </div>
+                  {impMsg && <p className="lg-err">{impMsg}</p>}
+                  <div className="lg-actions">
+                    <button type="button" className="pbtn primary" disabled={!impText.trim()} onClick={() => runImport()}>
+                      Écrire la recette
+                    </button>
+                    <button type="button" className="lg-stay" onClick={() => { stopMic(); setImpMode("photo"); }}>
+                      Retour
+                    </button>
+                  </div>
+                </>
+              ) : imp === "form" ? (
                 <>
                   <h3 className="serif">Recette depuis une photo</h3>
                   {impUrl ? (
@@ -1394,7 +1493,7 @@ export default function RecipeEditor({
                       value={impNotes}
                       onChange={(ev) => setImpNotes(ev.target.value)}
                     />
-                    <button type="button" className={listening ? "imp-mic on" : "imp-mic"} onClick={toggleMic} aria-label={listening ? "Arrêter la dictée" : "Dicter les directives"} title={listening ? "Arrêter la dictée" : "Dicter les directives"}>
+                    <button type="button" className={listening ? "imp-mic on" : "imp-mic"} onClick={() => toggleMic()} aria-label={listening ? "Arrêter la dictée" : "Dicter les directives"} title={listening ? "Arrêter la dictée" : "Dicter les directives"}>
                       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                         <rect x="9" y="3" width="6" height="11" rx="3" />
                         <path d="M5 11a7 7 0 0 0 14 0M12 18v3" />
@@ -1403,8 +1502,11 @@ export default function RecipeEditor({
                   </div>
                   {impMsg && <p className="lg-err">{impMsg}</p>}
                   <div className="lg-actions">
-                    <button type="button" className="pbtn primary" disabled={!impFile} onClick={runImport}>
+                    <button type="button" className="pbtn primary" disabled={!impFile} onClick={() => runImport()}>
                       Écrire la recette
+                    </button>
+                    <button type="button" className="imp-voice-opt" onClick={() => { stopMic(); setImpMsg(""); setImpMode("voice"); }}>
+                      🎙 Ou dicter la recette à voix haute
                     </button>
                     <button type="button" className="lg-stay" onClick={() => { stopMic(); setImp("closed"); pickImpFile(null); }}>
                       Annuler
@@ -1423,7 +1525,7 @@ export default function RecipeEditor({
                 </>
               ) : (
                 <>
-                  <h3 className="serif">{imp === "reading" ? "Lecture de la photo…" : "Correction et traduction…"}</h3>
+                  <h3 className="serif">{imp === "reading" ? (impMode === "voice" ? "Rédaction de la recette…" : "Lecture de la photo…") : "Correction et traduction…"}</h3>
                   <div className="lg-spin" aria-hidden="true" />
                 </>
               )}

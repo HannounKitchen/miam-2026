@@ -1635,3 +1635,8 @@ html.embed .recipe{padding-top:18px;padding-bottom:110px}
 .imp-simple .imp-notes{background:var(--cream);margin-bottom:14px}
 
 .wiz-modal .wiz-photo{display:flex;width:100%;justify-content:center;cursor:pointer;margin:10px 0 16px}
+
+.imp-simple .imp-dict{min-height:150px;padding-bottom:50px;margin-bottom:14px}
+.imp-q{font-size:21px;line-height:1.3}
+.imp-voice-opt{border:1px dashed #e0c19c;background:#fffaf4;color:var(--accent-deep);border-radius:999px;padding:11px 14px;font:inherit;font-weight:600;font-size:14px;cursor:pointer}
+.imp-voice-opt:hover{background:#fff1e0;border-color:var(--accent)}
