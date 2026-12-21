@@ -1352,19 +1352,24 @@ export default function RecipeEditor({
                   {s === "photo" && (
                     <>
                       <h3 className="serif">Photo du plat</h3>
-                      <p>Facultatif : sans photo, l&apos;image « Photo à venir » se met automatiquement.</p>
-                      {photo && (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img className="imp-thumb" src={photo} alt="Photo du plat" />
-                      )}
-                      <label className="pbtn imp-photo wiz-photo">
-                        {photo ? "Changer la photo du plat" : "Importer ou prendre une photo du plat"}
+                      <label className={photo ? "wiz-drop has" : "wiz-drop"}>
+                        {photo ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img src={photo} alt="Photo du plat" />
+                        ) : (
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                            <path d="M4 8h3l1.5-2h7L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z" />
+                            <circle cx="12" cy="13.5" r="3.5" />
+                          </svg>
+                        )}
+                        <span className="wiz-drop-btn">{photo ? "Changer la photo" : "Importer ou prendre une photo du plat"}</span>
                         <input type="file" accept="image/*" hidden onChange={onFile} />
                       </label>
+                      <p className="wiz-hint">Facultatif : sans photo, « Photo à venir » s&apos;affiche.</p>
                     </>
                   )}
                   <div className="lg-actions">
-                    <button type="button" className="pbtn primary" disabled={!wizValid(s)} onClick={wizNext}>
+                    <button type="button" className={s === "photo" && !photo ? "pbtn" : "pbtn primary"} disabled={!wizValid(s)} onClick={wizNext}>
                       {s === "photo" && !photo ? "Passer (Photo à venir)" : wiz.i + 1 < n ? "Continuer" : "Terminer"}
                     </button>
                     <button type="button" className="lg-stay" onClick={() => { setWiz(null); setImp("closed"); }}>
