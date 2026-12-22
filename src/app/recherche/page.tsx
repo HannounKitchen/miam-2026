@@ -38,12 +38,6 @@ export default async function SearchPage({
         initialQuery={q}
         labels={{
           placeholder: he ? "שם מנה, מרכיב, חג…" : "Nom de recette, ingrédient, fête…",
-          filter: he ? "סינון" : "Filtrer",
-          all: he ? "הכול" : "Tout",
-          quick: he ? "פחות מ-30 דק׳" : "Moins de 30 min",
-          easy: he ? "קל" : "Facile",
-          holiday: he ? "לחג" : "Pour une fête",
-          sort: he ? "מיון: החדשים ביותר" : "Trier : les plus récentes",
           recipes: he ? "מתכונים" : "recettes",
           empty: he ? "אין תוצאות." : "Aucun résultat.",
           featured: he ? "מומלץ" : "Coup de cœur",

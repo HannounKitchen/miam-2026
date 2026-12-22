@@ -1,4 +1,5 @@
 import { fuzzyAisle, phraseAisle, wordAisle } from "@/lib/aisleWords";
+import { heAisle, isHe } from "@/lib/shoppingHe";
 
 export type Aisle = "produce" | "fresh" | "meat" | "grocery" | "home" | "bakery" | "other";
 
@@ -26,6 +27,7 @@ const RULES: [Aisle, RegExp][] = [
 
 /** Rayon probable d'un ingrédient, d'après son nom : expressions connues, mots du dictionnaire, mots-clés, puis fautes de frappe. */
 export function aisleOf(name: string): Aisle {
+  if (isHe(name)) return heAisle(name);
   const fromPhrase = phraseAisle(name);
   if (fromPhrase) return fromPhrase;
   const fromWord = wordAisle(name);

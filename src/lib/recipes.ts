@@ -148,6 +148,7 @@ export interface SearchChip {
   slug: string;
   label_fr: string;
   label_he: string | null;
+  type: "course" | "origin" | "holiday" | "other";
 }
 
 /** Index complet pour la recherche instantanée côté client. */
@@ -170,7 +171,7 @@ export async function getSearchIndex(): Promise<{ items: SearchItem[]; chips: Se
 
   type Cat = { slug: string; type: string; name_fr: string; name_he: string | null; display_order: number };
   const byRecipe = new Map<string, Cat[]>();
-  const courseChips = new Map<string, SearchChip & { order: number }>();
+  const chipMap = new Map<string, SearchChip & { order: number }>();
 
   for (const row of (linkRes.data ?? []) as { recipe_id: string; categories: Cat | Cat[] }[]) {
     const cat = Array.isArray(row.categories) ? row.categories[0] : row.categories;
@@ -178,11 +179,12 @@ export async function getSearchIndex(): Promise<{ items: SearchItem[]; chips: Se
     const list = byRecipe.get(row.recipe_id) ?? [];
     list.push(cat);
     byRecipe.set(row.recipe_id, list);
-    if (cat.type === "course" && !courseChips.has(cat.slug)) {
-      courseChips.set(cat.slug, {
+    if (!chipMap.has(cat.slug)) {
+      chipMap.set(cat.slug, {
         slug: cat.slug,
         label_fr: cat.name_fr,
         label_he: cat.name_he,
+        type: cat.type as SearchChip["type"],
         order: cat.display_order ?? 999,
       });
     }
@@ -205,9 +207,12 @@ export async function getSearchIndex(): Promise<{ items: SearchItem[]; chips: Se
     };
   });
 
-  const chips = [...courseChips.values()]
+  // seules les catégories qui ont au moins une recette publiée donnent un filtre
+  const published = new Set(items.flatMap((i) => i.cats));
+  const chips = [...chipMap.values()]
+    .filter((c) => published.has(c.slug))
     .sort((a, b) => a.order - b.order)
-    .map(({ slug, label_fr, label_he }) => ({ slug, label_fr, label_he }));
+    .map(({ slug, label_fr, label_he, type }) => ({ slug, label_fr, label_he, type }));
 
   return { items, chips };
 }

@@ -11,12 +11,6 @@ import { matchScore } from "@/lib/searchMatch";
 
 type Labels = {
   placeholder: string;
-  filter: string;
-  all: string;
-  quick: string;
-  easy: string;
-  holiday: string;
-  sort: string;
   recipes: string;
   empty: string;
   featured: string;
@@ -44,7 +38,36 @@ function diffLabel(d: SearchItem["difficulty"], he: boolean): string {
 
 const FALLBACKS = ["a", "b", "c", "d", "e", "f"];
 
-type Filter = { kind: "all" } | { kind: "cat"; slug: string } | { kind: "quick" } | { kind: "easy" } | { kind: "holiday" };
+type Group = "course" | "time" | "diff" | "holiday" | "origin";
+type Picked = Record<Group, string[]>;
+const NONE: Picked = { course: [], time: [], diff: [], holiday: [], origin: [] };
+const GROUPS: { key: Group; fr: string; he: string }[] = [
+  { key: "course", fr: "Type de plat", he: "סוג מנה" },
+  { key: "time", fr: "Temps total", he: "זמן כולל" },
+  { key: "diff", fr: "Difficulté", he: "רמת קושי" },
+  { key: "holiday", fr: "Fête", he: "חג" },
+  { key: "origin", fr: "Cuisine", he: "מטבח" },
+];
+const FIXED: Partial<Record<Group, { v: string; fr: string; he: string }[]>> = {
+  time: [
+    { v: "30", fr: "≤ 30 min", he: "עד 30 דק׳" },
+    { v: "60", fr: "≤ 1 h", he: "עד שעה" },
+    { v: "120", fr: "≤ 2 h", he: "עד שעתיים" },
+  ],
+  diff: [
+    { v: "facile", fr: "Facile", he: "קל" },
+    { v: "moyen", fr: "Moyen", he: "בינוני" },
+    { v: "difficile", fr: "Difficile", he: "קשה" },
+  ],
+};
+
+/** Dans un même groupe : « ou » ; entre les groupes : « et ». */
+function fits(it: SearchItem, p: Picked): boolean {
+  const any = (l: string[]) => !l.length || l.some((v) => it.cats.includes(v));
+  if (!any(p.course) || !any(p.holiday) || !any(p.origin)) return false;
+  if (p.time.length && !(it.total_min != null && it.total_min <= Math.max(...p.time.map(Number)))) return false;
+  return !p.diff.length || (!!it.difficulty && p.diff.includes(it.difficulty));
+}
 
 export default function SearchExperience({
   items,
@@ -61,7 +84,13 @@ export default function SearchExperience({
 }) {
   const he = lang === "he";
   const [query, setQuery] = useState(initialQuery);
-  const [filter, setFilter] = useState<Filter>({ kind: "all" });
+  const [picked, setPicked] = useState<Picked>(NONE);
+  const count = Object.values(picked).reduce((n, l) => n + l.length, 0);
+  const toggle = (g: Group, v: string) =>
+    setPicked((p) => ({ ...p, [g]: p[g].includes(v) ? p[g].filter((x) => x !== v) : g === "time" ? [v] : [...p[g], v] }));
+  const options = (g: Group) =>
+    FIXED[g]?.map((o) => ({ v: o.v, label: he ? o.he : o.fr })) ??
+    chips.filter((c) => c.type === g).map((c) => ({ v: c.slug, label: (he && c.label_he) || c.label_fr }));
 
   const results = useMemo(() => {
     const q = query.trim();
@@ -72,28 +101,14 @@ export default function SearchExperience({
         if (!sc) return false;
         scores.set(it.id, sc);
       }
-      switch (filter.kind) {
-        case "cat":
-          return it.cats.includes(filter.slug);
-        case "quick":
-          return it.total_min != null && it.total_min <= 30;
-        case "easy":
-          return it.difficulty === "facile";
-        case "holiday":
-          return it.holiday;
-        default:
-          return true;
-      }
+      return fits(it, picked);
     });
     return q ? list.sort((a, b) => (scores.get(b.id) ?? 0) - (scores.get(a.id) ?? 0)) : list;
-  }, [items, query, filter]);
+  }, [items, query, picked]);
 
   useEffect(() => {
     trackSearch(query, results.length);
   }, [query, results.length]);
-
-  const isActive = (f: Filter) =>
-    f.kind === filter.kind && (f.kind !== "cat" || (filter.kind === "cat" && f.slug === filter.slug));
 
   return (
     <>
@@ -115,29 +130,26 @@ export default function SearchExperience({
           )}
         </div>
 
-        <div className="filters">
-          <span className="flabel">{labels.filter}</span>
-          <button className={`chip${isActive({ kind: "all" }) ? " active" : ""}`} onClick={() => setFilter({ kind: "all" })}>
-            {labels.all}
-          </button>
-          {chips.map((c) => (
-            <button
-              key={c.slug}
-              className={`chip${isActive({ kind: "cat", slug: c.slug }) ? " active" : ""}`}
-              onClick={() => setFilter({ kind: "cat", slug: c.slug })}
-            >
-              {he ? c.label_he || c.label_fr : c.label_fr}
-            </button>
-          ))}
-          <button className={`chip${isActive({ kind: "quick" }) ? " active" : ""}`} onClick={() => setFilter({ kind: "quick" })}>
-            ⏱ {labels.quick}
-          </button>
-          <button className={`chip${isActive({ kind: "easy" }) ? " active" : ""}`} onClick={() => setFilter({ kind: "easy" })}>
-            {labels.easy}
-          </button>
-          <button className={`chip${isActive({ kind: "holiday" }) ? " active" : ""}`} onClick={() => setFilter({ kind: "holiday" })}>
-            {labels.holiday}
-          </button>
+        <div className="fgroups">
+          {GROUPS.map((g) => {
+            const opts = options(g.key);
+            if (!opts.length) return null;
+            return (
+              <div className="fgroup" key={g.key}>
+                <span className="flabel">{he ? g.he : g.fr}</span>
+                <div className="fchips">
+                  {opts.map((o) => {
+                    const on = picked[g.key].includes(o.v);
+                    return (
+                      <button key={o.v} type="button" className={`chip${on ? " active" : ""}`} aria-pressed={on} onClick={() => toggle(g.key, o.v)}>
+                        {o.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            );
+          })}
         </div>
       </div>
 
@@ -146,10 +158,11 @@ export default function SearchExperience({
           {results.length} {labels.recipes}
           {query && ` · « ${query} »`}
         </b>
-        <span className="sort">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 6h18M6 12h12M10 18h4" /></svg>
-          {labels.sort}
-        </span>
+        {count > 0 && (
+          <button type="button" className="fclear" onClick={() => setPicked(NONE)}>
+            {he ? `ניקוי הסינון (${count})` : `Effacer les filtres (${count})`}
+          </button>
+        )}
       </div>
 
       {results.length === 0 ? (

@@ -1724,3 +1724,12 @@ button.fab{border:0;font:inherit;padding:0}
   .langtog button{padding:5px 5px}
 }
 @media(max-width:360px){.bar{padding:12px 9px}.bar .logo{font-size:16.5px}.langtog button{padding:4px}.langtog svg{width:22px;height:15px}.langtog .ilflag{width:24px;height:16px}.burger{width:40px;height:40px}}
+
+/* Recherche avancée : filtres par groupes, cumulables */
+.fgroups{display:flex;flex-direction:column;gap:14px;margin-top:18px;text-align:start}
+.fgroup{display:grid;grid-template-columns:110px 1fr;gap:10px;align-items:start}
+.fgroup .flabel{padding-top:8px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.fchips{display:flex;flex-wrap:wrap;gap:8px}
+.fclear{border:0;background:none;font:inherit;font-size:13.5px;font-weight:600;color:var(--accent-deep);cursor:pointer;text-decoration:underline}
+[dir="rtl"] .fgroup .flabel{letter-spacing:0;font-size:14px}
+@media(max-width:760px){.fgroup{grid-template-columns:1fr;gap:6px}.fgroup .flabel{padding-top:0}.fchips .chip{font-size:14px;padding:8px 13px}}

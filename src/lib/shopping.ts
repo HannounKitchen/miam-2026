@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/client";
 import type { Aisle } from "@/lib/aisles";
 import { frName } from "@/lib/frNames";
 import { correctName } from "@/lib/aisleWords";
+import { heNameKey, heUnitKey, isHe, parseManualHe } from "@/lib/shoppingHe";
 
 export type ShopItem = {
   id: string;
@@ -78,13 +79,13 @@ async function loadRemote(uid_: string, listId: string | null): Promise<ShopItem
 const strip = (t: string) => t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 /** Clé d'un nom : sans accents, sans « de / d' / du / des », au singulier. */
 const nameKey = (n: string) =>
-  strip(n)
+  isHe(n) ? heNameKey(n) : strip(n)
     .trim()
     .replace(/^(de la |de l['’]|de |d['’]\s*|du |des )/, "")
     .split(/\s+/)
     .map((w) => w.replace(/[sx]$/, ""))
     .join(" ");
-const unitKey = (u: string) => strip(u).replace(/[.\s]/g, "").replace(/s$/, "");
+const unitKey = (u: string) => isHe(u) ? heUnitKey(u) : strip(u).replace(/[.\s]/g, "").replace(/s$/, "");
 /** « 1 gousse » → { num: 1, unit: "gousse" } ; null si ce n'est pas un nombre simple (« quelques », « 2-3 »…). */
 function parseQty(q: string): { num: number; unit: string } | null {
   const m = q.trim().match(/^(\d+(?:[.,]\d+)?)(?:\s*\/\s*(\d+))?\s*(.*)$/);
@@ -123,6 +124,7 @@ const UNITS =
 /** Saisie rapide : « 3 carottes », « 200 g de farine » → quantité, unité, nom. */
 export function parseManual(text: string): { name: string; quantity: string; unit: string } {
   const t = text.trim();
+  if (isHe(t)) return parseManualHe(t);
   const m = t.match(/^(\d+(?:[.,]\d+)?(?:\s*\/\s*\d+)?)\s*(.*)$/);
   const cap = (x: string) => {
     const c = correctName(x);
