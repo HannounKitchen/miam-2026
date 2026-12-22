@@ -32,7 +32,7 @@ export default function HomeFavorites({ lang }: { lang: "fr" | "he" }) {
   if (!ready || ids.size === 0 || list.length === 0) return null;
 
   return (
-    <section className="hfav" aria-label={he ? "המתכונים המועדפים שלי" : "Mes recettes favorites"}>
+    <section className="hfav favs" aria-label={he ? "המתכונים המועדפים שלי" : "Mes recettes favorites"}>
       <div className="hfav-head">
         <h2 className="serif">{he ? "המתכונים המועדפים שלי" : "Mes recettes favorites"}</h2>
         <Link href="/mes-favoris">{he ? `לכל המועדפים (${ids.size})` : `Tout voir (${ids.size})`} →</Link>
@@ -40,7 +40,7 @@ export default function HomeFavorites({ lang }: { lang: "fr" | "he" }) {
       <div className="hfav-grid">
         {list.map((c) => (
           <Link key={c.id} href={`/recettes/${c.slug}`} className="hfav-box" title={c.title} aria-label={c.title}>
-            <span className="hfav-ph">{c.cover && <Image src={c.cover} alt="" width={160} height={160} sizes="(max-width:760px) 30vw, 44px" />}</span>
+            <span className="hfav-ph">{c.cover && <Image src={c.cover} alt="" width={300} height={300} sizes="(max-width:760px) 33vw, 44px" />}</span>
             <span className="hfav-t">{c.title}</span>
           </Link>
         ))}

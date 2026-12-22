@@ -1707,12 +1707,6 @@ button.fab{border:0;font:inherit;padding:0}
 }
 @media(max-width:760px){.foot-top{gap:14px;justify-content:space-around}}
 /* Dernières recettes vues */
-.hrec-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
-.hrec-box{display:flex;flex-direction:column;gap:6px;min-width:0}
-.hrec-ph{display:block;aspect-ratio:4/3;border-radius:12px;overflow:hidden;background:var(--accent-soft);border:1px solid var(--line)}
-.hrec-ph img{width:100%;height:100%;object-fit:cover;display:block}
-.hrec-t{font-size:13px;font-weight:500;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-@media(max-width:760px){.hrec-grid{grid-template-columns:repeat(3,1fr);gap:8px}.hrec-t{font-size:12px}}
 /* Petits téléphones : tout le bandeau doit tenir */
 @media(max-width:430px){
   .bar{gap:4px;padding:12px 12px}
@@ -1786,3 +1780,22 @@ label.pbtn{cursor:pointer}
 .td-sort div:nth-child(2) span{animation-delay:.25s}.td-sort div:nth-child(3) span{animation-delay:.5s}
 /* Très petits écrans (320 px) : le bandeau ne doit jamais dépasser */
 @media(max-width:340px){.bar{gap:2px;padding:12px 7px}.bar .right{gap:3px}.bar .logo{font-size:15px}.searchbtn{padding:9px}.burger{width:38px;height:38px}.langtog{padding:3px}.langtog button{padding:4px 3px}}
+
+/* Accueil : « Vu récemment » (vert) et « Favorites » (pêche), grandes photos serrées */
+.hfav.recent,.hfav.favs{border-radius:20px;padding:14px;border:1px solid}
+.hfav.recent{background:#e9eedf;border-color:#d6dec5}
+.hfav.favs{background:#fbe9da;border-color:#f1d6bd}
+.hfav.recent h2{color:#47562f}
+.hfav.favs h2{color:#8c4216}
+.hrec-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.hrec-box{display:block;min-width:0}
+.hrec-ph{display:block;aspect-ratio:1/1;border-radius:13px;overflow:hidden;background:rgba(255,255,255,.6);box-shadow:0 6px 14px -9px rgba(60,35,10,.55)}
+.hrec-ph img{width:100%;height:100%;object-fit:cover;display:block}
+@media(max-width:760px){
+  .hfav.recent,.hfav.favs{margin-inline:-12px;padding:12px 7px 7px}
+  .hfav.recent .hfav-head,.hfav.favs .hfav-head{padding:0 6px}
+  .hrec-grid,.hfav.favs .hfav-grid{grid-template-columns:repeat(3,1fr);gap:5px}
+  .hfav.favs .hfav-box{border:0;border-radius:13px;box-shadow:0 6px 14px -9px rgba(60,35,10,.55)}
+}
+/* téléphone : pas de cadre « survol » qui reste après un toucher */
+@media(hover:none){.hfav-box:hover{border-color:var(--line);transform:none}}
