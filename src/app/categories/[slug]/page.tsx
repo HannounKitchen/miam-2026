@@ -28,6 +28,7 @@ export async function generateMetadata({
   if (!cat) return { title: "Catégorie introuvable — Hannoun's Kitchen" };
   const name = pick(cat.name_fr, cat.name_he, lang);
   return {
+    alternates: { canonical: `/categories/${slug}` },
     title: `${name} — Hannoun's Kitchen`,
     description:
       lang === "he"

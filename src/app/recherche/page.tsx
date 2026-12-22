@@ -6,6 +6,7 @@ import SearchExperience from "@/components/SearchExperience";
 export async function generateMetadata(): Promise<Metadata> {
   const lang = await getLang();
   return {
+    alternates: { canonical: "/recherche" },
     title: lang === "he" ? "חיפוש — Hannoun's Kitchen" : "Rechercher — Hannoun's Kitchen",
     description:
       lang === "he"

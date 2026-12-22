@@ -20,6 +20,9 @@ import TourButton from "@/components/TourButton";
 import { mergeHolidays } from "@/lib/holidays";
 import { categoryIcon } from "@/lib/categoryIcons";
 
+// adresse officielle de la page (le reste des métadonnées vient du layout)
+export const metadata = { alternates: { canonical: "/" } };
+
 export default async function Home() {
   const lang = await getLang();
   const s = uiStrings(lang);

@@ -24,7 +24,6 @@ export async function generateMetadata(): Promise<Metadata> {
     description,
     applicationName: "Hannoun's Kitchen",
     keywords: ["Hannoun's Kitchen", "Miam Hannoun", "recettes casher", "cuisine séfarade", "cuisine ashkénaze", "recettes de famille"],
-    alternates: { canonical: "/" },
     openGraph: {
       type: "website",
       siteName: "Hannoun's Kitchen",

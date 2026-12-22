@@ -11,6 +11,7 @@ import type { CategoryType } from "@/lib/types";
 export async function generateMetadata(): Promise<Metadata> {
   const lang = await getLang();
   return {
+    alternates: { canonical: "/categories" },
     title:
       lang === "he"
         ? "קטגוריות — Hannoun's Kitchen"

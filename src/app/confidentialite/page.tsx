@@ -4,6 +4,7 @@ import { getLang } from "@/lib/i18n";
 export async function generateMetadata(): Promise<Metadata> {
   const lang = await getLang();
   return {
+    alternates: { canonical: "/confidentialite" },
     title: lang === "he" ? "מדיניות פרטיות — Hannoun's Kitchen" : "Confidentialité — Hannoun's Kitchen",
     description:
       lang === "he"
