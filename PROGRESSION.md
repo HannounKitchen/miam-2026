@@ -4,7 +4,8 @@
 `████████████████████░░░░` 84 %
 
 > **22 déc. 2026** : grosse liste de retours traitée et mise en ligne (page recette, nutrition, menu, pied de page, bouton de recherche, recette aléatoire, « Vu récemment », recherche avancée cumulable, courses en hébreu, photo de profil, recadrage, connexion par code, slider programmé, gestion des admins, visite guidée).
-> **Noam doit** : (1) lancer `supabase/migrations/0026_equipe_photos_sauce.sql` ; (2) ajouter `{{ .Token }}` dans les e-mails Supabase (Magic Link + Confirm signup) pour la connexion par code ; (3) vérifier les portions du brownie aux noix (4 ?).
+> SQL 0026 lancé. Images Vercel conservées 1 an (alerte quota à 75 % : à recontrôler dans quelques jours, Vercel → Usage).
+> **Noam doit** : (2) ajouter `{{ .Token }}` dans les e-mails Supabase (Magic Link + Confirm signup) pour la connexion par code ; (3) vérifier les portions du brownie aux noix (4 ?).
 > **Prochaine action** : tests de Noam sur téléphone et en admin (écrans non testables sans connexion).
 
 > ⚠️ **21 déc. 2026 — état** : recettes françaises ET hébreu écrites dans Supabase (lots lancés). **Nouveau : dictionnaire de cuisine** (mots expliqués automatiquement : bulle au toucher + petite ligne à la 1re occurrence) — code poussé ; **Noam doit lancer `0020_dictionnaire.sql`** puis `nettoyage-explications.sql` (retire les 11 anciennes explications). Reste : 48 descriptions, 24 photos.
