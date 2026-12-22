@@ -4,6 +4,8 @@ import { redirect } from "next/navigation";
 import { getLang } from "@/lib/i18n";
 import { getAccount, isAdmin } from "@/lib/auth";
 import AccountName from "@/components/AccountName";
+import AccountAvatar from "@/components/AccountAvatar";
+import LangToggle from "@/components/LangToggle";
 import AppsPanel from "@/components/AppsPanel";
 import { todoistConfigured, todoistToken } from "@/lib/todoist";
 
@@ -97,7 +99,6 @@ export default async function GestionComptePage({
           <section className="acct-card" id="profil">
             <div className="acct-ttl">{T.profil}</div>
             <div className="acct-row">
-              <span className="ravatar">{(shown[0] ?? "?").toUpperCase()}</span>
               <span className="rinfo">
                 <b>{shown}</b>
                 <small>
@@ -110,6 +111,7 @@ export default async function GestionComptePage({
                 <Link className="pbtn primary" href="/admin">{he ? "ניהול האתר" : "Administration"}</Link>
               )}
             </div>
+            <AccountAvatar userId={account.id} initial={account.avatar} letter={(shown[0] ?? "?").toUpperCase()} he={he} />
             <AccountName
               userId={account.id}
               initial={account.name ?? ""}
@@ -130,7 +132,7 @@ export default async function GestionComptePage({
             <div className="acct-row">
               <span className="rinfo">
                 <b>{he ? "התחברות ללא סיסמה" : "Connexion sans mot de passe"}</b>
-                <small>{he ? "בכל כניסה נשלח אליכם קישור באימייל." : "À chaque connexion, un lien vous est envoyé par e-mail."}</small>
+                <small>{he ? "בכל כניסה נשלח אליכם קוד באימייל." : "À chaque connexion, un code vous est envoyé par e-mail."}</small>
               </span>
               <form action="/auth/signout" method="post">
                 <button type="submit" className="pbtn">{he ? "התנתקות" : "Se déconnecter"}</button>
@@ -167,11 +169,12 @@ export default async function GestionComptePage({
 
           <section className="acct-card" id="pref">
             <div className="acct-ttl">{T.pref}</div>
-            <Row
-              b={he ? "שפת האתר" : "Langue du site"}
-              s={he ? "מחליפים בלחיצה על FR / עברית בראש הדף." : "Changez-la avec FR / עברית en haut de page."}
-              action={he ? "בראש הדף" : "En haut de page"}
-            />
+            <div className="acct-row">
+              <span className="rinfo">
+                <b>{he ? "שפת האתר" : "Langue du site"}</b>
+              </span>
+              <LangToggle lang={lang} />
+            </div>
           </section>
         </div>
       </div>

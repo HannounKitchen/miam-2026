@@ -13,6 +13,7 @@ import { missingForPublish } from "@/lib/recipeRules";
 import { frSig, outAsIn, polishIn, type PolishOut } from "@/lib/aiPolish";
 import type { EditorInitial } from "@/lib/editorInitial";
 import { uploadPhoto } from "@/lib/photoUpload";
+import ImageCrop from "@/components/ImageCrop";
 import PhotoWeight from "./PhotoWeight";
 
 export type EditorLabels = {
@@ -351,6 +352,7 @@ export default function RecipeEditor({
   // ---- IA : écrire la recette à partir d'une photo (nouvelle recette, admin)
   const [imp, setImp] = useState<"closed" | "form" | "ask" | "reading" | "polish">("closed");
   const [impFile, setImpFile] = useState<File | null>(null);
+  const [crop, setCrop] = useState<File | null>(null);
   const [impUrl, setImpUrl] = useState<string | null>(null);
   const [impNotes, setImpNotes] = useState("");
   const [impMsg, setImpMsg] = useState("");
@@ -610,6 +612,11 @@ export default function RecipeEditor({
   const onFile = (e: React.ChangeEvent<HTMLInputElement>) => {
     const f = e.target.files?.[0];
     if (!f) return;
+    e.target.value = ""; // permet de rechoisir la même photo
+    setCrop(f);
+  };
+  const useCropped = (f: File) => {
+    setCrop(null);
     if (photo) URL.revokeObjectURL(photo);
     const u = URL.createObjectURL(f);
     files.current.set(u, f);
@@ -1661,6 +1668,7 @@ export default function RecipeEditor({
             </label>
           </div>
         </div>
+        {crop && <ImageCrop file={crop} he={L.isHe} onDone={useCropped} onCancel={() => setCrop(null)} />}
         {photo && <PhotoWeight src={photo} he={L.isHe} />}
         {photo && (
           <button type="button" className="ed-photo-rm" onClick={() => setPhoto(null)}>

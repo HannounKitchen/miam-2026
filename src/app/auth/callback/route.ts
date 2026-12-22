@@ -9,8 +9,13 @@ export async function GET(request: NextRequest) {
   const next = raw.startsWith("/") && !raw.startsWith("//") ? raw : "/"; // pas de redirection vers un autre site
   if (code) {
     const sb = await createClient();
-    const { error } = await sb.auth.exchangeCodeForSession(code);
-    if (!error) return NextResponse.redirect(`${origin}${next}`);
+    const { data, error } = await sb.auth.exchangeCodeForSession(code);
+    if (!error) {
+      const res = NextResponse.redirect(`${origin}${next}`);
+      const l = data.user?.user_metadata?.hk_lang;
+      if (l === "fr" || l === "he") res.cookies.set("hk_lang", l, { path: "/", maxAge: 31536000, sameSite: "lax" });
+      return res;
+    }
   }
   return NextResponse.redirect(`${origin}/connexion?erreur=1`);
 }

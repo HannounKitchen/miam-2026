@@ -92,7 +92,7 @@ export function recipeToInitial(r: RecipeRow, cats: { slug: string; type: string
     fetes: cats.filter((c) => c.type === "holiday").map((c) => c.slug),
     origins: cats.filter((c) => c.type === "origin").map((c) => c.slug),
     tip: r.tip_fr ?? "",
-    photo: r.cover_image,
+    photo: r.cover_image && !r.cover_image.includes("photo-a-venir") ? r.cover_image : null,
     ings: ings.length ? ings : [{ id: id++, name: "", rows: [{ id: id++, text: "" }] }],
     steps: steps.length ? steps : [{ id: id++, name: "", rows: [{ id: id++, text: "" }] }],
   };

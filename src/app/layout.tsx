@@ -119,7 +119,7 @@ export default async function RootLayout({
           lang={lang}
           s={season ? { ...s, "season.pourim": season } : s}
           seasonHref={slider?.category ? `/categories/${slider.category}` : "/categories"}
-          account={account ? { name: account.name, email: account.email, role: account.role } : null}
+          account={account ? { name: account.name, email: account.email, role: account.role, avatar: account.avatar } : null}
         />
         {children}
         <SiteFooter s={s} />

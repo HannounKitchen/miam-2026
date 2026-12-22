@@ -14,7 +14,7 @@ const SearchIcon = () => (
   </svg>
 );
 
-export type HeaderAccount = { name: string | null; email: string | null; role: string } | null;
+export type HeaderAccount = { name: string | null; email: string | null; role: string; avatar?: string | null } | null;
 
 export default function SiteHeader({
   lang,
@@ -88,10 +88,15 @@ export default function SiteHeader({
             />
             <LangToggle lang={lang} />
             <Link className="avatar" href={account ? "/gestion-compte" : "/connexion"} title={account ? shown : s["drawer.signIn"]}>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <circle cx="12" cy="8" r="4" />
-                <path d="M4 20c0-4 4-6 8-6s8 2 8 6" />
-              </svg>
+              {account?.avatar ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={account.avatar} alt="" referrerPolicy="no-referrer" />
+              ) : (
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <circle cx="12" cy="8" r="4" />
+                  <path d="M4 20c0-4 4-6 8-6s8 2 8 6" />
+                </svg>
+              )}
             </Link>
             <button className="burger" aria-label={s["menu.title"]} onClick={() => setOpen(true)}>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
@@ -209,7 +214,14 @@ export default function SiteHeader({
         {account ? (
           <>
             <Link className="acct" href="/gestion-compte" onClick={close}>
-              <div className="av">{initial}</div>
+              <div className="av">
+                {account.avatar ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={account.avatar} alt="" referrerPolicy="no-referrer" />
+                ) : (
+                  initial
+                )}
+              </div>
               <div>
                 <b>{shown}</b>
                 <small>{admin ? (he ? "מנהל/ת" : "Administrateur") : he ? "ניהול החשבון" : "Gestion du compte"}</small>

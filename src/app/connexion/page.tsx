@@ -40,17 +40,20 @@ export default async function LoginPage({
         linkError={sp.erreur === "1"}
         labels={{
           email: he ? "כתובת אימייל" : "Votre adresse e-mail",
-          send: he ? "שלחו לי קישור התחברות" : "Recevoir mon lien de connexion",
+          send: he ? "שלחו לי קוד התחברות" : "Recevoir mon code de connexion",
           sending: he ? "שולח…" : "Envoi…",
           sentTitle: he ? "בדקו את תיבת הדואר" : "Vérifiez votre boîte mail",
           sentBody: he
-            ? "שלחנו קישור התחברות אל {email}. לחצו עליו כדי להיכנס — בלי סיסמה."
-            : "Nous avons envoyé un lien de connexion à {email}. Cliquez dessus pour entrer — sans mot de passe.",
+            ? "שלחנו קוד אל {email}. הקלידו אותו כאן — בלי סיסמה."
+            : "Nous avons envoyé un e-mail à {email}. Saisissez ici le code reçu — sans mot de passe.",
           other: he ? "אימייל אחר" : "Utiliser une autre adresse",
           google: he ? "המשך עם Google" : "Continuer avec Google",
           or: he ? "או עם" : "Ou avec",
-          error: he ? "לא הצלחנו לשלוח את הקישור. נסו שוב בעוד רגע." : "Impossible d'envoyer le lien. Réessayez dans un instant.",
+          error: he ? "לא הצלחנו לשלוח את הקוד. נסו שוב בעוד רגע." : "Impossible d'envoyer le code. Réessayez dans un instant.",
           errorLink: he ? "הקישור פג תוקף או כבר נוצל. בקשו קישור חדש." : "Ce lien a expiré ou a déjà servi. Demandez-en un nouveau.",
+          codeLabel: he ? "הקוד שקיבלתם" : "Code reçu par e-mail",
+          codeGo: he ? "כניסה" : "Valider le code",
+          codeBad: he ? "קוד שגוי או שפג תוקפו." : "Code incorrect ou expiré.",
           privacy: he
             ? "בלי סיסמה. Google משמש רק לזיהוי. לפרטים: מדיניות הפרטיות."
             : "Pas de mot de passe. Google ne sert qu'à vous identifier. Détails : politique de confidentialité.",

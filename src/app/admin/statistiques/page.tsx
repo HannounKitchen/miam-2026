@@ -48,7 +48,8 @@ const DEV: Record<string, string> = { mobile: "Téléphone", desktop: "Ordinateu
 /** Évolution par rapport à la période précédente de même durée. */
 function Delta({ cur, prev }: { cur: number; prev?: number | null }) {
   if (prev == null) return null;
-  if (prev === 0) return <em className="dl flat">{cur > 0 ? "nouveau" : "="}</em>;
+  // rien sur la période précédente (ex. tôt le matin) : la flèche montre quand même la hausse
+  if (prev === 0) return cur > 0 ? <em className="dl up">▲ +{cur.toLocaleString("fr-FR")}</em> : <em className="dl flat">= stable</em>;
   const p = Math.round(((cur - prev) / prev) * 100);
   if (p === 0) return <em className="dl flat">= stable</em>;
   return <em className={"dl " + (p > 0 ? "up" : "down")}>{p > 0 ? "▲ +" : "▼ "}{p} %</em>;

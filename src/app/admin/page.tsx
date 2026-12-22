@@ -5,18 +5,11 @@ import { createClient } from "@/lib/supabase/server";
 import { getAccount, isAdmin } from "@/lib/auth";
 import { ACTIVITY_LABEL } from "@/lib/activity";
 import AdminTabs from "@/components/AdminTabs";
-import FeaturedPicker from "@/components/FeaturedPicker";
 import { getCategories } from "@/lib/recipes";
-import { getSliderSettings } from "@/lib/siteSettings";
-import {
-  addFeatured,
-  moveFeatured,
-  handleSuggestion,
-  markActivitySeen,
-  removeFeatured,
-  saveSlider,
-  unpublishRecipe,
-} from "./actions";
+import { getSavedSlider, scheduleActive } from "@/lib/siteSettings";
+import AdminSlider from "@/components/AdminSlider";
+import AdminTeam, { type TeamMember } from "@/components/AdminTeam";
+import { handleSuggestion, markActivitySeen, unpublishRecipe } from "./actions";
 
 export const metadata: Metadata = { title: "Administration — Hannoun's Kitchen", robots: { index: false } };
 
@@ -66,7 +59,7 @@ function missingHe(r: HeRow): string[] {
   return m;
 }
 
-export default async function AdminPage({ searchParams }: { searchParams: Promise<{ modere?: string; mail?: string; slider?: string; f?: string; supprime?: string; l?: string }> }) {
+export default async function AdminPage({ searchParams }: { searchParams: Promise<{ modere?: string; mail?: string; slider?: string; equipe?: string; f?: string; supprime?: string; l?: string }> }) {
   const me = await getAccount();
   if (!me) redirect("/connexion?next=/admin");
   if (!isAdmin(me)) {
@@ -148,7 +141,8 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
     failed: "L'e-mail n'a pas pu être envoyé.",
   };
   const cats = (await getCategories()).filter((c) => c.type !== "origin");
-  const sliderCfg = await getSliderSettings();
+  const sliderCfg = await getSavedSlider();
+  const team = isSuper ? await sb.rpc("list_team") : null;
   const count = (s: string) => recipes.filter((r) => r.status === s).length;
   const real = (r: { slug: string }) => !r.slug.startsWith("__trashed");
   const sansPhoto = published.filter((r) => real(r) && noPhoto(r.cover_image)).sort((a, b) => a.title_fr.localeCompare(b.title_fr, "fr"));
@@ -343,76 +337,17 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
       </section>
 
       {isSuper && (
-      <section className="adm-card" id="une">
-        <h2 className="serif">Slider « À la une » <em>{featured.length}</em></h2>
-        {sp.slider === "ok" && <p className="ed-flash">✓ Slider enregistré.</p>}
-        {!sliderCfg ? (
-          <p className="adm-hint">
-            Les réglages (catégorie et texte d&apos;affiche) s&apos;activent après la migration 0012. Les recettes
-            ajoutées à la main fonctionnent déjà.
-          </p>
-        ) : (
-          <form action={saveSlider} className="sl-form">
-            <label>
-              <span>Catégorie du slider</span>
-              <select name="category" defaultValue={sliderCfg.category ?? ""}>
-                <option value="">Aucune (seulement mes recettes choisies)</option>
-                {cats.map((c) => (
-                  <option key={c.slug} value={c.slug}>{c.name_fr}</option>
-                ))}
-              </select>
-            </label>
-            <label>
-              <span>Texte d&apos;affiche (menu et accueil)</span>
-              <input name="label_fr" defaultValue={sliderCfg.label_fr} maxLength={40} placeholder="Spécial Pourim" />
-            </label>
-            <label>
-              <span>Texte en hébreu</span>
-              <input name="label_he" dir="rtl" defaultValue={sliderCfg.label_he} maxLength={40} placeholder="מיוחד לפורים" />
-            </label>
-            <label>
-              <span>Nombre de recettes dans le slider</span>
-              <input name="count" type="number" min={4} max={24} defaultValue={sliderCfg.count} />
-            </label>
-            <p className="adm-hint">
-              <span className="season-star">✦</span> L&apos;étoile reste toujours à côté du texte d&apos;affiche. Le slider tire
-              au hasard des recettes de la catégorie choisie (nouveau tirage à chaque visite), après vos recettes mises en
-              avant.
-            </p>
-            <button className="adm-btn ok" type="submit">Enregistrer</button>
-          </form>
-        )}
-
-        <h3 className="sl-sub">Recettes mises en avant à la main <small>(affichées en premier)</small></h3>
-        {featured.length === 0 ? (
-          <p className="adm-empty">Aucune pour l&apos;instant : le slider ne contient que des recettes tirées au hasard.</p>
-        ) : (
-          <ol className="adm-list num">
-            {featured.map((r, i) => (
-              <li key={r.id}>
-                <div className="adm-main"><b>{r.title_fr}</b></div>
-                <div className="adm-acts row">
-                  <form action={moveFeatured}>
-                    <input type="hidden" name="id" value={r.id} />
-                    <input type="hidden" name="dir" value="-1" />
-                    <button className="adm-ico" type="submit" disabled={i === 0} aria-label="Monter">↑</button>
-                  </form>
-                  <form action={moveFeatured}>
-                    <input type="hidden" name="id" value={r.id} />
-                    <input type="hidden" name="dir" value="1" />
-                    <button className="adm-ico" type="submit" disabled={i === featured.length - 1} aria-label="Descendre">↓</button>
-                  </form>
-                  <form action={removeFeatured}>
-                    <input type="hidden" name="id" value={r.id} />
-                    <button className="adm-btn ghost" type="submit">Retirer</button>
-                  </form>
-                </div>
-              </li>
-            ))}
-          </ol>
-        )}
-        <FeaturedPicker options={candidates.map((r) => ({ id: r.id, title: r.title_fr }))} action={addFeatured} />
-      </section>
+        <>
+          <AdminSlider
+            cfg={sliderCfg}
+            live={!!sliderCfg && scheduleActive(sliderCfg.schedule)}
+            saved={sp.slider === "ok"}
+            cats={cats.map((c) => ({ slug: c.slug, name: c.name_fr }))}
+            featured={featured.map((r) => ({ id: r.id, title: r.title_fr }))}
+            candidates={candidates.map((r) => ({ id: r.id, title: r.title_fr }))}
+          />
+          <AdminTeam members={team && !team.error ? ((team.data ?? []) as TeamMember[]) : null} flag={sp.equipe} />
+        </>
       )}
 
       <section className="adm-card" id="publiees">

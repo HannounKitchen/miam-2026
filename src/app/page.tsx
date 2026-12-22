@@ -33,7 +33,8 @@ export default async function Home() {
 
   // Slider : recettes choisies à la main (en tête, mises en avant) + recettes au hasard de la catégorie choisie
   const slider = await getSliderSettings();
-  let railRecipes = featured.slice(0, slider?.count ?? 12);
+  // pendant une programmation (ex. Shabbat), seules les recettes de sa catégorie sont montrées
+  let railRecipes = slider?.scheduled ? [] : featured.slice(0, slider?.count ?? 12);
   if (slider?.category) {
     const pool = (await getRecipesByCategory(slider.category, 80)).filter((r) => hasRealPhoto(r.cover_image) && !featured.some((f) => f.id === r.id));
     for (let i = pool.length - 1; i > 0; i--) {

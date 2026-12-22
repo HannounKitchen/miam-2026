@@ -15,6 +15,9 @@ type Labels = {
   error: string;
   errorLink: string;
   privacy: string;
+  codeLabel: string;
+  codeGo: string;
+  codeBad: string;
 };
 
 export default function LoginForm({
@@ -31,6 +34,9 @@ export default function LoginForm({
   const [email, setEmail] = useState("");
   const [state, setState] = useState<"idle" | "sending" | "sent" | "error">("idle");
   const [gErr, setGErr] = useState(false);
+  const [code, setCode] = useState("");
+  const [checking, setChecking] = useState(false);
+  const [bad, setBad] = useState(false);
 
   const redirect = () => `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}`;
 
@@ -43,6 +49,22 @@ export default function LoginForm({
       options: { emailRedirectTo: redirect(), shouldCreateUser: true },
     });
     setState(error ? "error" : "sent");
+  };
+
+  // Code reçu par e-mail : permet de se connecter sur un appareil où la boîte mail n'est pas ouverte
+  const checkCode = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (code.length < 6) return;
+    setChecking(true);
+    setBad(false);
+    const { data, error } = await createClient().auth.verifyOtp({ email: email.trim(), token: code, type: "email" });
+    if (error) {
+      setChecking(false);
+      return setBad(true);
+    }
+    const l = data.user?.user_metadata?.hk_lang;
+    if (l === "fr" || l === "he") document.cookie = `hk_lang=${l};path=/;max-age=31536000;samesite=lax`;
+    window.location.assign(next);
   };
 
   const google = async () => {
@@ -60,7 +82,24 @@ export default function LoginForm({
         <div className="lg-mail">✉️</div>
         <h2 className="serif">{L.sentTitle}</h2>
         <p>{L.sentBody.replace("{email}", email.trim())}</p>
-        <button type="button" className="lg-link" onClick={() => setState("idle")}>
+        <form onSubmit={checkCode}>
+          <label className="lg-lbl" htmlFor="lg-code">{L.codeLabel}</label>
+          <input
+            id="lg-code"
+            className="lg-code"
+            inputMode="numeric"
+            autoComplete="one-time-code"
+            autoFocus
+            maxLength={10}
+            value={code}
+            onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))}
+          />
+          <button type="submit" className="lg-send" disabled={checking || code.length < 6}>
+            {L.codeGo}
+          </button>
+          {bad && <p className="lg-err">{L.codeBad}</p>}
+        </form>
+        <button type="button" className="lg-link" onClick={() => { setState("idle"); setCode(""); setBad(false); }}>
           {L.other}
         </button>
       </div>

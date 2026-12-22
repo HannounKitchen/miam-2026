@@ -224,9 +224,22 @@ export async function saveSlider(formData: FormData) {
   const label_fr = String(formData.get("label_fr") ?? "").trim().slice(0, 40);
   const label_he = String(formData.get("label_he") ?? "").trim().slice(0, 40);
   const count = Math.min(Math.max(parseInt(String(formData.get("count") ?? "12"), 10) || 12, 4), 24);
+  const text = (k: string, max = 40) => String(formData.get(k) ?? "").trim().slice(0, max);
+  const day = (k: string) => Math.min(Math.max(parseInt(text(k), 10) || 0, 0), 6);
+  const time = (k: string) => (/^\d\d:\d\d$/.test(text(k)) ? text(k) : "00:00");
+  const schedule = {
+    on: formData.get("p_on") === "1",
+    fromDay: day("p_from_day"),
+    fromTime: time("p_from_time"),
+    toDay: day("p_to_day"),
+    toTime: time("p_to_time"),
+    category: text("p_category", 80),
+    label_fr: text("p_label_fr"),
+    label_he: text("p_label_he"),
+  };
   await sb
     .from("site_settings")
-    .upsert({ key: "slider", value: { category, label_fr, label_he, count }, updated_at: new Date().toISOString() });
+    .upsert({ key: "slider", value: { category, label_fr, label_he, count, schedule }, updated_at: new Date().toISOString() });
   revalidatePath("/", "layout");
   redirect("/admin?slider=ok#une");
 }
@@ -309,4 +322,14 @@ export async function deleteRecipe(formData: FormData) {
   const del = await sb.from("recipes").delete().eq("id", id);
   refresh();
   redirect(del.error ? "/admin?supprime=erreur" : "/admin?supprime=ok");
+}
+
+/** Équipe : nommer ou retirer un administrateur (super admin seulement ; la base re-vérifie). */
+export async function setTeamRole(formData: FormData) {
+  const { sb } = await superClient();
+  const email = String(formData.get("email") ?? "").trim().toLowerCase();
+  const role = formData.get("role") === "admin" ? "admin" : "member";
+  if (!email) return;
+  const r = await sb.rpc("set_team_role", { p_email: email, p_role: role });
+  redirect(`/admin?equipe=${r.error ? "erreur" : r.data === "ok" ? "ok" : "introuvable"}#equipe`);
 }
