@@ -67,9 +67,10 @@ export default function SiteHeader({
             Hannoun&apos;s <b>Kitchen</b>
           </Link>
           <nav className="links">
-            <Link className="daily-link" href="/categories/quotidien">
-              {lang === "he" ? "מתכונים יומיומיים" : "Recettes du quotidien"}
-            </Link>
+            {/* lien simple (pas <Link>) : chaque clic doit tirer une nouvelle recette */}
+            <a className="daily-link" href="/au-hasard" rel="nofollow">
+              {lang === "he" ? "מתכון אקראי" : "Recette aléatoire"}
+            </a>
             <Link className="season-link" href={seasonHref}>
               <span className="season-star">✦</span>
               <span className="season-txt">{s["season.pourim"]}</span>
@@ -132,16 +133,15 @@ export default function SiteHeader({
             </svg>
             {lang === "he" ? "מתכונים יומיומיים" : "Recettes du quotidien"}
           </Link>
-          <Link href="/a-propos">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <circle cx="12" cy="12" r="9" />
-              <line x1="12" y1="11" x2="12" y2="16" />
-              <circle cx="12" cy="8" r=".6" fill="currentColor" />
-            </svg>
-            {s["nav.about"]}
-          </Link>
 
           <div className="sep" />
+          <Link href="/ajouter">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+              <circle cx="12" cy="12" r="9" />
+              <path d="M12 8v8M8 12h8" />
+            </svg>
+            {s["fab.add"]}
+          </Link>
           <Link {...lockProps("/mes-recettes")}>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M4 5h16M4 12h16M4 19h10" />
@@ -197,6 +197,14 @@ export default function SiteHeader({
             {lang === "he" ? "הוספה למסך הבית" : "Ajouter à l'écran d'accueil"}
           </button>
           <div className="sep" />
+          <Link href="/a-propos">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <circle cx="12" cy="12" r="9" />
+              <line x1="12" y1="11" x2="12" y2="16" />
+              <circle cx="12" cy="8" r=".6" fill="currentColor" />
+            </svg>
+            {s["nav.about"]}
+          </Link>
         </nav>
         {account ? (
           <>

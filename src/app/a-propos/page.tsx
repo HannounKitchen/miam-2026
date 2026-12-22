@@ -8,8 +8,8 @@ export async function generateMetadata(): Promise<Metadata> {
     title: lang === "he" ? "אודות — Hannoun's Kitchen" : "À propos — Hannoun's Kitchen",
     description:
       lang === "he"
-        ? "הסיפור של Hannoun's Kitchen — מטבח של משפחה אחת, בין מורשת אשכנזית, ספרדית ובישול צרפתי."
-        : "L'histoire de Hannoun's Kitchen — la cuisine d'une famille, entre héritages ashkénaze, séfarade et cuisine française.",
+        ? "הסיפור של Hannoun's Kitchen — מטבח של משפחה אחת, בין מורשת אשכנזית, ספרדית, בישול צרפתי ומטבח המזרח התיכון."
+        : "L'histoire de Hannoun's Kitchen — la cuisine d'une famille, entre héritages ashkénaze, séfarade, cuisine française et du Moyen-Orient.",
   };
 }
 
@@ -40,7 +40,7 @@ export default async function AboutPage() {
         h1b: "משפחה אחת",
         lead: "שלוש מורשות — אשכנזית, ספרדית והבישול המקצועי הצרפתי — סביב אותו שולחן.",
         cards: [
-          { b: "3 מטבחים", s: "ספרדי, אשכנזי וצרפתי" },
+          { b: "4 מטבחים", s: "ספרדי, אשכנזי, צרפתי ומזרח תיכוני" },
           { b: "100% כשר", s: "כל המתכונים, בלי יוצא דופן" },
           { b: "127 מתכונים", s: "מהמהיר ועד הקלאסיקה הגדולה" },
         ],
@@ -56,7 +56,7 @@ export default async function AboutPage() {
         h1b: "d'une famille",
         lead: "Trois héritages — ashkénaze, séfarade et la cuisine professionnelle française — réunis autour d'une même table.",
         cards: [
-          { b: "3 cuisines", s: "Séfarade, ashkénaze & française" },
+          { b: "4 cuisines", s: "Séfarade, ashkénaze, française & Moyen-Orient" },
           { b: "100 % casher", s: "Toutes les recettes, sans exception" },
           { b: "127 recettes", s: "De l'express au grand classique" },
         ],

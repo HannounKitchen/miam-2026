@@ -65,6 +65,9 @@ const UI = {
   "footer.explore": { fr: "Explorer", he: "ניווט" },
   "footer.allRecipes": { fr: "Toutes les recettes", he: "כל המתכונים" },
   "footer.site": { fr: "Le site", he: "האתר" },
+  "footer.mine": { fr: "Mon espace", he: "האזור שלי" },
+  "footer.daily": { fr: "Recettes du quotidien", he: "מתכונים יומיומיים" },
+  "footer.privacy": { fr: "Confidentialité", he: "פרטיות" },
   "footer.legal": { fr: "Mentions légales", he: "מידע משפטי" },
   "footer.rights": {
     fr: "© 2026 Hannoun's Kitchen — Tous droits réservés",

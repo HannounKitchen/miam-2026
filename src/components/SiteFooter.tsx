@@ -17,13 +17,18 @@ export default function SiteFooter({ s }: { s: Strings }) {
             <h4>{s["footer.explore"]}</h4>
             <Link href="/recherche">{s["footer.allRecipes"]}</Link>
             <Link href="/categories">{s["nav.categories"]}</Link>
-            <Link href="/a-propos">{s["nav.about"]}</Link>
+            <Link href="/categories/quotidien">{s["footer.daily"]}</Link>
+          </div>
+          <div className="foot-col">
+            <h4>{s["footer.mine"]}</h4>
+            <Link href="/mes-favoris">{s["nav.myFavorites"]}</Link>
+            <Link href="/liste-courses">{s["nav.shoppingList"]}</Link>
+            <Link href="/ajouter">{s["fab.add"]}</Link>
           </div>
           <div className="foot-col">
             <h4>{s["footer.site"]}</h4>
             <Link href="/a-propos">{s["nav.about"]}</Link>
-            <Link href="/recherche">{s["search.advanced"]}</Link>
-            <Link href="/confidentialite">Confidentialité</Link>
+            <Link href="/confidentialite">{s["footer.privacy"]}</Link>
           </div>
         </div>
         <div className="foot-bottom">

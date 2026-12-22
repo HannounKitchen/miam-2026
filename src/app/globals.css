@@ -1671,3 +1671,56 @@ html.embed .recipe{padding-top:18px;padding-bottom:110px}
 [dir="rtl"] .recipe .ingr .note-inline{font-size:17px}
 /* Hébreu : noms de sections aussi visibles qu'en français */
 [dir="rtl"] .recipe .subh{font-size:18px;letter-spacing:0;font-weight:700}
+
+/* Bouton flottant de recherche */
+button.fab{border:0;font:inherit;padding:0}
+.fab:hover svg{transform:none}
+/* Bandeau : boutons un peu plus grands */
+.burger,.avatar{width:45px;height:45px}
+.burger svg,.avatar svg{width:25px;height:25px}
+.langtog{padding:5px}
+.langtog button{padding:6px 9px}
+.langtog svg{width:27px;height:18px}
+.langtog .ilflag{width:30px;height:20px}
+.searchbtn svg{width:19px;height:19px}
+@media(max-width:760px){
+  .avatar{display:none}
+  .searchbtn{padding:12px}
+  .burger{width:44px;height:44px}
+  .langtog button{padding:5px 7px}
+  .langtog svg{width:24px;height:16px}
+  .langtog .ilflag{width:27px;height:18px}
+}
+@media(max-width:360px){.bar .logo{font-size:18px}.langtog button{padding:4px 5px}}
+/* Ordinateur : barre de recherche plus large */
+@media(min-width:1081px){.bar .searchbtn{min-width:230px;justify-content:flex-start;padding:11px 18px;font-size:15px}}
+/* Fêtes : nom bien plus grand sur les cases */
+.fete .fname{font-size:28px;line-height:1.1}
+@media(max-width:760px){.fete .fname{font-size:19px;line-height:1.08}}
+/* Accueil, ordinateur : cases des fêtes plus petites */
+@media(min-width:761px){
+  .fetes .fete-row{grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}
+  .fetes .fete{min-height:96px;padding:13px 14px;border-radius:14px}
+  .fetes .fete .fname{font-size:20px}
+  .fetes .fete .femoji{font-size:50px}
+  .foot-top{gap:110px}
+}
+@media(max-width:760px){.foot-top{gap:14px;justify-content:space-around}}
+/* Dernières recettes vues */
+.hrec-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
+.hrec-box{display:flex;flex-direction:column;gap:6px;min-width:0}
+.hrec-ph{display:block;aspect-ratio:4/3;border-radius:12px;overflow:hidden;background:var(--accent-soft);border:1px solid var(--line)}
+.hrec-ph img{width:100%;height:100%;object-fit:cover;display:block}
+.hrec-t{font-size:13px;font-weight:500;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+@media(max-width:760px){.hrec-grid{grid-template-columns:repeat(3,1fr);gap:8px}.hrec-t{font-size:12px}}
+/* Petits téléphones : tout le bandeau doit tenir */
+@media(max-width:430px){
+  .bar{gap:4px;padding:12px 12px}
+  .bar .right{gap:5px}
+  .bar .logo{font-size:19px;white-space:nowrap}
+  .searchbtn{padding:11px}
+  .burger{width:42px;height:42px}
+  .langtog{padding:4px}
+  .langtog button{padding:5px 5px}
+}
+@media(max-width:360px){.bar{padding:12px 9px}.bar .logo{font-size:16.5px}.langtog button{padding:4px}.langtog svg{width:22px;height:15px}.langtog .ilflag{width:24px;height:16px}.burger{width:40px;height:40px}}

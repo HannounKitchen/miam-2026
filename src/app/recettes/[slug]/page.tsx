@@ -6,6 +6,7 @@ import { getLang, pick, difficultyLabel, formatTime, t } from "@/lib/i18n";
 import { getRecipeBySlug, getLatestRecipes, hasRealPhoto } from "@/lib/recipes";
 import type { Recipe } from "@/lib/types";
 import Rail from "@/components/Rail";
+import RecordRecent from "@/components/RecordRecent";
 import IngredientsPanel from "@/components/IngredientsPanel";
 import HeroImage from "@/components/HeroImage";
 import FavButton from "@/components/FavButton";
@@ -312,6 +313,9 @@ export default async function RecipePage({
 
       {description && <p className="intro">{description}</p>}
 
+      {recipe.status === "published" && (
+        <RecordRecent slug={recipe.slug} fr={recipe.title_fr} he={recipe.title_he ?? ""} cover={recipe.cover_image ?? null} />
+      )}
       <div className="hero">
         <figure className="photo">
           {recipe.cover_image && <HeroImage src={recipe.cover_image} alt={title} />}

@@ -123,7 +123,7 @@ export default async function RootLayout({
         />
         {children}
         <SiteFooter s={s} />
-        <Fab label={s["fab.add"]} />
+        <Fab label={s["search.placeholder"]} />
         <AddToHome lang={lang} />
         <LangGate skip={!!account} />
         <Tour lang={lang === "he" ? "he" : "fr"} auto={!account} />

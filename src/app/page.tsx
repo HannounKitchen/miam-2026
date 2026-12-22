@@ -14,6 +14,7 @@ import { getLang, uiStrings, pick } from "@/lib/i18n";
 import RecipeCard from "@/components/RecipeCard";
 import Rail from "@/components/Rail";
 import HomeFavorites from "@/components/HomeFavorites";
+import HomeRecent from "@/components/HomeRecent";
 import RandomButton from "@/components/RandomButton";
 import TourButton from "@/components/TourButton";
 import { mergeHolidays } from "@/lib/holidays";
@@ -43,7 +44,7 @@ export default async function Home() {
   }
   const season = slider ? ((lang === "he" ? slider.label_he : slider.label_fr) || slider.label_fr) : "";
 
-  const courses = categories.filter((c) => c.type === "course");
+  const courses = categories.filter((c) => c.type === "course" && (counts[c.id] ?? 0) > 0);
   const holidayTiles = mergeHolidays(
     categories.filter((c) => c.type === "holiday"),
     counts,
@@ -97,6 +98,9 @@ export default async function Home() {
           </Rail>
         </div>
       )}
+
+      {/* Dernières recettes vues sur cet appareil */}
+      <HomeRecent lang={lang} />
 
       {/* Mes recettes favorites — petites tuiles, nombre limité */}
       <HomeFavorites lang={lang} />

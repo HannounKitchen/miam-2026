@@ -59,6 +59,16 @@ export default function HeaderSearch({
     inputRef.current?.focus();
   };
 
+  // Bouton flottant de recherche
+  useEffect(() => {
+    const h = () => {
+      setOpen(true);
+      inputRef.current?.focus();
+    };
+    window.addEventListener("hk:search", h);
+    return () => window.removeEventListener("hk:search", h);
+  }, []);
+
   // Secours (desktop) : refocus une fois le panneau affiché
   useEffect(() => {
     if (open) inputRef.current?.focus();

@@ -86,7 +86,8 @@ export default async function CategoriesPage() {
             </section>
           );
         }
-        const list = categories.filter((c) => c.type === type);
+        // une catégorie sans recette (ex. Boissons) reste cachée jusqu’à sa première recette
+        const list = categories.filter((c) => c.type === type && (counts[c.id] ?? 0) > 0);
         if (!list.length) return null;
         return (
           <section className="cat-sec" key={type}>
