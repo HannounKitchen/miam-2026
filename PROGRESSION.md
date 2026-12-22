@@ -1,10 +1,11 @@
 # Hannoun's Kitchen 2026 — Progression du projet
 
-**Avancement global : 84 %** (recalé le 22 déc. 2026 sur l'état réel de chaque phase)
-`████████████████████░░░░` 84 %
+**Avancement global : 94 %** (mis à jour le 22 déc. 2026 après la mise en ligne sur le domaine)
+`███████████████████████░` 94 %
 
 > **22 déc. 2026 (soir) — domaine** : https://www.hannounskitchen.com en ligne (Cloudflare → Vercel), Supabase et Vercel réglés, connexion Google via notre domaine, adresses canoniques corrigées, images de l'ancien site copiées (SQL 0027 lancé), anciennes adresses redirigées (SQL 0028 lancé), miam-2026.vercel.app redirigé.
-> **Reste (Noam)** : rediriger miam.hannoun.net (guide étape 4), Search Console (étape 5). « Pâtes carbonara » était vide sur l'ancien site (photo envoyée à Noam).
+> **Fait** : miam.hannoun.net redirigé (161/162 anciennes adresses), Search Console réglée (selon Noam).
+> **À surveiller dans quelques jours** : Search Console → Pages ; quota d'images Vercel. « Pâtes carbonara » était vide sur l'ancien site (photo envoyée à Noam).
 > **À décider** : adresses séparées pour l'hébreu (/he/…).
 
 > **22 déc. 2026** : grosse liste de retours traitée et mise en ligne (page recette, nutrition, menu, pied de page, bouton de recherche, recette aléatoire, « Vu récemment », recherche avancée cumulable, courses en hébreu, photo de profil, recadrage, connexion par code, slider programmé, gestion des admins, visite guidée).
@@ -39,7 +40,7 @@
 | 4 | Migration des 127 recettes et des photos | 4 h | `█████████░` 92 % |
 | 5 | Espace admin (éditeur de recettes mobile) | 6 h | `██████████` 96 % |
 | 6 | Hébreu, IA et fonctionnalités avancées | 5 h | `█████░░░░░` 45 % |
-| 7 | Mise en ligne (SEO approfondi, redirections, domaine OVH) | 3 h | `███░░░░░░░` 30 % |
+| 7 | Mise en ligne (SEO approfondi, redirections, domaine OVH) | 3 h | `█████████░` 90 % |
 
 > ⭐ **SEO = objectif majeur** : traité en continu (données structurées dès la phase 3, référencement du nom en phase 7), pas seulement à la fin.
 
