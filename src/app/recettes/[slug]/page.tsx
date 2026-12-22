@@ -27,6 +27,9 @@ import { createClient } from "@/lib/supabase/server";
 import PreviewChrome from "@/components/PreviewChrome";
 
 // ---------- SEO : métadonnées par recette ----------
+// les données structurées pour Google veulent des adresses complètes
+const absolute = (u: string) => (u.startsWith("/") ? `${SITE}${u}` : u);
+
 export async function generateMetadata({
   params,
 }: {
@@ -83,7 +86,7 @@ function buildJsonLd(r: Recipe, lang: "fr" | "he", nutri: NutritionEstimate | nu
       "@type": "HowToStep",
       name: pick(it.title_fr, it.title_he, lang) || undefined,
       text: pick(it.text_fr, it.text_he, lang),
-      image: it.image || undefined,
+      image: it.image ? absolute(it.image) : undefined,
     })),
   );
   return {
@@ -92,7 +95,7 @@ function buildJsonLd(r: Recipe, lang: "fr" | "he", nutri: NutritionEstimate | nu
     name: title,
     inLanguage: lang,
     description: pick(r.description_fr, r.description_he, lang) || undefined,
-    image: hasRealPhoto(r.cover_image) ? [r.cover_image as string] : undefined,
+    image: hasRealPhoto(r.cover_image) ? [absolute(r.cover_image as string)] : undefined,
     author: { "@type": "Organization", name: "Hannoun's Kitchen" },
     prepTime: iso(r.prep_time_min),
     cookTime: iso(r.cook_time_min),
