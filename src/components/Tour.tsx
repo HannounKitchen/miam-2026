@@ -13,10 +13,10 @@ import { usePathname, useRouter } from "next/navigation";
 
 type Step = {
   sel: string[]; // sélecteurs essayés dans l'ordre (le premier visible gagne)
-  page: "any" | "recipe";
+  page: "any" | "recipe" | "list";
   drawer?: boolean;
   above?: boolean; // carte placée AU-DESSUS de la cible (pour ne pas cacher ce qui est dessous)
-  demo: "search" | "lang" | "login" | "add" | "install" | "portions" | "fav" | "list" | "notes";
+  demo: "search" | "lang" | "login" | "add" | "install" | "fav" | "list" | "notes";
   fr: [string, string];
   he: [string, string];
 };
@@ -44,11 +44,12 @@ const STEPS: Step[] = [
     he: ["פתחו אזור אישי", "בחינם. המתכונים, המועדפים, ההערות והקניות שלכם בכל מכשיר."],
   },
   {
-    sel: [".fab"],
+    sel: [".drawer .dnav a[href='/ajouter']"],
     page: "any",
+    drawer: true,
     demo: "add",
-    fr: ["Écrivez vos recettes", "Gardez-les pour vous, ou proposez-les au site."],
-    he: ["כתבו מתכונים", "שמרו לעצמכם, או הציעו לאתר."],
+    fr: ["Écrivez vos recettes", "Dans le menu : gardez-les pour vous, ou proposez-les au site."],
+    he: ["כתבו מתכונים", "בתפריט: שמרו לעצמכם, או הציעו לאתר."],
   },
   {
     sel: [".drawer .install-btn"],
@@ -59,26 +60,11 @@ const STEPS: Step[] = [
     he: ["השתמשו באתר כמו באפליקציה", "הוסיפו את האתר למסך הבית: נפתח בנגיעה, במסך מלא."],
   },
   {
-    sel: [".ingr .portions"],
-    page: "recipe",
-    above: true,
-    demo: "portions",
-    fr: ["Changez les portions", "Toutes les quantités se recalculent."],
-    he: ["שנו מנות", "כל הכמויות מתעדכנות."],
-  },
-  {
     sel: [".favbtn"],
     page: "recipe",
     demo: "fav",
     fr: ["Vos favoris", "Un clic, et vous les retrouvez partout."],
     he: ["המועדפים שלכם", "קליק אחד, ומוצאים אותם בכל מקום."],
-  },
-  {
-    sel: [".ingr .add"],
-    page: "recipe",
-    demo: "list",
-    fr: ["Liste de courses", "Ajoutez les ingrédients d'un clic, puis envoyez-les vers vos applis de notes ou de tâches préférées."],
-    he: ["רשימת קניות", "מוסיפים את המצרכים בקליק, ושולחים לאפליקציות הרשימות והמשימות האהובות עליכם."],
   },
   {
     sel: [".notes .nt", ".notes"],
@@ -87,6 +73,13 @@ const STEPS: Step[] = [
     demo: "notes",
     fr: ["Vos notes", "Vos astuces, rien que pour vous."],
     he: ["ההערות שלכם", "הטיפים שלכם, רק בשבילכם."],
+  },
+  {
+    sel: [".sl-add"],
+    page: "list",
+    demo: "list",
+    fr: ["Liste de courses", "Écrivez ce qu'il vous faut : chaque article se range tout seul dans son rayon."],
+    he: ["רשימת קניות", "כתבו מה צריך: כל פריט מסתדר לבד במדף שלו."],
   },
 ];
 
@@ -156,14 +149,6 @@ function Demo({ kind, lang }: { kind: Step["demo"]; lang: "fr" | "he" }) {
           </span>
         </div>
       );
-    case "portions":
-      return (
-        <div className="td td-port">
-          <span className="p1">{lang === "he" ? "4 מנות · 200 גר׳" : "4 pers. · 200 g"}</span>
-          <b>→</b>
-          <span className="p2">{lang === "he" ? "8 מנות · 400 גר׳" : "8 pers. · 400 g"}</span>
-        </div>
-      );
     case "fav":
       return (
         <div className="td td-fav">
@@ -172,11 +157,17 @@ function Demo({ kind, lang }: { kind: Step["demo"]; lang: "fr" | "he" }) {
       );
     case "list":
       return (
-        <div className="td td-list">
-          <span>{lang === "he" ? "קמח" : "farine"}</span>
-          <span>{lang === "he" ? "ביצים" : "œufs"}</span>
-          <span>{lang === "he" ? "סוכר" : "sucre"}</span>
-          <b>{lang === "he" ? "← האפליקציות" : "→ vos applis"}</b>
+        <div className="td td-sort">
+          {(lang === "he"
+            ? [["עגבניות", "פירות וירקות"], ["ביצים", "מוצרים טריים"], ["קמח", "מכולת"]]
+            : [["tomates", "Fruits & légumes"], ["œufs", "Frais"], ["farine", "Épicerie"]]
+          ).map(([item, aisle]) => (
+            <div key={item}>
+              <span>{item}</span>
+              <b>{lang === "he" ? "←" : "→"}</b>
+              <em>{aisle}</em>
+            </div>
+          ))}
         </div>
       );
     default:
@@ -205,6 +196,20 @@ export default function Tour({ lang, auto = false }: { lang: "fr" | "he"; auto?:
   const he = lang === "he";
 
   const wentSample = useRef(false);
+  // pendant la visite, les pages montrées ne comptent pas dans les statistiques
+  const touring = (v: boolean) => {
+    try {
+      if (v) sessionStorage.setItem("hk_touring", "1");
+      else sessionStorage.removeItem("hk_touring");
+    } catch {}
+  };
+  useEffect(() => touring(false), []); // page rechargée en pleine visite
+  const goHome = useCallback(() => {
+    if (!wentSample.current) return;
+    wentSample.current = false;
+    router.push("/");
+    window.scrollTo({ top: 0 });
+  }, [router]);
   const stop = useCallback(() => {
     window.dispatchEvent(new CustomEvent("hk:drawer", { detail: false }));
     setOn(false);
@@ -214,13 +219,9 @@ export default function Tour({ lang, auto = false }: { lang: "fr" | "he"; auto?:
     targetRef.current = null;
     document.body.classList.remove("tour-on");
     window.dispatchEvent(new Event("hk:tourdone")); // la bannière « écran d'accueil » peut alors se préparer
-    if (wentSample.current) {
-      // la visite nous a emmenés sur une recette d'exemple : on revient à l'accueil
-      wentSample.current = false;
-      router.push("/");
-      window.scrollTo({ top: 0 });
-    }
-  }, [router]);
+    goHome(); // la visite nous a emmenés ailleurs : retour à l'accueil
+    window.setTimeout(() => touring(false), 2000);
+  }, [goHome]);
 
   // Première visite (page d'accueil, visiteur non connecté) : la visite démarre toute seule, une seule fois,
   // dès que la langue est choisie (fenêtre « Choisissez votre langue »).
@@ -260,6 +261,7 @@ export default function Tour({ lang, auto = false }: { lang: "fr" | "he"; auto?:
         localStorage.setItem("hk_tour_seen", "1");
       } catch {}
       document.cookie = `hk_tour_seen=1; max-age=${395 * 24 * 3600}; path=/; SameSite=Lax; Secure`;
+      touring(true);
       setI(0);
       setFinished(false);
       setOn(true);
@@ -278,6 +280,11 @@ export default function Tour({ lang, auto = false }: { lang: "fr" | "he"; auto?:
     if (step.page === "recipe" && !isRecipe) {
       wentSample.current = true;
       router.push(SAMPLE);
+      return;
+    }
+    if (step.page === "list" && pathname !== "/liste-courses") {
+      wentSample.current = true;
+      router.push("/liste-courses");
       return;
     }
     let tries = 0;
@@ -366,6 +373,7 @@ export default function Tour({ lang, auto = false }: { lang: "fr" | "he"; auto?:
       targetRef.current?.classList.remove("tour-zoom");
       setFinished(true);
       setRect(null);
+      goHome(); // le message de fin s'affiche sur l'accueil
     } else setI(i + 1);
   }
 

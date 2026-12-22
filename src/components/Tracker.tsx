@@ -91,6 +91,13 @@ export default function Tracker({ lang, loggedIn, disabled }: { lang: string; lo
     if (/bot|crawl|spider|slurp|preview|headless|lighthouse/i.test(navigator.userAgent)) return;
 
     flush(); // clôture la page précédente
+    // visite guidée en cours : les pages montrées en exemple ne sont pas comptées
+    try {
+      if (sessionStorage.getItem("hk_touring")) {
+        cur.current = null;
+        return;
+      }
+    } catch {}
     const id = uuid();
     cur.current = { id, since: document.visibilityState === "visible" ? Date.now() : 0, acc: 0 };
 

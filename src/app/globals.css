@@ -1777,3 +1777,11 @@ label.pbtn{cursor:pointer}
 .sl-feat .adm-ico{width:30px;height:30px;font-size:14px}
 .team-add{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
 .team-add input{flex:1;min-width:180px;font:inherit;font-size:16px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--cream)}
+
+/* Visite guidée : les articles se rangent dans leur rayon */
+.td-sort{flex-direction:column;align-items:stretch;gap:6px}
+.td-sort div{display:flex;align-items:center;gap:8px}
+.td-sort span{background:#fff;border-radius:8px;padding:3px 9px;font-weight:500;animation:tdFly 2.4s ease-in-out infinite}
+.td-sort b{color:var(--accent)}
+.td-sort em{font-style:normal;font-size:11px;letter-spacing:.06em;text-transform:uppercase;font-weight:600;color:var(--accent-deep)}
+.td-sort div:nth-child(2) span{animation-delay:.25s}.td-sort div:nth-child(3) span{animation-delay:.5s}
