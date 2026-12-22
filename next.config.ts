@@ -20,6 +20,13 @@ const nextConfig: NextConfig = {
   // Anciennes pages WordPress → équivalents du nouveau site (redirections permanentes, SEO préservé).
   async redirects() {
     return [
+      // L'ancienne adresse du site en préparation renvoie vers le nom de domaine définitif.
+      {
+        source: "/:path((?!api/).*)",
+        has: [{ type: "host" as const, value: "miam-2026.vercel.app" }],
+        destination: "https://www.hannounskitchen.com/:path",
+        permanent: true,
+      },
       { source: "/accueil", destination: "/", permanent: true },
       { source: "/recherche-recette", destination: "/recherche", permanent: true },
       { source: "/newsletter", destination: "/", permanent: true },

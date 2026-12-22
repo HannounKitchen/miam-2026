@@ -3,6 +3,10 @@
 **Avancement global : 84 %** (recalé le 22 déc. 2026 sur l'état réel de chaque phase)
 `████████████████████░░░░` 84 %
 
+> **22 déc. 2026 (soir) — domaine** : https://www.hannounskitchen.com en ligne (Cloudflare → Vercel), Supabase et Vercel réglés, connexion Google via notre domaine, adresses canoniques corrigées, images de l'ancien site copiées (SQL 0027 lancé), anciennes adresses redirigées (SQL 0028 lancé), miam-2026.vercel.app redirigé.
+> **Reste (Noam)** : rediriger miam.hannoun.net (guide étape 4), Search Console (étape 5). « Pâtes carbonara » était vide sur l'ancien site (photo envoyée à Noam).
+> **À décider** : adresses séparées pour l'hébreu (/he/…).
+
 > **22 déc. 2026** : grosse liste de retours traitée et mise en ligne (page recette, nutrition, menu, pied de page, bouton de recherche, recette aléatoire, « Vu récemment », recherche avancée cumulable, courses en hébreu, photo de profil, recadrage, connexion par code, slider programmé, gestion des admins, visite guidée).
 > SQL 0026 lancé. Images Vercel conservées 1 an (alerte quota à 75 % : à recontrôler dans quelques jours, Vercel → Usage).
 > **Noam doit** : (2) ajouter `{{ .Token }}` dans les e-mails Supabase (Magic Link + Confirm signup) pour la connexion par code ; (3) vérifier les portions du brownie aux noix (4 ?).

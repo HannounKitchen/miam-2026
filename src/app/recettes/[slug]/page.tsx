@@ -85,7 +85,8 @@ function buildJsonLd(r: Recipe, lang: "fr" | "he", nutri: NutritionEstimate | nu
     sec.items.map((it) => ({
       "@type": "HowToStep",
       name: pick(it.title_fr, it.title_he, lang) || undefined,
-      text: pick(it.text_fr, it.text_he, lang),
+      // Google exige un texte pour chaque étape : à défaut, le titre de l'étape
+      text: pick(it.text_fr, it.text_he, lang) || pick(it.title_fr, it.title_he, lang),
       image: it.image ? absolute(it.image) : undefined,
     })),
   );
@@ -97,6 +98,7 @@ function buildJsonLd(r: Recipe, lang: "fr" | "he", nutri: NutritionEstimate | nu
     description: pick(r.description_fr, r.description_he, lang) || undefined,
     image: hasRealPhoto(r.cover_image) ? [absolute(r.cover_image as string)] : undefined,
     author: { "@type": "Organization", name: "Hannoun's Kitchen" },
+    datePublished: r.published_at?.slice(0, 10) || undefined,
     prepTime: iso(r.prep_time_min),
     cookTime: iso(r.cook_time_min),
     totalTime: iso(totalMin(r)),
