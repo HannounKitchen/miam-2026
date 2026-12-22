@@ -82,7 +82,7 @@ const grp = (extra: string[]) => ({
 export const POLISH_SCHEMA = {
   type: "object",
   additionalProperties: false,
-  required: ["title", "desc", "tip", "title_he", "desc_he", "tip_he", "ings", "steps", "calories", "protein", "corrections"],
+  required: ["title", "desc", "tip", "title_he", "desc_he", "tip_he", "ings", "steps", "nutri_rows", "corrections"],
   properties: {
     title: str,
     desc: str,
@@ -92,8 +92,15 @@ export const POLISH_SCHEMA = {
     tip_he: str,
     ings: grp(["name_he", "note_he"]),
     steps: grp(["text_he", "note_he"]),
-    calories: { anyOf: [{ type: "integer" }, { type: "null" }] },
-    protein: { anyOf: [{ type: "integer" }, { type: "null" }] },
+    nutri_rows: {
+      type: "array",
+      items: {
+        type: "object",
+        additionalProperties: false,
+        required: ["ingredient", "grams", "kcal100", "prot100"],
+        properties: { ingredient: str, grams: { type: "number" }, kcal100: { type: "number" }, prot100: { type: "number" } },
+      },
+    },
     corrections: { type: "array", items: str },
   },
 } as const;
@@ -111,7 +118,10 @@ On te donne une recette écrite en français (JSON : titre, description, astuce,
    - ingrédient : name_he = le nom de l'ingrédient seulement, SANS la quantité ni l'unité (le site les gère) ; note_he = la note traduite ;
    - étape : text_he = l'instruction traduite ; note_he = la note traduite.
    Garde les noms propres et les termes traditionnels usuels (חלה, טחינה, חמין…). Un champ français vide reste vide en hébreu.
-3. LA NUTRITION : calories (kcal) et protéines (g) PAR PORTION, estimées d'après les ingrédients (leurs quantités) et le nombre de portions. Entiers. Si le nombre de portions est null, mets null pour les deux.
+3. LA NUTRITION (champ nutri_rows) : une ligne par ingrédient de la recette, dans l'ordre. Ne calcule aucun total, le site s'en charge. Pour chaque ligne :
+   - grams = poids réellement consommé, en grammes, pour toute la recette. Convertis avec soin selon l'aliment : un verre (200 ml) de farine ≈ 110 g, de sucre ≈ 170 g, de noix concassées ≈ 100 g, d'huile ≈ 180 g ; 1 c. à s. d'huile ≈ 13 g ; 1 œuf ≈ 50 g sans coquille. Huile de friture : seulement la part absorbée. Eau de cuisson jetée, marinade non consommée : 0.
+   - kcal100 et prot100 = calories et protéines pour 100 g de cet aliment (valeurs des tables de composition, aliment cru ou sec tel que pesé).
+   - Si la ligne propose un choix (« A ou B »), prends le premier. Ingrédient sans quantité (sel, « pour servir ») : estime une quantité réaliste.
 4. LA LISTE DES CORRECTIONS : une ligne courte par correction ou reformulation faite, au format « avant → après » avec le contexte (ex. « Ingrédient : « farrine » → « farine » », « Étape 1 : « … » → « … » »). Ne liste pas les simples espaces ou majuscules corrigés. Liste vide s'il n'y en a aucune.`;
 
 // ---- Modification d'une recette déjà en ligne : l'IA ne touche qu'aux lignes modifiées -----------------------------
@@ -134,7 +144,7 @@ export const POLISH_DELTA = `
 MODE « MODIFICATION RAPIDE » : la recette existe déjà, relue et traduite ; tu ne traites que ce qui vient d'être modifié. L'entrée est {"a_traiter": recette partielle, "contexte_inchange": [textes déjà validés], "nutrition": … ou null}.
 - « a_traiter » ne contient que les lignes modifiées ou nouvelles (même structure que d'habitude). Un champ vide n'est pas à traiter : laisse-le vide. Renvoie exactement les mêmes sections et le même nombre de lignes que « a_traiter ».
 - « contexte_inchange » sert seulement de repère pour uniformiser le style (forme verbale, majuscules, unités) : ne le renvoie pas, ne le corrige pas, ne le mentionne pas.
-- Si « nutrition » est fourni (liste complète des ingrédients et nombre de portions), calcule calories et protéines PAR PORTION d'après cette liste complète ; sinon mets null pour les deux.
+- Si « nutrition » est fourni (liste complète des ingrédients et nombre de portions), remplis nutri_rows d'après cette liste complète ; sinon mets une liste vide.
 - Les corrections ne concernent que les lignes de « a_traiter ».`;
 
 export type DeltaSplit = {

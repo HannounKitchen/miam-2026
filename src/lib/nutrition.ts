@@ -34,15 +34,18 @@ const FOODS: Food[] = [
   { re: /huile/, kcal: 884, prot: 0, dens: 0.92 },
   { re: /beurre/, kcal: 749, prot: 0.8, piece: 15 },
   { re: /margarine/, kcal: 717, prot: 0.2 },
+  // Mélange de noix (avant « noix » et « amande »)
+  { re: /fruits\s*a\s*coques?|oleagineux/, kcal: 630, prot: 17, dens: 0.55 },
+  { re: /poudre\s*d.?\s*amandes?|amandes?\s*en\s*poudre/, kcal: 610, prot: 21, dens: 0.45 },
   // Sucres & co
-  { re: /sucre\s*glace|sucre/, kcal: 400, prot: 0, piece: 5 },
+  { re: /sucre\s*glace|sucre/, kcal: 400, prot: 0, piece: 5, dens: 0.85 },
   { re: /cassonade|vergeoise/, kcal: 380, prot: 0 },
   { re: /miel/, kcal: 304, prot: 0.3, dens: 1.4 },
   { re: /sirop|sylan|silan|melasse|mélasse/, kcal: 300, prot: 0, dens: 1.3 },
   { re: /confiture/, kcal: 250, prot: 0.4 },
   // Chocolat / cacao
   { re: /chocolat\s*blanc/, kcal: 540, prot: 6 },
-  { re: /chocolat|cacao|pepites/, kcal: 500, prot: 6 },
+  { re: /chocolat|cacao|pepites/, kcal: 540, prot: 6, dens: 0.7 },
   // Œufs
   { re: /^jaunes?$|jaunes?\s*d.?\s*(oeuf|œuf)/, kcal: 322, prot: 16, piece: 18 },
   { re: /^blancs?$|blancs?\s*d.?\s*(oeuf|œuf)/, kcal: 52, prot: 11, piece: 33 },
@@ -57,13 +60,13 @@ const FOODS: Food[] = [
   { re: /ricotta/, kcal: 170, prot: 11 },
   { re: /mozzarella|emmental|gruyere|gruyère|parmesan|comte|comté|cheddar|fromage\s*rape|fromage/, kcal: 350, prot: 25 },
   // Farines / féculents secs
-  { re: /farine|maizena|fecule|fécule/, kcal: 364, prot: 10 },
-  { re: /semoule|couscous|boulgour|boulghour/, kcal: 350, prot: 12 },
-  { re: /chapelure|panure/, kcal: 380, prot: 12 },
-  { re: /riz/, kcal: 350, prot: 7 },
+  { re: /farine|maizena|fecule|fécule/, kcal: 364, prot: 10, dens: 0.55 },
+  { re: /semoule|couscous|boulgour|boulghour/, kcal: 350, prot: 12, dens: 0.75 },
+  { re: /chapelure|panure/, kcal: 380, prot: 12, dens: 0.45 },
+  { re: /riz/, kcal: 350, prot: 7, dens: 0.85 },
   { re: /pates|pâtes|vermicelle|spaghetti|nouille/, kcal: 360, prot: 12 },
   { re: /pain/, kcal: 265, prot: 9 },
-  { re: /flocons?\s*d.?\s*avoine|avoine/, kcal: 370, prot: 13 },
+  { re: /flocons?\s*d.?\s*avoine|avoine/, kcal: 370, prot: 13, dens: 0.4 },
   // Levures / poudres (négligeable mais présent)
   { re: /levure|bicarbonate|sel|poivre|epice|épice|cannelle|cumin|curcuma|paprika|vanille|muscade/, kcal: 0, prot: 0, piece: 3 },
   // Viandes
@@ -82,10 +85,10 @@ const FOODS: Food[] = [
   { re: /pois\s*chiche|houmous|hommous/, kcal: 160, prot: 9 },
   { re: /lentille/, kcal: 115, prot: 9 },
   { re: /haricot|feve|fève/, kcal: 120, prot: 8 },
-  { re: /amande/, kcal: 600, prot: 21, piece: 1 },
-  { re: /noisette/, kcal: 630, prot: 15 },
+  { re: /amande/, kcal: 600, prot: 21, piece: 1, dens: 0.55 },
+  { re: /noisette/, kcal: 630, prot: 15, dens: 0.55 },
   { re: /noix\s*de\s*coco|coco\s*rape|coco\s*râpé/, kcal: 650, prot: 7 },
-  { re: /noix|pecan|pécan/, kcal: 650, prot: 15 },
+  { re: /noix|pecan|pécan/, kcal: 650, prot: 15, dens: 0.5 },
   { re: /cacahuete|cacahuète|arachide/, kcal: 570, prot: 25 },
   { re: /pistache/, kcal: 560, prot: 20 },
   { re: /sesame|sésame|tahin|tehina/, kcal: 570, prot: 17 },

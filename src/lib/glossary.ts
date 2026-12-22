@@ -34,6 +34,10 @@ export function fold(s: string): string {
 
 const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
+/** Mots courants qui se confondent avec une forme d'un verbe du dictionnaire (ingrédient, ustensile) :
+ *  comparés AVEC les accents (« beurre » = ingrédient, « beurré » = geste). */
+const AMBIGUOUS = new Set(["beurre", "glace", "sable", "poche", "lie", "fraise", "fraises"]);
+
 export type GlossHit = { start: number; end: number; entry: GlossEntry };
 
 /** Repère les mots du dictionnaire dans un texte (sans tenir compte des accents ni des majuscules). */
@@ -58,7 +62,7 @@ export function findTerms(text: string, entries: GlossEntry[], lang: "fr" | "he"
     const word = m[1];
     const start = (m.index ?? 0) + (m[0].length - word.length);
     const e = map.get(word);
-    if (e) hits.push({ start, end: start + word.length, entry: e });
+    if (e && !(lang === "fr" && AMBIGUOUS.has(text.slice(start, start + word.length).toLowerCase()))) hits.push({ start, end: start + word.length, entry: e });
   }
   return hits;
 }

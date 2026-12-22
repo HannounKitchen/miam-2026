@@ -88,6 +88,13 @@ export async function POST(req: NextRequest) {
     if (msg.stop_reason === "max_tokens") return NextResponse.json({ error: "too-long" }, { status: 502 });
     const block = msg.content.find((c) => c.type === "text");
     const out = JSON.parse(block && block.type === "text" ? block.text : "") as PolishOut;
+    // Le total est calculé ici à partir du détail par ingrédient (plus fiable qu'un calcul de tête de l'IA)
+    const rows = (out as PolishOut & { nutri_rows?: { grams: number; kcal100: number; prot100: number }[] }).nutri_rows ?? [];
+    const total = (k: "kcal100" | "prot100") => rows.reduce((t, x) => t + (Math.max(0, x.grams) * Math.max(0, x[k])) / 100, 0);
+    const serv = input.servings;
+    out.calories = serv && serv > 0 && rows.length ? Math.round(total("kcal100") / serv / 5) * 5 : null;
+    out.protein = serv && serv > 0 && rows.length ? Math.round(total("prot100") / serv) : null;
+    delete (out as { nutri_rows?: unknown }).nutri_rows;
     if (!polishFits(out, split ? split.reduced : input)) return NextResponse.json({ error: "shape" }, { status: 502 });
     return NextResponse.json(tidyOut(base && split ? mergeDelta(input, base, split, out) : out), { headers: { "Cache-Control": "no-store" } });
   } catch (e) {
