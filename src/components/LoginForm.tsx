@@ -24,11 +24,13 @@ export default function LoginForm({
   labels: L,
   next,
   showGoogle,
+  googleDirect,
   linkError,
 }: {
   labels: Labels;
   next: string;
   showGoogle: boolean;
+  googleDirect: boolean;
   linkError: boolean;
 }) {
   const [email, setEmail] = useState("");
@@ -69,6 +71,8 @@ export default function LoginForm({
 
   const google = async () => {
     setGErr(false);
+    // retour direct sur notre domaine (l'écran Google affiche le nom du site)
+    if (googleDirect) return window.location.assign(`/auth/google/start?next=${encodeURIComponent(next)}`);
     const { error } = await createClient().auth.signInWithOAuth({
       provider: "google",
       options: { redirectTo: redirect() },

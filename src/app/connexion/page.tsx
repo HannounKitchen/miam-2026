@@ -3,6 +3,8 @@ import type { Metadata } from "next";
 import { getLang } from "@/lib/i18n";
 import { getAccount } from "@/lib/auth";
 import LoginForm from "@/components/LoginForm";
+import { headers } from "next/headers";
+import { googleDirect } from "@/lib/googleAuth";
 
 export async function generateMetadata(): Promise<Metadata> {
   const lang = await getLang();
@@ -37,7 +39,8 @@ export default async function LoginPage({
       <LoginForm
         next={next}
         showGoogle
-        linkError={sp.erreur === "1"}
+        googleDirect={googleDirect((await headers()).get("host"))}
+        linkError={!!sp.erreur}
         labels={{
           email: he ? "כתובת אימייל" : "Votre adresse e-mail",
           send: he ? "שלחו לי קוד התחברות" : "Recevoir mon code de connexion",
@@ -50,7 +53,7 @@ export default async function LoginPage({
           google: he ? "המשך עם Google" : "Continuer avec Google",
           or: he ? "או עם" : "Ou avec",
           error: he ? "לא הצלחנו לשלוח את הקוד. נסו שוב בעוד רגע." : "Impossible d'envoyer le code. Réessayez dans un instant.",
-          errorLink: he ? "הקישור פג תוקף או כבר נוצל. בקשו קישור חדש." : "Ce lien a expiré ou a déjà servi. Demandez-en un nouveau.",
+          errorLink: sp.erreur === "google" ? (he ? "ההתחברות עם Google נכשלה. נסו שוב." : "La connexion Google n'a pas abouti. Réessayez.") : he ? "הקישור פג תוקף או כבר נוצל. בקשו קישור חדש." : "Ce lien a expiré ou a déjà servi. Demandez-en un nouveau.",
           codeLabel: he ? "הקוד שקיבלתם" : "Code reçu par e-mail",
           codeGo: he ? "כניסה" : "Valider le code",
           codeBad: he ? "קוד שגוי או שפג תוקפו." : "Code incorrect ou expiré.",
