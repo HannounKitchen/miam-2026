@@ -174,6 +174,15 @@ export default function SiteHeader({
             {lang === "he" ? "ניהול החשבון" : "Gestion du compte"}
           </Link>
 
+          <div className="sep" />
+          <Link href="/a-propos">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <circle cx="12" cy="12" r="9" />
+              <line x1="12" y1="11" x2="12" y2="16" />
+              <circle cx="12" cy="8" r=".6" fill="currentColor" />
+            </svg>
+            {s["nav.about"]}
+          </Link>
           <button
             type="button"
             className="dnav-btn"
@@ -202,14 +211,6 @@ export default function SiteHeader({
             {lang === "he" ? "הוספה למסך הבית" : "Ajouter à l'écran d'accueil"}
           </button>
           <div className="sep" />
-          <Link href="/a-propos">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <circle cx="12" cy="12" r="9" />
-              <line x1="12" y1="11" x2="12" y2="16" />
-              <circle cx="12" cy="8" r=".6" fill="currentColor" />
-            </svg>
-            {s["nav.about"]}
-          </Link>
         </nav>
         {account ? (
           <>
@@ -236,11 +237,14 @@ export default function SiteHeader({
                 {he ? "ניהול האתר" : "Gérer le site"}
               </Link>
             )}
-            <form action="/auth/signout" method="post" className="signout-form">
-              <button type="submit" className="signout-btn">
-                {he ? "התנתקות" : "Se déconnecter"}
-              </button>
-            </form>
+            {/* les admins se déconnectent depuis « Gestion du compte » */}
+            {!admin && (
+              <form action="/auth/signout" method="post" className="signout-form">
+                <button type="submit" className="signout-btn">
+                  {he ? "התנתקות" : "Se déconnecter"}
+                </button>
+              </form>
+            )}
           </>
         ) : (
           <>

@@ -1781,11 +1781,11 @@ label.pbtn{cursor:pointer}
 /* Très petits écrans (320 px) : le bandeau ne doit jamais dépasser */
 @media(max-width:340px){.bar{gap:2px;padding:12px 7px}.bar .right{gap:3px}.bar .logo{font-size:15px}.searchbtn{padding:9px}.burger{width:38px;height:38px}.langtog{padding:3px}.langtog button{padding:4px 3px}}
 
-/* Accueil : « Vu récemment » (vert) et « Favorites » (pêche), grandes photos serrées */
+/* Accueil : « Vu récemment » (bleu) et « Favorites » (pêche), grandes photos serrées */
 .hfav.recent,.hfav.favs{border-radius:20px;padding:14px;border:1px solid}
-.hfav.recent{background:#e9eedf;border-color:#d6dec5}
+.hfav.recent{background:#e3edf0;border-color:#c9dde3}
 .hfav.favs{background:#fbe9da;border-color:#f1d6bd}
-.hfav.recent h2{color:#47562f}
+.hfav.recent h2{color:#2c5666}
 .hfav.favs h2{color:#8c4216}
 .hrec-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
 .hrec-box{display:block;min-width:0}
