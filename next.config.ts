@@ -4,18 +4,15 @@ const nextConfig: NextConfig = {
   // Rendu dynamique standard : les pages qui lisent le cookie de langue sont
   // automatiquement dynamiques. (On n'utilise pas les fonctionnalités
   // expérimentales cacheComponents / partialPrefetching, sources d'instabilité.)
+  // Pas d'optimisation d'images côté Vercel (quota) : miniatures préparées à l'avance, voir src/lib/imageLoader.ts
   images: {
-    formats: ["image/avif", "image/webp"],
-    qualities: [65, 75],
-    // Versions réduites conservées 1 an (défaut : 4 h → recalculées sans cesse, quota Vercel).
-    // Sans risque : chaque photo envoyée a une adresse unique.
-    minimumCacheTTL: 31536000,
-    remotePatterns: [
-      // Photos ré-hébergées sur Supabase Storage (bucket public « recipes »).
-      { protocol: "https", hostname: "ygygjjmvsnusfcuwfegf.supabase.co" },
-      // Fallback : quelques recettes pointent encore vers l'ancien site.
-      { protocol: "https", hostname: "miam.hannoun.net" },
-    ],
+    loader: "custom",
+    loaderFile: "./src/lib/imageLoader.ts",
+    deviceSizes: [400, 800, 1200],
+    imageSizes: [200],
+  },
+  async headers() {
+    return [{ source: "/t/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }] }];
   },
   // Anciennes pages WordPress → équivalents du nouveau site (redirections permanentes, SEO préservé).
   async redirects() {
