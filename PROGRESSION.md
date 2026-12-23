@@ -3,6 +3,8 @@
 **Avancement global : 94 %** (mis à jour le 22 déc. 2026 après la mise en ligne sur le domaine)
 `███████████████████████░` 94 %
 
+> **23 déc. 2026 — images** : quota Vercel épuisé → miniatures préparées à l'avance (`public/t`, script `python3 -I scripts/miniatures.py` à relancer de temps en temps pour les nouvelles photos). Photo d'étape introuvable sur la recette pizza.
+
 > **22 déc. 2026 (soir) — domaine** : https://www.hannounskitchen.com en ligne (Cloudflare → Vercel), Supabase et Vercel réglés, connexion Google via notre domaine, adresses canoniques corrigées, images de l'ancien site copiées (SQL 0027 lancé), anciennes adresses redirigées (SQL 0028 lancé), miam-2026.vercel.app redirigé.
 > **Fait** : miam.hannoun.net redirigé (161/162 anciennes adresses), Search Console réglée (selon Noam).
 > **À surveiller dans quelques jours** : Search Console → Pages ; quota d'images Vercel. « Pâtes carbonara » était vide sur l'ancien site (photo envoyée à Noam).
