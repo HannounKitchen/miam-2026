@@ -1,17 +1,20 @@
 import type { Metadata } from "next";
 import { getSearchIndex } from "@/lib/recipes";
+import { langAlternates } from "@/lib/langPath";
 import { getLang } from "@/lib/i18n";
+import { getPublishedCount } from "@/lib/recipes";
 import SearchExperience from "@/components/SearchExperience";
 
 export async function generateMetadata(): Promise<Metadata> {
   const lang = await getLang();
+  const count = (await getPublishedCount()) ?? "";
   return {
-    alternates: { canonical: "/recherche" },
+    alternates: langAlternates("/recherche", lang),
     title: lang === "he" ? "חיפוש — Hannoun's Kitchen" : "Rechercher — Hannoun's Kitchen",
     description:
       lang === "he"
-        ? "חפשו בין 127 מתכונים משפחתיים."
-        : "Cherchez parmi les 127 recettes de famille de Hannoun's Kitchen.",
+        ? `חפשו בין ${count} מתכונים משפחתיים.`
+        : `Cherchez parmi les ${count} recettes de famille de Hannoun's Kitchen.`,
   };
 }
 

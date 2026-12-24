@@ -118,6 +118,13 @@ export async function getRecipesByCategory(slug: string, limit = 60): Promise<Re
     .filter((r): r is RecipeCard => Boolean(r));
 }
 
+/** Nombre de recettes publiées, affiché dans les textes du site (null si la base ne répond pas). */
+export async function getPublishedCount(): Promise<number | null> {
+  const sb = await createClient();
+  const { count, error } = await sb.from("recipes").select("id", { count: "exact", head: true }).eq("status", "published");
+  return error ? null : count;
+}
+
 /** Nombre de recettes par catégorie (id -> compte). */
 export async function getCategoryCounts(): Promise<Record<string, number>> {
   const sb = await createClient();

@@ -43,8 +43,8 @@ nav.links a:hover{color:var(--ink)}
 .avatar svg{width:22px;height:22px}
 .drawer-ov{position:fixed;inset:0;background:rgba(36,28,23,.4);opacity:0;pointer-events:none;transition:opacity .25s;z-index:70}
 .drawer-ov.open{opacity:1;pointer-events:auto}
-.drawer{position:fixed;top:0;right:0;height:100%;width:300px;max-width:86vw;background:var(--cream);box-shadow:-10px 0 44px rgba(0,0,0,.16);transform:translateX(100%);transition:transform .28s cubic-bezier(.4,0,.2,1);z-index:80;padding:20px;display:flex;flex-direction:column;gap:3px}
-.drawer.open{transform:translateX(0)}
+.drawer{position:fixed;top:0;right:0;height:100%;width:300px;max-width:86vw;background:var(--cream);transform:translateX(100%);transition:transform .28s cubic-bezier(.4,0,.2,1);z-index:80;padding:20px;display:flex;flex-direction:column;gap:3px}
+.drawer.open{transform:translateX(0);box-shadow:-10px 0 44px rgba(0,0,0,.16)}
 .drawer .dh{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
 .drawer .dh .logo{font-size:20px}
 .drawer .dclose{font-size:28px;cursor:pointer;color:var(--muted);line-height:1;background:none;border:none}
@@ -336,8 +336,8 @@ nav.links .season-link:hover .season-arr{transform:translateX(3px)}
 [dir="rtl"] .right{margin-left:0;margin-right:auto}
 [dir="rtl"] .fab{right:auto;left:max(22px,calc((100vw - 1120px)/2 - 62px))}
 [dir="rtl"] .fab .tip{right:auto;left:74px}
-[dir="rtl"] .drawer{right:auto;left:0;transform:translateX(-100%);box-shadow:10px 0 44px rgba(0,0,0,.16)}
-[dir="rtl"] .drawer.open{transform:translateX(0)}
+[dir="rtl"] .drawer{right:auto;left:0;transform:translateX(-100%)}
+[dir="rtl"] .drawer.open{transform:translateX(0);box-shadow:10px 0 44px rgba(0,0,0,.16)}
 [dir="rtl"] .drawer .acct .av{margin-left:0}
 [dir="rtl"] .qsearch-panel{right:auto;left:0}
 [dir="rtl"] .season-arr{transform:scaleX(-1)}
@@ -1808,3 +1808,4 @@ label.pbtn{cursor:pointer}
   .mod-toggle,.adm-bar{bottom:calc(36px + env(safe-area-inset-bottom))}
   .rp-foot{padding-bottom:calc(30px + env(safe-area-inset-bottom))}
 }
+.visually-hidden{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}

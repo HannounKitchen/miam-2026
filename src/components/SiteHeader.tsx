@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/Link";
 import type { Lang } from "@/lib/types";
 import type { Strings } from "@/lib/i18n";
 import LangToggle from "@/components/LangToggle";

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { redirect } from "next/navigation";
 import { getLang, formatTime, difficultyLabel } from "@/lib/i18n";
 import { getAccount, isAdmin } from "@/lib/auth";

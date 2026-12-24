@@ -1,11 +1,12 @@
 "use client";
 
 import { usePathname } from "next/navigation";
+import { stripHe } from "@/lib/langPath";
 
 /** Bouton flottant de recherche : ouvre le champ de l'entête, clavier compris
  *  (l'événement est synchrone, donc iOS accepte d'ouvrir le clavier). */
 export default function Fab({ label }: { label: string }) {
-  const pathname = usePathname();
+  const pathname = stripHe(usePathname() ?? "/");
   if (pathname?.startsWith("/ajouter") || pathname?.startsWith("/modifier")) return null;
   return (
     <button type="button" className="fab" title={label} aria-label={label} onClick={() => window.dispatchEvent(new Event("hk:search"))}>

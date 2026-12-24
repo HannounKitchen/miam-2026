@@ -121,6 +121,13 @@ const findTarget = (items: ShopItem[], name: string, inc: { qty: string; from: s
 
 const UNITS =
   /^(g|kg|mg|ml|cl|dl|l|c\.? ?à ?[sc]\.?|cuill?[eè]res? à (?:soupe|caf[ée])|gousses?|bo[iî]tes?|bottes?|tranches?|pinc[ée]es?|feuilles?|branches?|sachets?|pots?|paquets?|verres?|bouteilles?|briques?)$/i;
+/** « sucre, poireau, 1,5 l de lait » → trois articles. Les virgules des nombres et des parenthèses ne coupent pas. */
+export const splitList = (text: string): string[] =>
+  text
+    .split(/(?:[;\n]|,(?!\d)|(?<!\d),)(?![^()]*\))/)
+    .map((x) => x.trim())
+    .filter(Boolean);
+
 /** Saisie rapide : « 3 carottes », « 200 g de farine » → quantité, unité, nom. */
 export function parseManual(text: string): { name: string; quantity: string; unit: string } {
   const t = text.trim();

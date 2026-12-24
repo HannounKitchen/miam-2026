@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import { langAlternates } from "@/lib/langPath";
 import { getLang } from "@/lib/i18n";
+import { getPublishedCount } from "@/lib/recipes";
 
 export async function generateMetadata(): Promise<Metadata> {
   const lang = await getLang();
   return {
-    alternates: { canonical: "/a-propos" },
+    alternates: langAlternates("/a-propos", lang),
     title: lang === "he" ? "אודות — Hannoun's Kitchen" : "À propos — Hannoun's Kitchen",
     description:
       lang === "he"
@@ -31,6 +33,7 @@ const IC = {
 
 export default async function AboutPage() {
   const lang = await getLang();
+  const count = await getPublishedCount();
   const he = lang === "he";
 
   const c = he
@@ -43,7 +46,7 @@ export default async function AboutPage() {
         cards: [
           { b: "4 מטבחים", s: "ספרדי, אשכנזי, צרפתי ומזרח תיכוני" },
           { b: "100% כשר", s: "כל המתכונים, בלי יוצא דופן" },
-          { b: "127 מתכונים", s: "מהמהיר ועד הקלאסיקה הגדולה" },
+          { b: count ? `${count} מתכונים` : "מתכונים", s: "מהמהיר ועד הקלאסיקה הגדולה" },
         ],
         contactH: "שאלה? הצעה?",
         contactP: "התלבטות על מתכון, רעיון להציע או זיכרון לחלוק? כתבו לי, אשמח לענות.",
@@ -59,7 +62,7 @@ export default async function AboutPage() {
         cards: [
           { b: "4 cuisines", s: "Séfarade, ashkénaze, française & Moyen-Orient" },
           { b: "100 % casher", s: "Toutes les recettes, sans exception" },
-          { b: "127 recettes", s: "De l'express au grand classique" },
+          { b: count ? `${count} recettes` : "Des recettes", s: "De l'express au grand classique" },
         ],
         contactH: "Une question ? Une suggestion ?",
         contactP:

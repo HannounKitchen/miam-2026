@@ -2,7 +2,7 @@
 
 import { Fragment, useEffect, useMemo, useState } from "react";
 import { trackSearch } from "@/lib/trackSearch";
-import Link from "next/link";
+import Link from "@/components/Link";
 import Image from "next/image";
 import FavStar from "@/components/FavStar";
 import type { SearchItem, SearchChip } from "@/lib/recipes";

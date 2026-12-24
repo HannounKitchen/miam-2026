@@ -1,11 +1,11 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/Link";
 import { useMemo, useState } from "react";
 import { AISLE_LABEL, AISLE_ORDER, aisleOf } from "@/lib/aisles";
 import { sendToTodoist } from "@/lib/todoistClient";
 import ShoppingMembers, { membersLabel } from "@/components/ShoppingMembers";
-import { addShopItems, clearChecked, parseManual, shopLabel, toggleShopItem, useShopping } from "@/lib/shopping";
+import { addShopItems, clearChecked, parseManual, shopLabel, splitList, toggleShopItem, useShopping } from "@/lib/shopping";
 
 const Check = () => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
@@ -56,13 +56,15 @@ export default function ShoppingList({
   };
 
   const addManual = () => {
-    const n = draft.trim();
-    if (!n) return;
+    const parts = splitList(draft);
+    if (!parts.length) return;
     setDraft("");
-    {
-      const p = parseManual(n);
-      addShopItems([{ ...p, aisle: aisleOf(p.name) }]);
-    }
+    addShopItems(
+      parts.map((n) => {
+        const p = parseManual(n);
+        return { ...p, aisle: aisleOf(p.name) };
+      }),
+    );
   };
 
   const [todoMsg, setTodoMsg] = useState("");
@@ -81,7 +83,7 @@ export default function ShoppingList({
   return (
     <div className="sl-col">
       <form className="sl-add" onSubmit={(e) => { e.preventDefault(); addManual(); }}>
-        <input type="text" placeholder={labels.add} autoComplete="off" enterKeyHint="enter" value={draft} onChange={(e) => setDraft(e.target.value)} />
+        <input type="text" placeholder={labels.add} aria-label={labels.add} autoComplete="off" enterKeyHint="enter" value={draft} onChange={(e) => setDraft(e.target.value)} />
         <button type="submit" className="sl-add-go" aria-label={labels.add} disabled={!draft.trim()}>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
             <path d="M12 5v14M5 12h14" />

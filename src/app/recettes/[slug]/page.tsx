@@ -1,7 +1,8 @@
 import { notFound } from "next/navigation";
-import Link from "next/link";
+import Link from "@/components/Link";
 import Image from "next/image";
 import type { Metadata } from "next";
+import { langAlternates, langPath } from "@/lib/langPath";
 import { getLang, pick, difficultyLabel, formatTime, t } from "@/lib/i18n";
 import { getRecipeBySlug, getLatestRecipes, hasRealPhoto } from "@/lib/recipes";
 import type { Recipe } from "@/lib/types";
@@ -44,11 +45,11 @@ export async function generateMetadata({
   const desc =
     pick(recipe.description_fr, recipe.description_he, lang) ||
     `La recette « ${title} » de Hannoun's Kitchen — cuisine de famille à partager.`;
-  const url = `${SITE}/recettes/${recipe.slug}`;
+  const url = `${SITE}${langPath(`/recettes/${recipe.slug}`, lang)}`;
   return {
     title: `${title} — Hannoun's Kitchen`,
     description: desc.slice(0, 180),
-    alternates: { canonical: url },
+    alternates: langAlternates(`/recettes/${recipe.slug}`, lang),
     ...(recipe.status !== "published" ? { robots: { index: false, follow: false } } : {}),
     openGraph: {
       title,
@@ -245,7 +246,7 @@ export default async function RecipePage({
   }));
 
   // Partage WhatsApp (lien direct, sans JS)
-  const shareUrl = `${SITE}/recettes/${recipe.slug}`;
+  const shareUrl = `${SITE}${langPath(`/recettes/${recipe.slug}`, lang)}`;
   const shareText = encodeURIComponent(`${title} — Hannoun's Kitchen\n${shareUrl}`);
 
   // Recos : dernières recettes hors recette courante

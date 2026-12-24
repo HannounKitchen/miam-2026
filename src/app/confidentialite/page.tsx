@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
+import { langAlternates } from "@/lib/langPath";
 import { getLang } from "@/lib/i18n";
 
 export async function generateMetadata(): Promise<Metadata> {
   const lang = await getLang();
   return {
-    alternates: { canonical: "/confidentialite" },
+    alternates: langAlternates("/confidentialite", lang),
     title: lang === "he" ? "מדיניות פרטיות — Hannoun's Kitchen" : "Confidentialité — Hannoun's Kitchen",
     description:
       lang === "he"

@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { createClient } from "@/lib/supabase/server";
 import { SITE } from "@/lib/site";
+import { langPath } from "@/lib/langPath";
 import { CANONICAL_HOLIDAYS } from "@/lib/holidays";
 
 export const dynamic = "force-dynamic";
@@ -40,5 +41,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   } catch {
     // base indisponible : on garde au moins les pages fixes
   }
-  return entries;
+  // chaque page existe en français et en hébreu (/he/…) : les deux sont déclarées à Google
+  return entries.flatMap((e) => {
+    const path = e.url.slice(SITE.length);
+    const fr = e.url;
+    const he = SITE + langPath(path, "he");
+    const alternates = { languages: { fr, he } };
+    return [{ ...e, alternates }, { ...e, url: he, alternates }];
+  });
 }

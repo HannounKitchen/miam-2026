@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Link";
 import Image from "next/image";
 import {
   getFeaturedRecipes,
@@ -10,6 +10,7 @@ import {
   hasRealPhoto,
 } from "@/lib/recipes";
 import { getSliderSettings } from "@/lib/siteSettings";
+import { langAlternates } from "@/lib/langPath";
 import { getLang, uiStrings, pick } from "@/lib/i18n";
 import RecipeCard from "@/components/RecipeCard";
 import Rail from "@/components/Rail";
@@ -21,7 +22,10 @@ import { mergeHolidays } from "@/lib/holidays";
 import { categoryIcon } from "@/lib/categoryIcons";
 
 // adresse officielle de la page (le reste des métadonnées vient du layout)
-export const metadata = { alternates: { canonical: "/" } };
+export async function generateMetadata() {
+  const lang = await getLang();
+  return { alternates: langAlternates("/", lang) };
+}
 
 export default async function Home() {
   const lang = await getLang();
@@ -61,6 +65,11 @@ export default async function Home() {
 
   return (
     <div className="wrap">
+      {/* titre principal, pour Google et les lecteurs d'écran (invisible à l'œil) */}
+      <h1 className="visually-hidden">
+        {lang === "he" ? "Hannoun's Kitchen — מתכוני בישול משפחתיים" : "Hannoun's Kitchen — recettes de cuisine familiale"}
+      </h1>
+
       {/* Accroche */}
       <div className="welcome">
         <div className="intro">

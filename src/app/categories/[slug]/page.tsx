@@ -1,7 +1,8 @@
-import Link from "next/link";
+import Link from "@/components/Link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { getCategories, getRecipesByCategory } from "@/lib/recipes";
+import { langAlternates } from "@/lib/langPath";
 import { getLang, pick, t } from "@/lib/i18n";
 import { CANONICAL_HOLIDAYS } from "@/lib/holidays";
 import RecipeCard from "@/components/RecipeCard";
@@ -28,7 +29,7 @@ export async function generateMetadata({
   if (!cat) return { title: "Catégorie introuvable — Hannoun's Kitchen" };
   const name = pick(cat.name_fr, cat.name_he, lang);
   return {
-    alternates: { canonical: `/categories/${slug}` },
+    alternates: langAlternates(`/categories/${slug}`, lang),
     title: `${name} — Hannoun's Kitchen`,
     description:
       lang === "he"

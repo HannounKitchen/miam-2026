@@ -1,8 +1,9 @@
-import Link from "next/link";
+import Link from "@/components/Link";
 import type { Metadata } from "next";
 import { getCategories, getCategoryCounts, getMostViewedRecipes, getMostFavoritedRecipes } from "@/lib/recipes";
 import RecipeCard from "@/components/RecipeCard";
 import Rail from "@/components/Rail";
+import { langAlternates } from "@/lib/langPath";
 import { getLang, pick, t } from "@/lib/i18n";
 import { mergeHolidays } from "@/lib/holidays";
 import Image from "next/image";
@@ -11,7 +12,7 @@ import type { CategoryType } from "@/lib/types";
 export async function generateMetadata(): Promise<Metadata> {
   const lang = await getLang();
   return {
-    alternates: { canonical: "/categories" },
+    alternates: langAlternates("/categories", lang),
     title:
       lang === "he"
         ? "קטגוריות — Hannoun's Kitchen"

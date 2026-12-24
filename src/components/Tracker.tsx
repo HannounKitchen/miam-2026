@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
+import { stripHe } from "@/lib/langPath";
 
 /** Compteur d'audience maison. Un identifiant anonyme aléatoire (cookie « hk_vid », 13 mois, propre au site)
  *  permet de compter les visiteurs différents. Aucune donnée personnelle n'est envoyée. */
@@ -51,7 +52,7 @@ function sourceOf(): string {
 }
 
 export default function Tracker({ lang, loggedIn, disabled }: { lang: string; loggedIn: boolean; disabled: boolean }) {
-  const path = usePathname();
+  const path = stripHe(usePathname() ?? "/");
   const cur = useRef<{ id: string; since: number; acc: number } | null>(null);
   if (typeof window !== "undefined") (window as unknown as { __hkOff?: boolean }).__hkOff = disabled;
 

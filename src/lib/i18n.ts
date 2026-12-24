@@ -1,10 +1,11 @@
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import type { Lang, RecipeDifficulty } from "@/lib/types";
 
 export const LANG_COOKIE = "hk_lang";
 
-/** Langue courante, lue depuis le cookie (fr par défaut). Côté serveur. */
+/** Langue courante : celle de l'adresse (/he/…, signalée par le proxy), sinon le cookie (fr par défaut). Côté serveur. */
 export async function getLang(): Promise<Lang> {
+  if ((await headers()).get("x-hk-lang") === "he") return "he";
   const store = await cookies();
   return store.get(LANG_COOKIE)?.value === "he" ? "he" : "fr";
 }
@@ -59,8 +60,8 @@ const UI = {
   "fab.add": { fr: "Ajouter une recette", he: "הוספת מתכון" },
   "season.pourim": { fr: "Spécial Pourim", he: "מיוחד לפורים" },
   "footer.tagline": {
-    fr: "Cuisine familiale transmise avec amour — française, séfarade, ashkénaze et du Moyen-Orient. 127 recettes à partager.",
-    he: "מטבח משפחתי שעובר באהבה — צרפתי, ספרדי, אשכנזי ומהמזרח התיכון. 127 מתכונים לחלוק.",
+    fr: "Cuisine familiale transmise avec amour — française, séfarade, ashkénaze et du Moyen-Orient. {n} recettes à partager.",
+    he: "מטבח משפחתי שעובר באהבה — צרפתי, ספרדי, אשכנזי ומהמזרח התיכון. {n} מתכונים לחלוק.",
   },
   "footer.explore": { fr: "Explorer", he: "ניווט" },
   "footer.allRecipes": { fr: "Toutes les recettes", he: "כל המתכונים" },

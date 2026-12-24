@@ -1,5 +1,5 @@
 import { Fragment } from "react";
-import Link from "next/link";
+import Link from "@/components/Link";
 import Image from "next/image";
 import type { Lang, RecipeCard as RecipeCardData } from "@/lib/types";
 import { difficultyLabel, formatTime, pick } from "@/lib/i18n";

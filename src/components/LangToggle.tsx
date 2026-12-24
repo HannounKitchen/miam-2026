@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import { langPath, stripHe } from "@/lib/langPath";
 import type { Lang } from "@/lib/types";
 
 /** Bascule FR / HE : écrit le cookie puis rafraîchit le rendu serveur. */
@@ -10,12 +11,18 @@ export default function LangToggle({ lang }: { lang: Lang }) {
 
   function setLang(l: Lang) {
     document.cookie = `hk_lang=${l};path=/;max-age=31536000;samesite=lax`;
-    router.refresh();
+    const path = window.location.pathname;
+    const next = langPath(stripHe(path), l);
+    // page publique : on change d'adresse (/he/…) ; ailleurs on rafraîchit sur place
+    const leaving = next !== path;
+    if (!leaving) router.refresh();
+    const go = () => leaving && window.location.assign(next + window.location.search + window.location.hash);
     // compte connecté : la langue suit l'utilisateur sur ses autres appareils
     const sb = createClient();
-    sb.auth.getSession().then(({ data }) => {
-      if (data.session) sb.auth.updateUser({ data: { hk_lang: l } });
-    });
+    sb.auth
+      .getSession()
+      .then(({ data }) => (data.session ? sb.auth.updateUser({ data: { hk_lang: l } }) : null))
+      .finally(go);
   }
 
   return (

@@ -168,6 +168,7 @@ export default function HeaderSearch({
             ref={inputRef}
             type="text"
             placeholder={placeholder}
+            aria-label={placeholder}
             autoComplete="off"
             value={q}
             onChange={(e) => setQ(e.target.value)}

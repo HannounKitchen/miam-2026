@@ -2,7 +2,7 @@
 
 import { createPortal } from "react-dom";
 
-import Link from "next/link";
+import Link from "@/components/Link";
 import { useEffect, useRef, useState } from "react";
 import type { HeInput } from "@/app/admin/actions";
 import type { IngredientSection, StepSection } from "@/lib/types";

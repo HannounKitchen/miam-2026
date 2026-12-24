@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 import { getLang, isRtl, uiStrings } from "@/lib/i18n";
 import SiteHeader from "@/components/SiteHeader";
+import { getPublishedCount } from "@/lib/recipes";
 import { getSliderSettings } from "@/lib/siteSettings";
 import SiteFooter from "@/components/SiteFooter";
 import Fab from "@/components/Fab";
@@ -10,6 +11,7 @@ import Tour from "@/components/Tour";
 import LangGate from "@/components/LangGate";
 import { getAccount, isAdmin } from "@/lib/auth";
 import Tracker from "@/components/Tracker";
+import { LangProvider } from "@/components/Link";
 import { SITE } from "@/lib/site";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -32,7 +34,7 @@ export async function generateMetadata(): Promise<Metadata> {
         ? "מתכוני בישול כשרים — צרפתי, ספרדי, אשכנזי ומזרח־תיכוני — שעוברים במשפחה מדור לדור."
         : "Recettes de cuisine casher française, séfarade, ashkénaze et du Moyen-Orient, transmises en famille.",
       locale: he ? "he_IL" : "fr_FR",
-      url: SITE,
+      url: he ? `${SITE}/he` : SITE,
     },
   };
 }
@@ -72,6 +74,9 @@ export default async function RootLayout({
   const lang = await getLang();
   const rtl = isRtl(lang);
   const s = uiStrings(lang);
+  const count = await getPublishedCount();
+  // nombre de recettes du pied de page : toujours celui des recettes publiées
+  const footer = { ...s, "footer.tagline": s["footer.tagline"].replace("{n}", count ? String(count) : "Des") };
   const account = await getAccount();
   const slider = await getSliderSettings();
   const season = slider ? ((lang === "he" ? slider.label_he : slider.label_fr) || slider.label_fr) : "";
@@ -114,6 +119,7 @@ export default async function RootLayout({
           // eslint-disable-next-line react/no-danger
           dangerouslySetInnerHTML={{ __html: JSON.stringify(siteJsonLd) }}
         />
+        <LangProvider lang={lang}>
         <SiteHeader
           lang={lang}
           s={season ? { ...s, "season.pourim": season } : s}
@@ -121,12 +127,13 @@ export default async function RootLayout({
           account={account ? { name: account.name, email: account.email, role: account.role, avatar: account.avatar } : null}
         />
         {children}
-        <SiteFooter s={s} />
+        <SiteFooter s={footer} />
         <Fab label={s["search.placeholder"]} />
         <AddToHome lang={lang} />
         <LangGate skip={!!account} />
         <Tour lang={lang === "he" ? "he" : "fr"} auto={!account} />
         <Tracker lang={lang} loggedIn={!!account} disabled={isAdmin(account)} />
+        </LangProvider>
       </body>
     </html>
   );

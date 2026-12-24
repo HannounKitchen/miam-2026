@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Link";
 import type { Lang } from "@/lib/types";
 
 /** Écran « connexion requise » pour les pages liées au compte (Phase 5).

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Link";
 import type { Strings } from "@/lib/i18n";
 
 export default function SiteFooter({ s }: { s: Strings }) {

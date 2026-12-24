@@ -3,7 +3,7 @@
 import { createPortal } from "react-dom";
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { saveRecipe, type Intent, type SaveInput } from "@/app/ajouter/actions";
 import { approveWithEdits, saveHebrew } from "@/app/admin/actions";
 import LeaveGuard from "./LeaveGuard";

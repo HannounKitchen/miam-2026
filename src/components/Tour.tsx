@@ -4,6 +4,7 @@ import { isBot } from "@/lib/bot";
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
+import { stripHe } from "@/lib/langPath";
 
 /**
  * Visite guidée : un projecteur glisse d'un élément du site à l'autre, une flèche rebondit dessus,
@@ -183,7 +184,7 @@ function Demo({ kind, lang }: { kind: Step["demo"]; lang: "fr" | "he" }) {
 
 export default function Tour({ lang, auto = false }: { lang: "fr" | "he"; auto?: boolean }) {
   const router = useRouter();
-  const pathname = usePathname();
+  const pathname = stripHe(usePathname() ?? "/");
   const [on, setOn] = useState(false);
   const [i, setI] = useState(0);
   const [rect, setRect] = useState<{ x: number; y: number; w: number; h: number } | null>(null);
