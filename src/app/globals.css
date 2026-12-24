@@ -1801,3 +1801,10 @@ label.pbtn{cursor:pointer}
 }
 /* téléphone : pas de cadre « survol » qui reste après un toucher */
 @media(hover:none){.hfav-box:hover{border-color:var(--line);transform:none}}
+/* site ouvert depuis l'écran d'accueil (sans barre d'adresse) : les boutons flottants remontent au-dessus de la barre du bas de l'iPhone */
+@media (display-mode:standalone) and (pointer:coarse){
+  .fab{bottom:calc(36px + env(safe-area-inset-bottom))}
+  .ed-aifab,.ed-undo{bottom:calc(34px + env(safe-area-inset-bottom))}
+  .mod-toggle,.adm-bar{bottom:calc(36px + env(safe-area-inset-bottom))}
+  .rp-foot{padding-bottom:calc(30px + env(safe-area-inset-bottom))}
+}
