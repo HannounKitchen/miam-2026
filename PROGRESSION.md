@@ -1,14 +1,17 @@
 # Hannoun's Kitchen 2026 — Progression du projet
 
-**Avancement global : 94 %** (mis à jour le 22 déc. 2026 après la mise en ligne sur le domaine)
-`███████████████████████░` 94 %
+**Avancement global : 95 %** (mis à jour le 22 déc. 2026 après la mise en ligne sur le domaine)
+`███████████████████████░` 95 %
+
+> **24 déc. 2026** : adresses hébraïques `/he/…` en ligne (hreflang + sitemap), nombre de recettes automatique, liste de courses séparée par les virgules, ombre du menu corrigée, boutons remontés en mode écran d'accueil. PageSpeed mobile (accueil) : performances 99, accessibilité 96, bonnes pratiques 100, SEO 100.
+> **Possible plus tard** : contraste de l'orange et des textes gris clair (choix de couleurs, à décider) ; poids des images de l'accueil (≈ 2,5 Mo économisables).
 
 > **23 déc. 2026 — images** : quota Vercel épuisé → miniatures préparées à l'avance (`public/t`, script `python3 -I scripts/miniatures.py` à relancer de temps en temps pour les nouvelles photos). Photo d'étape introuvable sur la recette pizza.
 
 > **22 déc. 2026 (soir) — domaine** : https://www.hannounskitchen.com en ligne (Cloudflare → Vercel), Supabase et Vercel réglés, connexion Google via notre domaine, adresses canoniques corrigées, images de l'ancien site copiées (SQL 0027 lancé), anciennes adresses redirigées (SQL 0028 lancé), miam-2026.vercel.app redirigé.
 > **Fait** : miam.hannoun.net redirigé (161/162 anciennes adresses), Search Console réglée (selon Noam).
 > **À surveiller dans quelques jours** : Search Console → Pages ; quota d'images Vercel. « Pâtes carbonara » était vide sur l'ancien site (photo envoyée à Noam).
-> **À décider** : adresses séparées pour l'hébreu (/he/…).
+> **Fait le 24 déc.** : adresses séparées pour l'hébreu (/he/…).
 
 > **22 déc. 2026** : grosse liste de retours traitée et mise en ligne (page recette, nutrition, menu, pied de page, bouton de recherche, recette aléatoire, « Vu récemment », recherche avancée cumulable, courses en hébreu, photo de profil, recadrage, connexion par code, slider programmé, gestion des admins, visite guidée).
 > SQL 0026 lancé. Images Vercel conservées 1 an (alerte quota à 75 % : à recontrôler dans quelques jours, Vercel → Usage).
@@ -122,8 +125,8 @@ Le pourcentage global est pondéré par le temps estimé de chaque phase (34 h a
 ### Phase 7 — Mise en ligne
 - [x] Données structurées Google (Recipe), métadonnées, sitemap, robots
 - [ ] Redirections des anciennes adresses (pages principales faites ; recettes à vérifier une à une)
-- [ ] Search Console, hreflang FR/HE, optimisation sur « Hannoun's Kitchen »
-- [ ] Tests de vitesse et d'accessibilité
+- [ ] Search Console, hreflang FR/HE (fait le 24 déc.), optimisation sur « Hannoun's Kitchen »
+- [x] Tests de vitesse et d'accessibilité (24 déc.)
 - [ ] Bascule du domaine miam.hannoun.net (DNS OVH, sans toucher aux e-mails)
 
 ---
