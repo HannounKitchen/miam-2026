@@ -45,6 +45,11 @@ export default function LangGate({ skip = false }: { skip?: boolean }) {
   if (!show) return null;
   return (
     <div className="gate-ov" role="dialog" aria-modal="true" aria-label="Langue / שפה">
+      {/* Les polices hébraïques ne sont chargées d'office que sur les pages en hébreu : la fenêtre charge les siennes. */}
+      <link
+        rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@700&family=Heebo:wght@700&display=swap"
+      />
       <div className="gate-card">
         <div className="gate-logo serif">
           Hannoun&apos;s <b>Kitchen</b>
