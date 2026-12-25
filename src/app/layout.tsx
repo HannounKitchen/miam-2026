@@ -97,7 +97,7 @@ export default async function RootLayout({
         <link
           id="gfonts"
           suppressHydrationWarning
-          href={`https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Geist:wght@400;500;600${rtl ? "&family=Frank+Ruhl+Libre:wght@500;600;700&family=Heebo:wght@400;500;600" : ""}&display=swap`}
+          href={`https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Geist:wght@400;500;600${rtl ? "&family=Heebo:wght@400;500;600;700" : ""}&display=swap`}
           rel="stylesheet"
           media="print"
         />
