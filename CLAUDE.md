@@ -4,7 +4,7 @@ Refonte complète du site de recettes miam.hannoun.net (WordPress + Delicious Re
 
 ## Règles de travail
 - **Ne rien faire sans l'accord de Noam** : proposer, puis attendre son feu vert avant toute action importante.
-- **Ne pas réutiliser le code de l'ancien site** (dossier `../MIAM 2023`). Seul le contenu (recettes, photos, catégories, URLs) est migré.
+- **Ne pas réutiliser le code de l'ancien site** (dossier `~/Desktop/HannounKitchen/MIAM 2023`). Seul le contenu (recettes, photos, catégories, URLs) est migré.
 - **Barre de progression** : à la fin de chaque réponse qui fait avancer le projet, afficher l'avancement global et la phase en cours, au format de `PROGRESSION.md`, et tenir ce fichier à jour (cases cochées, pourcentages, date, prochaine action).
 - **Garder le cap** : si une demande sort du plan ou de la phase en cours, le signaler clairement, proposer de la noter dans « Hors périmètre / plus tard » de `PROGRESSION.md`, et ramener vers l'étape en cours. Noam décide.
 - Expliquer les concepts techniques simplement, avec des analogies d'ingénieur si utile.

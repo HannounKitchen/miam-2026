@@ -3,6 +3,8 @@
 **Avancement global : 95 %** (mis à jour le 22 déc. 2026 après la mise en ligne sur le domaine)
 `███████████████████████░` 95 %
 
+> **26 déc. 2026** : projet déplacé vers `~/Desktop/Projets/Site de recettes` ; site local, compilation, GitHub et environnement Python de `promo/` vérifiés.
+
 > **24 déc. 2026** : adresses hébraïques `/he/…` en ligne (hreflang + sitemap), nombre de recettes automatique, liste de courses séparée par les virgules, ombre du menu corrigée, boutons remontés en mode écran d'accueil. PageSpeed mobile (accueil) : performances 99, accessibilité 96, bonnes pratiques 100, SEO 100.
 > **Possible plus tard** : contraste de l'orange et des textes gris clair (choix de couleurs, à décider) ; poids des images de l'accueil (≈ 2,5 Mo économisables).
 
@@ -127,7 +129,7 @@ Le pourcentage global est pondéré par le temps estimé de chaque phase (34 h a
 - [ ] Redirections des anciennes adresses (pages principales faites ; recettes à vérifier une à une)
 - [ ] Search Console, hreflang FR/HE (fait le 24 déc.), optimisation sur « Hannoun's Kitchen »
 - [x] Tests de vitesse et d'accessibilité (24 déc.)
-- [ ] Bascule du domaine miam.hannoun.net (DNS OVH, sans toucher aux e-mails)
+- [x] Bascule du domaine miam.hannoun.net (redirige vers hannounskitchen.com)
 
 ---
 
