@@ -394,7 +394,8 @@ nav.links .season-link:hover .season-arr{transform:translateX(3px)}
 .recipe .stepper{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--panel)}
 .recipe .stepper button{width:32px;height:32px;border:none;background:none;font-size:19px;line-height:1;cursor:pointer;color:var(--accent-deep);display:flex;align-items:center;justify-content:center}
 .recipe .stepper button:hover{background:var(--accent-soft)}
-.recipe .stepper>span{min-width:30px;text-align:center;font-family:"Fraunces","Heebo",serif;font-weight:600;font-size:16px;color:var(--ink)}
+.recipe .stepper>input{width:44px;height:32px;padding:0;border:none;background:none;text-align:center;font-family:"Fraunces","Heebo",serif;font-weight:600;font-size:16px;color:var(--ink)}
+.recipe .stepper>input:focus{outline:none;background:var(--accent-soft)}
 .recipe .export{margin-top:18px}
 .recipe .export .add{width:100%;border:1px solid var(--accent);background:var(--accent-soft);color:var(--accent-deep);font:inherit;font-weight:600;font-size:14.5px;padding:12px;border-radius:12px;cursor:pointer;transition:background .15s}
 .recipe .export .add:hover{background:#f7e2c8}

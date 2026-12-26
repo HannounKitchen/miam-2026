@@ -80,6 +80,8 @@ export default function IngredientsPanel({
   lang?: "fr" | "he";
 }) {
   const [servings, setServings] = useState(baseServings ?? 0);
+  // Texte en cours de saisie (null = on affiche le nombre) : permet d'effacer puis de retaper.
+  const [draft, setDraft] = useState<string | null>(null);
   const [checked, setChecked] = useState<Record<string, boolean>>({});
   const [exported, setExported] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -156,7 +158,21 @@ export default function IngredientsPanel({
             >
               −
             </button>
-            <span>{servings}</span>
+            <input
+              type="text"
+              inputMode="numeric"
+              enterKeyHint="done"
+              aria-label={labels.portions}
+              value={draft ?? String(servings)}
+              onFocus={(e) => e.target.select()}
+              onChange={(e) => {
+                const v = e.target.value.replace(/\D/g, "").slice(0, 3);
+                setDraft(v);
+                if (Number(v) > 0) setServings(Number(v));
+              }}
+              onBlur={() => setDraft(null)}
+              onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
+            />
             <button type="button" aria-label="+" onClick={() => setServings((v) => v + 1)}>
               +
             </button>
