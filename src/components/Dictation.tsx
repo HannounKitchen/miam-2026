@@ -5,7 +5,7 @@
  * Une seule langue à la fois : le bouton FR / עב bascule en cours de route, ce qui a été dit reste.
  */
 import { useEffect, useRef, useState } from "react";
-import { splitDictation } from "@/lib/dictation";
+import { extractProducts } from "@/lib/phrase";
 
 type Result = { isFinal: boolean; 0: { transcript: string } };
 type Rec = {
@@ -47,7 +47,8 @@ const T = {
     add: (n: number) => (n > 1 ? `Ajouter les ${n} articles` : n === 1 ? "Ajouter l'article" : "Terminé"),
     cancel: "Annuler",
     remove: "Retirer",
-    hint: "Dites par exemple : « 10 boîtes de thon, 5 papiers toilette ».",
+    unknown: "Pas reconnu (touchez pour ajouter) :",
+    hint: "Parlez normalement, par exemple : « il me faudrait 10 boîtes de thon et des poivrons, rouges c'est mieux ».",
     denied: "Le micro n'est pas autorisé. Autorisez-le dans les réglages du téléphone, ou utilisez le micro du clavier dans la case ci-dessus.",
     unsupported: "La dictée n'est pas disponible ici. Touchez la case ci-dessus puis le micro de votre clavier : les articles seront séparés de la même façon.",
     network: "La reconnaissance vocale ne répond pas. Vérifiez la connexion internet.",
@@ -59,7 +60,8 @@ const T = {
     add: (n: number) => (n > 1 ? `הוספת ${n} פריטים` : n === 1 ? "הוספת הפריט" : "סיום"),
     cancel: "ביטול",
     remove: "הסרה",
-    hint: "אמרו למשל: „10 קופסאות טונה, 5 נייר טואלט”.",
+    unknown: "לא זוהה (געו כדי להוסיף):",
+    hint: "דברו כרגיל, למשל: „אני צריך 10 קופסאות טונה ופלפלים אדומים”.",
     denied: "אין הרשאה למיקרופון. אשרו אותה בהגדרות הטלפון, או השתמשו במיקרופון של המקלדת בתיבה למעלה.",
     unsupported: "ההכתבה לא זמינה כאן. געו בתיבה למעלה ואז במיקרופון של המקלדת: הפריטים יופרדו באותה דרך.",
     network: "זיהוי הדיבור לא מגיב. בדקו את החיבור לאינטרנט.",
@@ -73,6 +75,7 @@ export default function Dictation({ lang, onAdd }: { lang: Lang; onAdd: (parts: 
   const [done, setDone] = useState<string[]>([]); // phrases des écoutes précédentes
   const [live, setLive] = useState<string[]>([]); // phrases de l'écoute en cours
   const [removed, setRemoved] = useState<string[]>([]);
+  const [kept, setKept] = useState<string[]>([]); // mots non reconnus qu'on garde quand même
   const [error, setError] = useState("");
   const [paused, setPaused] = useState(false);
 
@@ -82,8 +85,14 @@ export default function Dictation({ lang, onAdd }: { lang: Lang; onAdd: (parts: 
   const failures = useRef(0);
   const heardOnce = useRef(false);
 
-  const keys = [...done, ...live].flatMap((p, i) => splitDictation(p).map((text, j) => ({ key: `${i}.${j}.${text}`, text })));
+  // tout ce qui a été dit dans une même langue est relu d'un bloc : une précision peut suivre une pause
+  const heard = extractProducts([...done, ...live].join(", "));
+  const keys = [
+    ...heard.items.map((text, i) => ({ key: `${i}.${text.split(" ")[0]}`, text })),
+    ...kept.map((text) => ({ key: `+${text}`, text })),
+  ];
   const items = keys.filter((k) => !removed.includes(k.key));
+  const unknown = [...new Set(heard.unknown)].filter((u) => !kept.includes(u));
 
   /** Met de côté ce qui a été entendu et coupe l'écoute en cours. */
   const drop = () => {
@@ -148,6 +157,7 @@ export default function Dictation({ lang, onAdd }: { lang: Lang; onAdd: (parts: 
     drop();
     setDone([]);
     setRemoved([]);
+    setKept([]);
     setOn(false);
   };
 
@@ -233,6 +243,16 @@ export default function Dictation({ lang, onAdd }: { lang: Lang; onAdd: (parts: 
                 </li>
               ))}
             </ul>
+          )}
+          {unknown.length > 0 && (
+            <div className="sl-dict-unknown">
+              <span>{t.unknown}</span>
+              {unknown.map((u) => (
+                <button key={u} type="button" dir="auto" onClick={() => setKept((k) => [...k, u])}>
+                  + {u}
+                </button>
+              ))}
+            </div>
           )}
           <div className="sl-dict-actions">
             <button type="button" className="pbtn" onClick={reset}>

@@ -97,3 +97,6 @@ export function heProductAt(words: string[], from: number): number {
   }
   return 0;
 }
+
+/** Ce mot est-il une unité (« קופסאות », « קילו »…) ? */
+export const isHeUnit = (w: string) => UNIT.has(clean(w));

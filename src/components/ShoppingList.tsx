@@ -7,6 +7,7 @@ import { sendToTodoist } from "@/lib/todoistClient";
 import ShoppingMembers, { membersLabel } from "@/components/ShoppingMembers";
 import Dictation from "@/components/Dictation";
 import { dictatedAisle, splitDictation } from "@/lib/dictation";
+import { extractProducts, isSentence } from "@/lib/phrase";
 import { addShopItems, clearChecked, parseManual, shopLabel, toggleShopItem, useShopping } from "@/lib/shopping";
 
 const Check = () => (
@@ -66,7 +67,9 @@ export default function ShoppingList({
       }),
     );
   const addManual = () => {
-    const parts = splitDictation(draft);
+    // une phrase (micro du clavier) : on ne garde que les produits ; une liste tapée est gardée telle quelle
+    const said = isSentence(draft) ? extractProducts(draft) : null;
+    const parts = said?.items.length ? [...said.items, ...said.unknown] : splitDictation(draft);
     if (!parts.length) return;
     setDraft("");
     addParts(parts);

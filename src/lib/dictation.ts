@@ -20,7 +20,7 @@ const HE_NUM: Record<string, number> = {
   "תשע": 9, "תשעה": 9, "עשר": 10, "עשרה": 10, "עשרים": 20, "שלושים": 30, "ארבעים": 40, "חמישים": 50,
 };
 
-function numbers(text: string): string {
+export function numbers(text: string): string {
   return (
     text
       // « vingt-cinq », « vingt et un », « dix-huit »
