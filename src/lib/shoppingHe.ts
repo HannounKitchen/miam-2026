@@ -87,3 +87,13 @@ export function parseManualHe(text: string): { name: string; quantity: string; u
   if (words.length > 1 && words[0] === "של") words = words.slice(1);
   return { name: words.join(" "), quantity, unit };
 }
+
+/** Nombre de mots de l'article connu qui commence à `from` (0 : aucun). Sert à couper une dictée. */
+export function heProductAt(words: string[], from: number): number {
+  for (let n = Math.min(3, words.length - from); n > 0; n--) {
+    const t = words.slice(from, from + n).join(" ");
+    const forms = [clean(t), heNameKey(t)];
+    if (entries().some((e) => forms.includes(e.key))) return n;
+  }
+  return 0;
+}

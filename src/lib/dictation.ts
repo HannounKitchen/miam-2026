@@ -3,7 +3,8 @@
  * « dix boîtes de thon 5 papiers toilette et du lait » → « 10 boîtes de thon », « 5 papiers toilette », « lait ».
  * Fonctionne en français, en hébreu et avec les deux mélangés.
  */
-import { heAisle } from "@/lib/shoppingHe";
+import { heAisle, heProductAt, isHe } from "@/lib/shoppingHe";
+import { norm, productAt, stem } from "@/lib/aisleWords";
 import { aisleOf, type Aisle } from "@/lib/aisles";
 import { splitList } from "@/lib/shopping";
 
@@ -61,6 +62,42 @@ function atNumbers(part: string): string[] {
   return out;
 }
 
+/* ---------- produits dits à la suite, sans pause : « tomate poivron oignon » ---------- */
+const set = (s: string) => new Set(s.split(" "));
+// « yaourt fraise », « huile tournesol » : un parfum après ces produits reste avec eux
+const CARRIERS = set(
+  "yaourt glace sorbet confiture sirop jus chip sauce soupe compote the tisane infusion huile vinaigre farine lait creme gateau tarte chocolat biscuit bouillon pate puree savon shampoing shampooing gel dentifrice bougie capsule sucre חלב שמן קמח רוטב מיץ יוגורט גלידה ריבה מרק אבקת סוכר רסק",
+);
+const FLAVOURS = set(
+  "fraise vanille chocolat noisette menthe citron peche pomme orange framboise abricot cerise banane mangue ananas coco miel paprika tomate poulet boeuf legume olive tournesol colza sesame pistache caramel cafe amande soja ble mais riz avoine lavande rose שקדים סויה קוקוס זית תות וניל שוקולד לימון תפוזים תפוחים עגבניות שיבולת",
+);
+const LINK = set("de d a au aux en sans pour avec");
+const ARTICLE = set("du des le la les l");
+
+function atProducts(part: string): string[] {
+  const found = [...part.matchAll(/[\p{L}\p{N}״׳]+/gu)];
+  const toks = found.map((m) => (isHe(m[0]) ? m[0] : /^sucrée?s?$/i.test(m[0]) ? "_" : stem(norm(m[0]))));
+  const cuts: number[] = [];
+  let head = ""; // premier produit de l'article en cours
+  for (let i = 0; i < toks.length; ) {
+    const n = isHe(toks[i]) ? heProductAt(toks, i) : productAt(toks, i);
+    if (!n) {
+      i++;
+      continue;
+    }
+    let start = i;
+    while (start > 0 && ARTICLE.has(toks[start - 1])) start--; // « lait des œufs » : « des » va avec les œufs
+    const linked = start > 0 && LINK.has(toks[start - 1]);
+    const flavour = n === 1 && start === i && CARRIERS.has(head) && FLAVOURS.has(toks[i]);
+    if (head && !linked && !flavour) {
+      cuts.push(found[start].index);
+      head = toks[i];
+    } else if (!head) head = toks[i];
+    i += n;
+  }
+  return [0, ...cuts].map((from, k) => part.slice(from, cuts[k]).trim());
+}
+
 /** « חלב ולחם » → deux articles, seulement si le mot après le ו est un produit connu. */
 function atVav(part: string): string[] {
   const words = part.split(" ");
@@ -93,6 +130,7 @@ export function splitDictation(text: string): string[] {
   )
     .flatMap(atNumbers)
     .flatMap(atVav)
+    .flatMap(atProducts)
     .map((x) => {
       let s = x.replace(/[.!?]+$/, "").trim().replace(FILLER, "").trim();
       // hébreu : « חלה אחת » → « 1 חלה »

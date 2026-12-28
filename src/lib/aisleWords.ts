@@ -183,6 +183,24 @@ const COMMON = new Set(
 );
 
 // ---------- API ----------
+let names: Set<string> | null = null;
+let longest = 1;
+/** Nombre de mots de l'article connu le plus long qui commence à `from` (0 : aucun). Sert à couper une dictée. */
+export function productAt(toks: string[], from: number): number {
+  if (!names) {
+    names = new Set();
+    for (const list of Object.values(DATA))
+      for (const raw of list.split(",")) {
+        const w = norm(raw).split(" ").filter(Boolean).map(stem);
+        if (!w.length || (w.length === 1 && (STOP.has(w[0]) || (COMMON.has(w[0]) && w[0] !== "sucre")))) continue;
+        names.add(w.join(" "));
+        longest = Math.max(longest, w.length);
+      }
+  }
+  for (let n = Math.min(longest, toks.length - from); n > 0; n--) if (names.has(toks.slice(from, from + n).join(" "))) return n;
+  return 0;
+}
+
 /** Rayon d'une expression connue de plusieurs mots (« lait de coco », « papier toilette »). */
 export function phraseAisle(name: string): Aisle | null {
   build();
