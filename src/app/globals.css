@@ -1735,7 +1735,7 @@ button.fab{border:0;font:inherit;padding:0}
 .ravatar.big{width:64px;height:64px;overflow:hidden;font-size:24px;flex:none}
 label.pbtn{cursor:pointer}
 /* Recadrage de photo */
-.crop-back{z-index:200}
+.crop-back{z-index:210}
 .crop-modal{display:flex;flex-direction:column;align-items:center;gap:12px;max-height:96vh;overflow:auto}
 .crop-frame{position:relative;overflow:hidden;border-radius:14px;background:#000;cursor:grab;touch-action:none;flex:none}
 .crop-frame.round{border-radius:50%}
