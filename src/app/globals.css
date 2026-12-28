@@ -1834,3 +1834,5 @@ button.sl-dict-state{border:0;background:none;padding:6px 0;font:inherit;font-we
 .sl-dict-state.paused i{animation:none;background:var(--line)}
 .sl-dict-unknown{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 14px;font-size:13px;color:var(--muted)}
 .sl-dict-unknown button{border:1px dashed var(--line);border-radius:999px;background:none;font:inherit;padding:7px 12px;cursor:pointer;color:var(--ink)}
+.sl-dict-tip{margin:0 0 10px;font-size:13px;color:var(--muted);text-align:center}
+.sl-dict-unknown.after{margin:10px 0 0}

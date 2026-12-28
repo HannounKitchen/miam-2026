@@ -31,6 +31,7 @@ const FILLER = keys(`
   liste courses maison magasin supermarché semaine soir matin midi demain aujourd'hui shabbat fois voilà voila euh heu hum hein enfin bref merci plaît plait stp svp moi toi mon ma mes ton ta tes notre nos
   est-ce ah oh eh tiens dis
   s'il faudrait il-te-plaît déjà toujours jamais quand comme chaque coup
+  זהו וזהו הכל סיימתי
   אני אנחנו צריך צריכה צריכים רוצה רוצים תוסיף תוסיפי תקנה תקני לקנות קנה קח תביא להביא לי לנו לך את של כי אם אבל או גם וגם עוד בבקשה תודה יש אין אז אה כן לא טוב עדיף הכי אפשר קצת הרבה כמה זה זאת ואז אחר כך לשבת היום מחר בעצם כאילו
 `);
 const NEW_PARTITIVE = set("la l"); // « de la », « de l' » : nouvel article, pas un complément

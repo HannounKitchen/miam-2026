@@ -21,6 +21,9 @@ type Rec = {
 };
 type Lang = "fr" | "he";
 
+// « c'est bon » (ou « זהו ») en fin de phrase : on ajoute tout et on arrête
+const STOP_WORDS = /(?:(?<![\p{L}])c['’]?\s?est bon|(?<![\p{L}])ו?(?:זהו|זה הכל|סיימתי))[\s.!]*$/iu;
+
 const getRecognition = (): (new () => Rec) | null => {
   const w = window as unknown as { SpeechRecognition?: new () => Rec; webkitSpeechRecognition?: new () => Rec };
   return w.SpeechRecognition ?? w.webkitSpeechRecognition ?? null;
@@ -48,6 +51,7 @@ const T = {
     cancel: "Annuler",
     remove: "Retirer",
     unknown: "Pas reconnu (touchez pour ajouter) :",
+    stopWord: "Dites « c'est bon » pour ajouter et arrêter.",
     hint: "Parlez normalement, par exemple : « il me faudrait 10 boîtes de thon et des poivrons, rouges c'est mieux ».",
     denied: "Le micro n'est pas autorisé. Autorisez-le dans les réglages du téléphone, ou utilisez le micro du clavier dans la case ci-dessus.",
     unsupported: "La dictée n'est pas disponible ici. Touchez la case ci-dessus puis le micro de votre clavier : les articles seront séparés de la même façon.",
@@ -61,6 +65,7 @@ const T = {
     cancel: "ביטול",
     remove: "הסרה",
     unknown: "לא זוהה (געו כדי להוסיף):",
+    stopWord: "אמרו „זהו” כדי להוסיף ולסיים.",
     hint: "דברו כרגיל, למשל: „אני צריך 10 קופסאות טונה ופלפלים אדומים”.",
     denied: "אין הרשאה למיקרופון. אשרו אותה בהגדרות הטלפון, או השתמשו במיקרופון של המקלדת בתיבה למעלה.",
     unsupported: "ההכתבה לא זמינה כאן. געו בתיבה למעלה ואז במיקרופון של המקלדת: הפריטים יופרדו באותה דרך.",
@@ -76,6 +81,7 @@ export default function Dictation({ lang, onAdd }: { lang: Lang; onAdd: (parts: 
   const [live, setLive] = useState<string[]>([]); // phrases de l'écoute en cours
   const [removed, setRemoved] = useState<string[]>([]);
   const [kept, setKept] = useState<string[]>([]); // mots non reconnus qu'on garde quand même
+  const [left, setLeft] = useState<string[]>([]); // non reconnus restés après « c'est bon »
   const [error, setError] = useState("");
   const [paused, setPaused] = useState(false);
 
@@ -163,6 +169,7 @@ export default function Dictation({ lang, onAdd }: { lang: Lang; onAdd: (parts: 
 
   const start = () => {
     setError("");
+    setLeft([]);
     if (!getRecognition()) return setError(t.unsupported);
     wanted.current = true;
     failures.current = 0;
@@ -183,9 +190,21 @@ export default function Dictation({ lang, onAdd }: { lang: Lang; onAdd: (parts: 
   };
 
   const finish = () => {
-    onAdd(items.map((i) => i.text));
+    if (items.length) onAdd(items.map((i) => i.text));
     reset();
   };
+
+  // petite attente : « c'est bon » peut être le début de « c'est bon marché »
+  const said = [...done, ...live].join(", ");
+  useEffect(() => {
+    if (!on || !STOP_WORDS.test(said)) return;
+    const timer = setTimeout(() => {
+      setLeft(unknown);
+      finish();
+    }, 1200);
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [on, said, removed, kept]);
 
   useEffect(
     () => () => {
@@ -254,6 +273,7 @@ export default function Dictation({ lang, onAdd }: { lang: Lang; onAdd: (parts: 
               ))}
             </div>
           )}
+          <p className="sl-dict-tip">{t.stopWord}</p>
           <div className="sl-dict-actions">
             <button type="button" className="pbtn" onClick={reset}>
               {t.cancel}
@@ -262,6 +282,24 @@ export default function Dictation({ lang, onAdd }: { lang: Lang; onAdd: (parts: 
               {t.add(items.length)}
             </button>
           </div>
+        </div>
+      )}
+      {!on && left.length > 0 && (
+        <div className="sl-dict-unknown after">
+          <span>{t.unknown}</span>
+          {left.map((u) => (
+            <button
+              key={u}
+              type="button"
+              dir="auto"
+              onClick={() => {
+                onAdd([u]);
+                setLeft((l) => l.filter((x) => x !== u));
+              }}
+            >
+              + {u}
+            </button>
+          ))}
         </div>
       )}
       {error && <p className="sl-copied">{error}</p>}
