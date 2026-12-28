@@ -1629,6 +1629,7 @@ html.embed .recipe{padding-top:18px;padding-bottom:110px}
 
 /* Fenêtre « Recette depuis une photo » : simple, aux couleurs du site */
 .imp-simple{max-width:380px}
+.imp-simple .pbtn:disabled{opacity:.45;cursor:default}
 .imp-simple h3{margin:0 0 14px}
 .imp-simple .imp-photo{display:flex;width:100%;justify-content:center;cursor:pointer;margin-bottom:12px}
 .imp-simple .imp-shot{margin-bottom:10px}
