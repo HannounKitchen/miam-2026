@@ -3,6 +3,8 @@
 **Avancement global : 95 %** (mis à jour le 22 déc. 2026 après la mise en ligne sur le domaine)
 `███████████████████████░` 95 %
 
+> **28 déc. 2026 — photo du plat (assistant IA)** : la fenêtre de recadrage s'ouvrait derrière l'assistant, la photo semblait ignorée. Corrigé et testé sur écran de téléphone simulé.
+
 > **28 déc. 2026** : dictée vocale dans la liste de courses (bouton micro, FR / עב, sans IA) développée et testée avec un micro simulé. **Prochaine action** : essai de Noam sur iPhone et Android.
 
 > **26 déc. 2026** : projet déplacé vers `~/Desktop/Projets/Site de recettes` ; site local, compilation, GitHub et environnement Python de `promo/` vérifiés.

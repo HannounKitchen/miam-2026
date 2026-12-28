@@ -1668,7 +1668,8 @@ export default function RecipeEditor({
             </label>
           </div>
         </div>
-        {crop && <ImageCrop file={crop} he={L.isHe} onDone={useCropped} onCancel={() => setCrop(null)} />}
+        {/* dans le body, au-dessus de l'assistant « photo du plat » : sinon le recadrage s'ouvre caché derrière lui */}
+        {crop && mounted && createPortal(<ImageCrop file={crop} he={L.isHe} onDone={useCropped} onCancel={() => setCrop(null)} />, document.body)}
         {photo && <PhotoWeight src={photo} he={L.isHe} />}
         {photo && (
           <button type="button" className="ed-photo-rm" onClick={() => setPhoto(null)}>
