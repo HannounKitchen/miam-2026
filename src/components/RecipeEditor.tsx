@@ -361,7 +361,7 @@ export default function RecipeEditor({
   const [impQ, setImpQ] = useState<{ qs: string[]; i: number; answers: { q: string; a: string }[]; cur: string } | null>(null);
   const [pendingRun, setPendingRun] = useState(false);
   // dictée vocale des directives (Web Speech API : Chrome, Edge, Safari)
-  type Rec = { lang: string; interimResults: boolean; continuous: boolean; onresult: ((ev: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null; onend: (() => void) | null; onerror: (() => void) | null; start: () => void; stop: () => void };
+  type Rec = { lang: string; interimResults: boolean; continuous: boolean; onresult: ((ev: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null; onend: (() => void) | null; onerror: ((ev: { error: string }) => void) | null; start: () => void; stop: () => void };
   const recRef = useRef<Rec | null>(null);
   const [listening, setListening] = useState(false);
   const stopMic = () => {
@@ -393,13 +393,19 @@ export default function RecipeEditor({
       put(((base ? base + " " : "") + t.trim()).slice(0, 6000));
     };
     r.onend = () => setListening(false);
-    r.onerror = () => setListening(false);
+    r.onerror = (ev) => {
+      setListening(false);
+      // sans message, un micro refusé donne l'impression que le bouton ne fait rien
+      if (ev.error === "not-allowed" || ev.error === "service-not-allowed") setImpMsg("Le micro n'est pas autorisé. Autorisez-le dans les réglages, ou utilisez le micro du clavier.");
+      else if (ev.error !== "aborted" && ev.error !== "no-speech") setImpMsg("La dictée ne répond pas. Écrivez, ou utilisez le micro du clavier.");
+    };
     recRef.current = r;
     try {
       r.start();
       setListening(true);
     } catch {
       setListening(false);
+      setImpMsg("La dictée ne répond pas. Écrivez, ou utilisez le micro du clavier.");
     }
   };
   // assistant « il manque … » : une question à la fois, dans une fenêtre, sans quitter l'écran
@@ -1076,7 +1082,10 @@ export default function RecipeEditor({
       img.src = u;
     });
   const runImport = async (answers: { q: string; a: string }[] = []) => {
-    if (impMode === "photo" ? !impFile : !impText.trim()) return;
+    // sans photo, ce qui est écrit ou dicté dans « Directives » est la recette elle-même
+    const photoFile = impMode === "photo" ? impFile : null;
+    const told = impMode === "voice" ? impText : impNotes;
+    if (!photoFile && !told.trim()) return;
     if (!account) {
       setNeedLogin(true);
       return;
@@ -1087,11 +1096,11 @@ export default function RecipeEditor({
     setImp("reading");
     setImpMsg("");
     try {
-      const image = impMode === "photo" && impFile ? await shrinkImage(impFile) : undefined;
+      const image = photoFile ? await shrinkImage(photoFile) : undefined;
       const r = await fetch("/api/ai/import-photo", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ image, text: impMode === "voice" ? impText : undefined, answers, notes: impMode === "photo" ? impNotes : "", categories: L.categories }),
+        body: JSON.stringify({ image, text: photoFile ? undefined : told, answers, notes: photoFile ? impNotes : "", categories: L.categories }),
       });
       const d = await r.json().catch(() => ({}));
       if (!r.ok) {
@@ -1110,7 +1119,7 @@ export default function RecipeEditor({
       }
       type Imp = { questions?: string[]; title: string; desc: string; tip: string; servings: number | null; prep_min: number | null; cook_min: number | null; rest_min: number | null; difficulty: string; categories: string[]; ings: { name: string; rows: { text: string; note: string }[] }[]; steps: { name: string; rows: { text: string; note: string }[] }[]; remarks: string };
       const x = d as Imp;
-      if (impMode === "voice" && !answers.length && Array.isArray(x.questions) && x.questions.length) {
+      if (!photoFile && !answers.length && Array.isArray(x.questions) && x.questions.length) {
         // il manque des informations : l'IA pose ses questions, une par une
         setImpQ({ qs: x.questions.slice(0, 4), i: 0, answers: [], cur: "" });
         setImp("ask");
@@ -1499,9 +1508,9 @@ export default function RecipeEditor({
                     <textarea
                       className="imp-notes"
                       rows={2}
-                      maxLength={600}
-                      aria-label="Directives"
-                      placeholder={listening ? "Je vous écoute…" : "Directives"}
+                      maxLength={impFile ? 600 : 6000}
+                      aria-label="Directives ou recette"
+                      placeholder={listening ? "Je vous écoute…" : impFile ? "Directives" : "Directives, ou la recette sans photo"}
                       value={impNotes}
                       onChange={(ev) => setImpNotes(ev.target.value)}
                     />
@@ -1514,7 +1523,7 @@ export default function RecipeEditor({
                   </div>
                   {impMsg && <p className="lg-err">{impMsg}</p>}
                   <div className="lg-actions">
-                    <button type="button" className="pbtn primary" disabled={!impFile} onClick={() => runImport()}>
+                    <button type="button" className="pbtn primary" disabled={!impFile && !impNotes.trim()} onClick={() => runImport()}>
                       Écrire la recette
                     </button>
                     <button type="button" className="imp-voice-opt" onClick={() => { stopMic(); setImpMsg(""); setImpMode("voice"); }}>
@@ -1537,7 +1546,7 @@ export default function RecipeEditor({
                 </>
               ) : (
                 <>
-                  <h3 className="serif">{imp === "reading" ? (impMode === "voice" ? "Rédaction de la recette…" : "Lecture de la photo…") : "Correction et traduction…"}</h3>
+                  <h3 className="serif">{imp === "reading" ? (impMode === "voice" || !impFile ? "Rédaction de la recette…" : "Lecture de la photo…") : "Correction et traduction…"}</h3>
                   <div className="lg-spin" aria-hidden="true" />
                 </>
               )}
