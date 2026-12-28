@@ -2,10 +2,12 @@
 
 import Link from "@/components/Link";
 import { useMemo, useState } from "react";
-import { AISLE_LABEL, AISLE_ORDER, aisleOf } from "@/lib/aisles";
+import { AISLE_LABEL, AISLE_ORDER } from "@/lib/aisles";
 import { sendToTodoist } from "@/lib/todoistClient";
 import ShoppingMembers, { membersLabel } from "@/components/ShoppingMembers";
-import { addShopItems, clearChecked, parseManual, shopLabel, splitList, toggleShopItem, useShopping } from "@/lib/shopping";
+import Dictation from "@/components/Dictation";
+import { dictatedAisle, splitDictation } from "@/lib/dictation";
+import { addShopItems, clearChecked, parseManual, shopLabel, toggleShopItem, useShopping } from "@/lib/shopping";
 
 const Check = () => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
@@ -55,16 +57,19 @@ export default function ShoppingList({
     setTimeout(() => setCopied(false), 2600);
   };
 
-  const addManual = () => {
-    const parts = splitList(draft);
-    if (!parts.length) return;
-    setDraft("");
+  // même découpage que la dictée : sert aussi quand on dicte avec le micro du clavier
+  const addParts = (parts: string[]) =>
     addShopItems(
       parts.map((n) => {
         const p = parseManual(n);
-        return { ...p, aisle: aisleOf(p.name) };
+        return { ...p, aisle: dictatedAisle(p.name, p.unit) };
       }),
     );
+  const addManual = () => {
+    const parts = splitDictation(draft);
+    if (!parts.length) return;
+    setDraft("");
+    addParts(parts);
   };
 
   const [todoMsg, setTodoMsg] = useState("");
@@ -90,6 +95,8 @@ export default function ShoppingList({
           </svg>
         </button>
       </form>
+
+      <Dictation lang={lang} onAdd={addParts} />
 
       <div className="sl-top">
         <button className="pbtn" onClick={openTodoist}>

@@ -23,6 +23,7 @@ export default async function PrivacyPage() {
         ["מדידת קהל", "כדי לדעת כמה אנשים משתמשים באתר, נשמר עוגיית זיהוי אנונימית (hk_vid, עד 13 חודשים) ומספר נתונים כלליים: הדף שנפתח, השפה, סוג המכשיר, מאיפה הגעתם, כמה זמן נשארתם והמילים שהקלדתם בחיפוש. לא נשמרים שם, אימייל או כתובת IP, ואי אפשר לקשר את הנתונים אליכם. הסטטיסטיקות האנונימיות נשמרות לאורך זמן."],
         ["התחברות", "ההתחברות (אופציונלית) מתבצעת דרך Google. אנו מקבלים את השם, כתובת האימייל והתמונה כדי ליצור את החשבון — לא את הסיסמה."],
         ["מה נשמר בחשבון", "המועדפים, רשימת הקניות וההערות האישיות שלכם, כדי שיופיעו בכל מכשיר. רק אתם רואים אותם."],
+        ["הכתבה קולית", "אם תלחצו על המיקרופון ברשימת הקניות, הקול מתומלל על ידי שירות הזיהוי של הדפדפן שלכם (Apple או Google). האתר לא שומר הקלטות."],
         ["Todoist", "אם תחברו את Todoist, אישור הגישה נשמר בעוגייה פרטית במכשיר שלכם, רק כדי להוסיף משימות שביקשתם."],
         ["שאלות או מחיקה", "פנו אל Hannoun's Kitchen ונמחק את החשבון והנתונים."],
       ]
@@ -31,6 +32,7 @@ export default async function PrivacyPage() {
         ["Mesure d'audience", "Pour savoir combien de personnes utilisent le site, un identifiant anonyme aléatoire est gardé dans un cookie (« hk_vid », 13 mois maximum), avec quelques données générales : la page ouverte, la langue, le type d'appareil, la provenance, le temps passé et les mots tapés dans la recherche. Aucun nom, e-mail ni adresse IP n'y est associé : il est impossible de remonter jusqu'à vous. Ces statistiques anonymes sont conservées dans le temps."],
         ["Connexion", "La connexion (facultative) passe par Google. Nous recevons votre nom, votre e-mail et votre photo pour créer votre compte — jamais votre mot de passe."],
         ["Ce que le compte conserve", "Vos favoris, votre liste de courses et vos notes personnelles, afin de les retrouver sur tous vos appareils. Vous seul les voyez."],
+        ["Dictée vocale", "Si vous touchez le micro de la liste de courses, votre voix est transcrite par le service de reconnaissance de votre navigateur (Apple ou Google). Le site n'enregistre aucun son."],
         ["Todoist", "Si vous connectez Todoist, l'autorisation est gardée dans un cookie privé sur votre appareil, uniquement pour y ajouter les tâches que vous demandez."],
         ["Une question, une suppression", "Écrivez à Hannoun's Kitchen : votre compte et ses données seront supprimés."],
       ];

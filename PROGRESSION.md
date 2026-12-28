@@ -3,6 +3,8 @@
 **Avancement global : 95 %** (mis à jour le 22 déc. 2026 après la mise en ligne sur le domaine)
 `███████████████████████░` 95 %
 
+> **28 déc. 2026** : dictée vocale dans la liste de courses (bouton micro, FR / עב, sans IA) développée et testée avec un micro simulé. **Prochaine action** : essai de Noam sur iPhone et Android.
+
 > **26 déc. 2026** : projet déplacé vers `~/Desktop/Projets/Site de recettes` ; site local, compilation, GitHub et environnement Python de `promo/` vérifiés.
 
 > **24 déc. 2026** : adresses hébraïques `/he/…` en ligne (hreflang + sitemap), nombre de recettes automatique, liste de courses séparée par les virgules, ombre du menu corrigée, boutons remontés en mode écran d'accueil. PageSpeed mobile (accueil) : performances 99, accessibilité 96, bonnes pratiques 100, SEO 100.
