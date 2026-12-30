@@ -3,6 +3,8 @@
 **Avancement global : 95 %** (mis à jour le 22 déc. 2026 après la mise en ligne sur le domaine)
 `███████████████████████░` 95 %
 
+> **30 déc. 2026 — connecteur Claude (liste de courses)** : construit et testé en local (branche, pas encore en ligne). Claude peut seulement voir la liste et y ajouter des articles, après un clic « Autoriser » (admins). **Noam doit** : lancer `0029_connecteur_claude.sql` dans Supabase, puis ajouter le connecteur `https://www.hannounskitchen.com/api/mcp` dans les réglages de Claude. **Prochaine action** : mise en ligne après le SQL.
+
 > **28 déc. 2026 — « Écrire la recette » sans réaction** : sans photo, le bouton était inactif mais paraissait actif, et un micro refusé ne disait rien. Désormais le texte écrit ou dicté suffit, sans photo ; message si le micro échoue. Testé sur téléphone simulé.
 
 > **28 déc. 2026 — photo du plat (assistant IA)** : la fenêtre de recadrage s'ouvrait derrière l'assistant, la photo semblait ignorée. Corrigé et testé sur écran de téléphone simulé.

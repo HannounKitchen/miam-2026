@@ -12,7 +12,18 @@ const nextConfig: NextConfig = {
     imageSizes: [200],
   },
   async headers() {
-    return [{ source: "/t/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }] }];
+    return [
+      { source: "/t/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }] },
+      // l'écran « Autoriser Claude » ne doit pas pouvoir être caché dans une autre page
+      { source: "/oauth/authorize", headers: [{ key: "X-Frame-Options", value: "DENY" }] },
+    ];
+  },
+  // Connecteur Claude : adresses standard des fiches de connexion
+  async rewrites() {
+    return [
+      { source: "/.well-known/oauth-protected-resource/:path*", destination: "/api/oauth/metadata/resource" },
+      { source: "/.well-known/oauth-authorization-server", destination: "/api/oauth/metadata/server" },
+    ];
   },
   // Anciennes pages WordPress → équivalents du nouveau site (redirections permanentes, SEO préservé).
   async redirects() {

@@ -25,6 +25,7 @@ export default async function PrivacyPage() {
         ["מה נשמר בחשבון", "המועדפים, רשימת הקניות וההערות האישיות שלכם, כדי שיופיעו בכל מכשיר. רק אתם רואים אותם."],
         ["הכתבה קולית", "אם תלחצו על המיקרופון ברשימת הקניות, הקול מתומלל על ידי שירות הזיהוי של הדפדפן שלכם (Apple או Google). האתר לא שומר הקלטות."],
         ["Todoist", "אם תחברו את Todoist, אישור הגישה נשמר בעוגייה פרטית במכשיר שלכם, רק כדי להוסיף משימות שביקשתם."],
+        ["Claude", "אם תאשרו ל-Claude, הוא יוכל לראות את רשימת הקניות שלכם ולהוסיף לה פריטים. אפשר לנתק בכל עת בניהול החשבון."],
         ["שאלות או מחיקה", "פנו אל Hannoun's Kitchen ונמחק את החשבון והנתונים."],
       ]
     : [
@@ -34,6 +35,7 @@ export default async function PrivacyPage() {
         ["Ce que le compte conserve", "Vos favoris, votre liste de courses et vos notes personnelles, afin de les retrouver sur tous vos appareils. Vous seul les voyez."],
         ["Dictée vocale", "Si vous touchez le micro de la liste de courses, votre voix est transcrite par le service de reconnaissance de votre navigateur (Apple ou Google). Le site n'enregistre aucun son."],
         ["Todoist", "Si vous connectez Todoist, l'autorisation est gardée dans un cookie privé sur votre appareil, uniquement pour y ajouter les tâches que vous demandez."],
+        ["Claude", "Si vous autorisez Claude (l'assistant d'Anthropic), il peut voir votre liste de courses et y ajouter des articles. Vous pouvez couper l'accès à tout moment dans « Gestion du compte »."],
         ["Une question, une suppression", "Écrivez à Hannoun's Kitchen : votre compte et ses données seront supprimés."],
       ];
   return (

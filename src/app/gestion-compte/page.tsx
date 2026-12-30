@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "@/components/Link";
 import { redirect } from "next/navigation";
+import { revalidatePath } from "next/cache";
 import { getLang } from "@/lib/i18n";
 import { getAccount, isAdmin } from "@/lib/auth";
 import AccountName from "@/components/AccountName";
@@ -8,6 +9,7 @@ import AccountAvatar from "@/components/AccountAvatar";
 import LangToggle from "@/components/LangToggle";
 import AppsPanel from "@/components/AppsPanel";
 import { todoistConfigured, todoistToken } from "@/lib/todoist";
+import { createClient } from "@/lib/supabase/server";
 
 export async function generateMetadata(): Promise<Metadata> {
   const lang = await getLang();
@@ -28,6 +30,13 @@ export default async function GestionComptePage({
   const account = await getAccount();
   if (!account) redirect("/connexion?next=/gestion-compte");
   const todoistOn = !!(await todoistToken());
+  // connecteur Claude : la ligne n'apparaît que si Claude a été autorisé
+  const claudeOn = (await (await createClient()).rpc("mcp_status")).data === true;
+  async function disconnectClaude() {
+    "use server";
+    await (await createClient()).rpc("mcp_revoke");
+    revalidatePath("/gestion-compte");
+  }
   const shown = account.name || account.email?.split("@")[0] || "";
   const T = {
     kicker: he ? "החשבון שלי" : "Mon compte",
@@ -142,6 +151,17 @@ export default async function GestionComptePage({
 
           <section className="acct-card" id="apps">
             <div className="acct-ttl">{he ? "אפליקציות" : "Applications"}</div>
+            {claudeOn && (
+              <div className="acct-row">
+                <span className="rinfo">
+                  <b>Claude <em className="app-on">· {he ? "מחובר" : "connecté"}</em></b>
+                  <small>{he ? "יכול לראות את רשימת הקניות ולהוסיף לה פריטים." : "Peut voir votre liste de courses et y ajouter des articles."}</small>
+                </span>
+                <form action={disconnectClaude}>
+                  <button type="submit" className="pbtn">{he ? "ניתוק" : "Déconnecter"}</button>
+                </form>
+              </div>
+            )}
             <AppsPanel
               connected={todoistOn}
               configured={todoistConfigured()}
