@@ -13,6 +13,7 @@ import { getAccount, isAdmin } from "@/lib/auth";
 import Tracker from "@/components/Tracker";
 import { LangProvider } from "@/components/Link";
 import { SITE } from "@/lib/site";
+import { SPLASH_SIZES } from "@/lib/splash";
 
 export async function generateMetadata(): Promise<Metadata> {
   const he = (await getLang()) === "he";
@@ -74,20 +75,30 @@ export default async function RootLayout({
   const lang = await getLang();
   const rtl = isRtl(lang);
   const s = uiStrings(lang);
-  const count = await getPublishedCount();
+  // les trois lectures partent en même temps : la page n'attend que la plus lente
+  const [count, account, slider] = await Promise.all([getPublishedCount(), getAccount(), getSliderSettings()]);
   // nombre de recettes du pied de page : toujours celui des recettes publiées
   const footer = { ...s, "footer.tagline": s["footer.tagline"].replace("{n}", count ? String(count) : "Des") };
-  const account = await getAccount();
-  const slider = await getSliderSettings();
   const season = slider ? ((lang === "he" ? slider.label_he : slider.label_fr) || slider.label_fr) : "";
   return (
     <html lang={lang} dir={rtl ? "rtl" : "ltr"}>
       <head>
+        {/* fond crème dès la première image, même sur un appareil en mode sombre */}
+        <meta name="color-scheme" content="light" />
+        <style dangerouslySetInnerHTML={{ __html: "html{background:#fcf9f4}" }} />
         <link rel="manifest" href="/manifest.webmanifest" />
         <meta name="theme-color" content="#c2561a" />
         <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-title" content="Hannoun's" />
+        {SPLASH_SIZES.map(([w, h, r]) => (
+          <link
+            key={`${w}x${h}x${r}`}
+            rel="apple-touch-startup-image"
+            href={`/splash/${w * r}x${h * r}.png`}
+            media={`(device-width: ${w}px) and (device-height: ${h}px) and (-webkit-device-pixel-ratio: ${r}) and (orientation: portrait)`}
+          />
+        ))}
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link
           rel="preconnect"
