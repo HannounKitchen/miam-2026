@@ -8,6 +8,7 @@ Refonte complète du site de recettes miam.hannoun.net (WordPress + Delicious Re
 - **Barre de progression** : à la fin de chaque réponse qui fait avancer le projet, afficher l'avancement global et la phase en cours, au format de `PROGRESSION.md`, et tenir ce fichier à jour (cases cochées, pourcentages, date, prochaine action).
 - **Garder le cap** : si une demande sort du plan ou de la phase en cours, le signaler clairement, proposer de la noter dans « Hors périmètre / plus tard » de `PROGRESSION.md`, et ramener vers l'étape en cours. Noam décide.
 - Expliquer les concepts techniques simplement, avec des analogies d'ingénieur si utile.
+- **Skills** : avant tout travail de design (page, composant, visuel), charger les skills de Noam qui conviennent, surtout `design-taste-frontend`, `frontend-design` et `ui-ux-pro-max` ; `webapp-testing` pour tester. Ils arrivent par le plugin `noam-skills` du compte Claude de Noam. S'ils ne sont pas dans la liste des skills de la session, le dire à Noam. Les décisions de Noam et le style actuel du site passent avant les conseils d'un skill.
 
 ## Décisions prises
 - Français = langue principale des recettes ; hébreu = langue secondaire ; site affichable entièrement en FR ou HE (RTL).

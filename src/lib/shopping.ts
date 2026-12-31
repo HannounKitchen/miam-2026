@@ -61,9 +61,51 @@ async function loadRemote(uid_: string, listId: string | null): Promise<ShopItem
     .from("shopping_items")
     .select(SELECT)
     .eq(listId ? "list_id" : "user_id", listId ?? uid_)
-    .order("created_at");
+    .order("created_at")
+    .order("id"); // les articles ajoutés ensemble ont la même date : sans ça, leur ordre change à chaque clic
   if (r.error) return null;
   return (r.data as unknown as Row[]).map(fromRow);
+}
+
+// ---------- écritures dans la base ----------
+// On touche plus vite que le réseau ne répond. Deux règles : les écritures d'un même article partent l'une après
+// l'autre, et une relecture faite pendant qu'une écriture était en route n'est jamais affichée.
+let pending = 0; // écritures en route
+let version = 0; // change à chaque écriture commencée ou terminée
+let failed = false;
+let reads = 0;
+const queues = new Map<string, Promise<void>>();
+
+function write(key: string, op: () => PromiseLike<{ error: unknown }>): Promise<void> {
+  pending++;
+  version++;
+  const run = (queues.get(key) ?? Promise.resolve()).then(async () => {
+    try {
+      if ((await op()).error) failed = true;
+    } catch {
+      failed = true;
+    }
+    pending--;
+    version++;
+    if (!pending && failed) {
+      failed = false;
+      reloadSoon(); // pas enregistré : on réaffiche ce qu'il y a vraiment dans la base
+    }
+  });
+  queues.set(key, run);
+  return run;
+}
+
+/** Relit la liste ; si quelque chose a été écrit entre-temps, on recommence un peu plus tard. */
+async function reload() {
+  if (!state.userId) return;
+  if (pending) return reloadSoon();
+  const v = version;
+  const read = ++reads;
+  const r = await loadRemote(state.userId, state.listId);
+  if (!r || read !== reads) return; // une relecture plus récente est partie
+  if (v !== version) return reloadSoon();
+  set({ items: r });
 }
 
 let started = false;
@@ -129,8 +171,8 @@ async function consolidate() {
   set({ items: out });
   if (!state.userId) return writeLocal(out);
   const sb = sbc();
-  for (const c of changed) await sb.from("shopping_items").update({ quantity: c.qty, unit: "" }).eq("id", c.id);
-  await sb.from("shopping_items").delete().in("id", gone);
+  for (const c of changed) await write(c.id, () => sb.from("shopping_items").update({ quantity: c.qty, unit: "" }).eq("id", c.id));
+  await write("merge", () => sb.from("shopping_items").delete().in("id", gone));
 }
 
 export async function addShopItems(list: NewShopItem[]) {
@@ -155,23 +197,24 @@ export async function addShopItems(list: NewShopItem[]) {
     return set({ items });
   }
   const sb = sbc();
-  for (const u of updated) await sb.from("shopping_items").update({ quantity: u.qty, unit: "" }).eq("id", u.id);
+  for (const u of updated) await write(u.id, () => sb.from("shopping_items").update({ quantity: u.qty, unit: "" }).eq("id", u.id));
   if (fresh.length) {
-    await sb.from("shopping_items").insert(
-      fresh.map((n) => ({
-        user_id: state.userId,
-        ...(state.listId ? { list_id: state.listId } : {}),
-        name: n.name,
-        quantity: n.quantity,
-        unit: n.unit,
-        category: n.aisle,
-        recipe_id: n.recipeId ?? null,
-        is_checked: false,
-      })),
+    await write("add", () =>
+      sb.from("shopping_items").insert(
+        fresh.map((n) => ({
+          user_id: state.userId,
+          ...(state.listId ? { list_id: state.listId } : {}),
+          name: n.name,
+          quantity: n.quantity,
+          unit: n.unit,
+          category: n.aisle,
+          recipe_id: n.recipeId ?? null,
+          is_checked: false,
+        })),
+      ),
     );
   }
-  const remote = await loadRemote(state.userId, state.listId);
-  if (remote) set({ items: remote });
+  await reload();
 }
 
 export async function toggleShopItem(id: string) {
@@ -180,7 +223,7 @@ export async function toggleShopItem(id: string) {
   const items = state.items.map((i) => (i.id === id ? { ...i, checked: !i.checked } : i));
   set({ items });
   if (!state.userId) return writeLocal(items);
-  await sbc().from("shopping_items").update({ is_checked: !cur.checked }).eq("id", id);
+  await write(id, () => sbc().from("shopping_items").update({ is_checked: !cur.checked }).eq("id", id));
 }
 
 /** Corrige un article à la main (nom, quantité) ou le change de rayon. Seuls les champs donnés sont écrits. */
@@ -196,8 +239,7 @@ export async function updateShopItem(id: string, patch: Partial<Pick<ShopItem, "
   if (patch.name !== undefined) row.name = next.name;
   if (patch.qty !== undefined) Object.assign(row, { quantity: next.qty, unit: "" });
   if (patch.aisle !== undefined) row.category = next.aisle;
-  const r = await sbc().from("shopping_items").update(row).eq("id", id);
-  if (r.error) reloadSoon(); // pas enregistré : on réaffiche ce qu'il y a vraiment dans la base
+  await write(id, () => sbc().from("shopping_items").update(row).eq("id", id));
 }
 
 export async function clearChecked() {
@@ -205,7 +247,7 @@ export async function clearChecked() {
   const items = state.items.filter((i) => !i.checked);
   set({ items });
   if (!state.userId) return writeLocal(items);
-  if (gone.length) await sbc().from("shopping_items").delete().in("id", gone);
+  if (gone.length) await write("clear", () => sbc().from("shopping_items").delete().in("id", gone));
 }
 
 const subscribe = (l: () => void) => {
@@ -231,11 +273,7 @@ let timer: ReturnType<typeof setTimeout> | null = null;
 /** Recharge les articles depuis la base (regroupe les rafales d'événements en un seul rechargement). */
 function reloadSoon() {
   if (timer) clearTimeout(timer);
-  timer = setTimeout(async () => {
-    if (!state.userId) return;
-    const r = await loadRemote(state.userId, state.listId);
-    if (r) set({ items: r });
-  }, 200);
+  timer = setTimeout(reload, 200);
 }
 
 function startLive(listId: string) {
