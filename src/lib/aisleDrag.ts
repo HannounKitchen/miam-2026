@@ -58,6 +58,7 @@ export function attachAisleDrag(
   const down = (target: EventTarget | null, x: number, y: number, mouse: boolean) => {
     reset();
     swallow = false;
+    if ((target as Element | null)?.closest?.("[data-no-drag]")) return; // la case à cocher : un toucher reste un toucher
     const id = (target as Element | null)?.closest?.("[data-drag-id]")?.getAttribute("data-drag-id");
     if (!id) return;
     press = { id, x, y, mouse };

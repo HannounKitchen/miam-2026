@@ -3,6 +3,8 @@
 **Avancement global : 95 %** (mis à jour le 22 déc. 2026 après la mise en ligne sur le domaine)
 `███████████████████████░` 95 %
 
+> **31 déc. 2026 — liste de courses, touches rapides** : en cochant vite, des articles changeaient de place et des coches se perdaient (relecture de la base pendant un enregistrement, écritures dans le désordre, ordre instable). Corrigé ; reproduit puis vérifié avec une fausse base lente. **Prochaine action** : essai de Noam sur son iPhone, connecté.
+
 > **31 déc. 2026 — liste de courses** : toucher un article permet de corriger son nom et sa quantité (la case à gauche sert à cocher) ; rester appuyé puis glisser le change de rayon (enregistré). Gestes testés en simulation, pas encore essayés sur iPhone. **Prochaine action** : essai de Noam sur son iPhone.
 
 > **30 déc. 2026 — connecteur Claude (liste de courses)** : construit et testé en local (branche, pas encore en ligne). Claude peut seulement voir la liste et y ajouter des articles, après un clic « Autoriser » (admins). **Noam doit** : lancer `0029_connecteur_claude.sql` dans Supabase, puis ajouter le connecteur `https://www.hannounskitchen.com/api/mcp` dans les réglages de Claude. **Prochaine action** : mise en ligne après le SQL.

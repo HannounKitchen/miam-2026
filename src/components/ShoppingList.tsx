@@ -214,7 +214,7 @@ export default function ShoppingList({
                 <EditRow key={it.id} item={it} lang={lang} onDone={() => setEditing((cur) => (cur === it.id ? null : cur))} />
               ) : (
                 <div key={it.id} className={`sl-item${it.checked ? " done" : ""}${drag?.id === it.id ? " lifted" : ""}`} data-drag-id={it.id}>
-                  <button type="button" className="sl-check" role="checkbox" aria-checked={it.checked} aria-label={shopLabel(it, lang)} onClick={() => toggleShopItem(it.id)}>
+                  <button type="button" className="sl-check" data-no-drag role="checkbox" aria-checked={it.checked} aria-label={shopLabel(it, lang)} onClick={() => toggleShopItem(it.id)}>
                     <span className="box">
                       <Check />
                     </span>
