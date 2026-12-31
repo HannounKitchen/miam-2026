@@ -208,17 +208,34 @@ nav.links a:hover{color:var(--ink)}
 .sl-group{margin-top:24px}
 .sl-group h3{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:600;margin-bottom:9px}
 .sl-list{background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden}
-.sl-item{display:flex;align-items:center;gap:13px;padding:13px 16px;border-bottom:1px solid var(--line);cursor:pointer;width:100%;background:none;border-left:0;border-right:0;border-top:0;font:inherit;text-align:left;color:inherit}
+.sl-item{display:flex;align-items:stretch;border-bottom:1px solid var(--line);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .sl-item:last-child{border-bottom:0}
+.sl-item button{background:none;border:0;font:inherit;color:inherit;cursor:pointer}
+.sl-item .sl-check{display:flex;align-items:center;padding:13px 7px 13px 16px;flex:none}
+.sl-item.lifted{opacity:.35}
 .sl-item .box{width:22px;height:22px;border-radius:7px;border:2px solid #d9cdbb;flex:none;display:flex;align-items:center;justify-content:center;color:#fff;transition:background .15s,border-color .15s}
 .sl-item .box svg{width:14px;height:14px;opacity:0}
 .sl-item.done .box{background:var(--sage);border-color:var(--sage)}
 .sl-item.done .box svg{opacity:1}
-.sl-item .nm{flex:1;font-size:15px}
+.sl-item .nm{flex:1;min-width:0;font-size:15px;text-align:start;padding:13px 16px 13px 6px;overflow-wrap:anywhere}
+[dir="rtl"] .sl-item .sl-check{padding-left:7px;padding-right:16px}
+[dir="rtl"] .sl-item .nm{padding-left:16px;padding-right:6px}
 .sl-item.done .nm{color:var(--muted);text-decoration:line-through}
 .sl-item .qty{color:var(--muted);font-size:13.5px;flex:none}
 .sl-item .tag{display:inline-flex;align-items:center;background:var(--accent-soft);color:var(--accent-deep);font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;margin-left:9px;vertical-align:middle}
 @media(max-width:760px){.sl-item .tag{display:none}}
+/* correction d'un article (16 px : sinon l'iPhone zoome sur le champ) */
+.sl-item.sl-edit{align-items:center;gap:8px;padding:7px 10px;-webkit-user-select:auto;user-select:auto}
+.sl-edit input{font:inherit;font-size:16px;min-width:0;border:1px solid var(--accent);border-radius:10px;padding:7px 10px;background:var(--cream);color:var(--ink);outline:none}
+.sl-edit input.q{flex:0 0 5.4em;width:5.4em}
+.sl-edit input.n{flex:1}
+.sl-item .ok{flex:none;font-weight:700;font-size:14px;color:var(--accent-deep);padding:8px 6px}
+.sl-hint{margin:14px 0 -10px;font-size:12.5px;color:var(--muted)}
+/* glisser vers un autre rayon */
+.sl-col.dragging{-webkit-user-select:none;user-select:none;cursor:grabbing}
+.sl-group.over .sl-list{border-color:var(--accent);box-shadow:0 0 0 4px var(--accent-soft);background:var(--accent-soft)}
+.sl-group.over h3{color:var(--accent-deep)}
+.sl-ghost{position:fixed;z-index:1000;transform:translate(-50%,-135%);max-width:min(80vw,360px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none;background:var(--panel);color:var(--ink);border:1px solid var(--accent);border-radius:12px;padding:10px 16px;font-size:15px;font-weight:600;box-shadow:0 14px 30px -12px rgba(36,28,23,.45)}
 /* Gestion du compte */
 .acct-head{padding:40px 0 10px}
 .acct-head h1{font-family:"Fraunces","Heebo",serif;font-weight:600;font-size:clamp(28px,3.4vw,40px);letter-spacing:-.01em;margin-top:8px}

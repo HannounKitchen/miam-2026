@@ -4,6 +4,8 @@
 `███████████████████████░` 95 %
 
 > **31 déc. 2026 — écran noir à l'ouverture** : fond crème dès la première image, écran de démarrage avec le logo pour l'icône iPhone / iPad, lectures de la base lancées en parallèle. Mesuré sur Mac : environ 1 s. Pas mesuré sur iPhone. **Noam doit** : retirer puis remettre l'icône sur l'écran d'accueil.
+>
+> **31 déc. 2026 — liste de courses** : toucher un article permet de corriger son nom et sa quantité (la case à gauche sert à cocher) ; rester appuyé puis glisser le change de rayon (enregistré). Gestes testés en simulation, pas encore essayés sur iPhone. **Prochaine action** : essai de Noam sur son iPhone.
 
 > **30 déc. 2026 — connecteur Claude (liste de courses)** : construit et testé en local (branche, pas encore en ligne). Claude peut seulement voir la liste et y ajouter des articles, après un clic « Autoriser » (admins). **Noam doit** : lancer `0029_connecteur_claude.sql` dans Supabase, puis ajouter le connecteur `https://www.hannounskitchen.com/api/mcp` dans les réglages de Claude. **Prochaine action** : mise en ligne après le SQL.
 
