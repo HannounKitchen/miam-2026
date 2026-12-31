@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
 
 /** Programmation hebdomadaire du slider (ex. Shabbat). Jours : 0 = dimanche … 5 = vendredi, 6 = samedi. */
@@ -39,7 +40,7 @@ export function scheduleActive(s: SliderSchedule, now = new Date()): boolean {
 }
 
 /** Réglages enregistrés (pour l'admin). Null si la migration 0012 n'est pas lancée. */
-export async function getSavedSlider(): Promise<SliderSettings | null> {
+export const getSavedSlider = cache(async (): Promise<SliderSettings | null> => {
   try {
     const sb = await createClient();
     const { data, error } = await sb.from("site_settings").select("value").eq("key", "slider").maybeSingle();
@@ -55,7 +56,7 @@ export async function getSavedSlider(): Promise<SliderSettings | null> {
   } catch {
     return null;
   }
-}
+});
 
 /** Réglages du slider à cet instant : la programmation, quand elle est en cours, remplace la catégorie et le texte. */
 export async function getSliderSettings(): Promise<SliderSettings | null> {
