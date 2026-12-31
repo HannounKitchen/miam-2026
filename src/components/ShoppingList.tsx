@@ -1,20 +1,59 @@
 "use client";
 
 import Link from "@/components/Link";
-import { useMemo, useState } from "react";
-import { AISLE_LABEL, AISLE_ORDER } from "@/lib/aisles";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { createPortal, flushSync } from "react-dom";
+import { AISLE_LABEL, AISLE_ORDER, type Aisle } from "@/lib/aisles";
+import { attachAisleDrag, type AisleDrag } from "@/lib/aisleDrag";
 import { sendToTodoist } from "@/lib/todoistClient";
 import ShoppingMembers, { membersLabel } from "@/components/ShoppingMembers";
 import Dictation from "@/components/Dictation";
 import { dictatedAisle, splitDictation } from "@/lib/dictation";
 import { extractProducts, isSentence } from "@/lib/phrase";
-import { addShopItems, clearChecked, parseManual, shopLabel, toggleShopItem, useShopping } from "@/lib/shopping";
+import { addShopItems, clearChecked, parseManual, shopLabel, toggleShopItem, updateShopItem, useShopping, type ShopItem } from "@/lib/shopping";
 
 const Check = () => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
     <path d="M5 12l5 5L20 7" />
   </svg>
 );
+
+/** La ligne en cours de correction : quantité et nom, tels qu'ils sont tapés (aucune correction automatique). */
+function EditRow({ item, lang, onDone }: { item: ShopItem; lang: "fr" | "he"; onDone: () => void }) {
+  // valeurs à l'ouverture : on n'écrit que ce qui a été changé ici (la liste peut être partagée)
+  const [orig] = useState(() => ({ name: item.name, qty: item.qty }));
+  const [name, setName] = useState(orig.name);
+  const [qty, setQty] = useState(orig.qty);
+  const closed = useRef(false);
+
+  const close = (keep: boolean) => {
+    if (closed.current) return;
+    closed.current = true;
+    if (keep) {
+      const n = name.trim();
+      const q = qty.trim();
+      updateShopItem(item.id, {
+        ...(n && n !== orig.name ? { name: n.charAt(0).toUpperCase() + n.slice(1) } : {}),
+        ...(q !== orig.qty ? { qty: q } : {}),
+      });
+    }
+    onDone();
+  };
+
+  return (
+    <form
+      className={`sl-item sl-edit${item.checked ? " done" : ""}`}
+      onSubmit={(e) => { e.preventDefault(); close(true); }}
+      onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) close(true); }}
+      onKeyDown={(e) => { if (e.key === "Escape") close(false); }}
+    >
+      <input className="q" type="text" value={qty} maxLength={50} autoComplete="off" enterKeyHint="done" placeholder={lang === "he" ? "כמות" : "Qté"} aria-label={lang === "he" ? "כמות" : "Quantité"} onChange={(e) => setQty(e.target.value)} />
+      <input className="n" type="text" value={name} maxLength={200} autoComplete="off" enterKeyHint="done" autoFocus aria-label={lang === "he" ? "פריט" : "Article"} onChange={(e) => setName(e.target.value)} />
+      {/* le curseur reste dans le champ : sinon la ligne se ferme avant que le « OK » soit pris en compte */}
+      <button type="submit" className="ok" onMouseDown={(e) => e.preventDefault()}>{lang === "he" ? "אישור" : "OK"}</button>
+    </form>
+  );
+}
 
 export default function ShoppingList({
   lang,
@@ -29,6 +68,19 @@ export default function ShoppingList({
   const [membersOpen, setMembersOpen] = useState(false);
   const [copied, setCopied] = useState(false);
   const [draft, setDraft] = useState("");
+
+  const [editing, setEditing] = useState<string | null>(null);
+  const [drag, setDrag] = useState<AisleDrag | null>(null);
+  const root = useRef<HTMLDivElement>(null);
+  useEffect(
+    () =>
+      attachAisleDrag(root.current!, {
+        onChange: setDrag,
+        onDrop: (id, aisle) => updateShopItem(id, { aisle: aisle as Aisle }),
+      }),
+    [],
+  );
+  const dragged = drag ? items.find((it) => it.id === drag.id) : undefined;
 
   const visible = useMemo(
     () =>
@@ -89,7 +141,7 @@ export default function ShoppingList({
   };
 
   return (
-    <div className="sl-col">
+    <div className={`sl-col${drag ? " dragging" : ""}`} ref={root}>
       <form className="sl-add" onSubmit={(e) => { e.preventDefault(); addManual(); }}>
         <input type="text" placeholder={labels.add} aria-label={labels.add} autoComplete="off" enterKeyHint="enter" value={draft} onChange={(e) => setDraft(e.target.value)} />
         <button type="submit" className="sl-add-go" aria-label={labels.add} disabled={!draft.trim()}>
@@ -145,30 +197,47 @@ export default function ShoppingList({
 
       {ready && items.length === 0 && <p className="fc-empty">{labels.empty}</p>}
 
+      {ready && items.length > 0 && (
+        <p className="sl-hint">
+          {lang === "he"
+            ? "הקישו על פריט כדי לתקן אותו, לחצו לחיצה ארוכה כדי להעביר אותו למדף אחר."
+            : "Touchez un article pour le modifier, restez appuyé pour le glisser dans un autre rayon."}
+        </p>
+      )}
+
       {[...visible.filter((g) => g.items.length > 0), ...visible.filter((g) => g.items.length === 0)].map((g) => (
-        <div className="sl-group" key={g.key}>
+        <div className={`sl-group${drag?.over === g.key ? " over" : ""}`} data-aisle={g.key} key={g.key}>
           <h3>{g.title}</h3>
           <div className="sl-list">
-            {g.items.map((it) => (
-              <button
-                key={it.id}
-                type="button"
-                className={`sl-item${it.checked ? " done" : ""}`}
-                onClick={() => toggleShopItem(it.id)}
-              >
-                <span className="box">
-                  <Check />
-                </span>
-                <span className="nm">
-                  {shopLabel(it, lang)}
-                  {it.from && <span className="tag">{it.from}</span>}
-                </span>
-              </button>
-            ))}
+            {g.items.map((it) =>
+              editing === it.id ? (
+                <EditRow key={it.id} item={it} lang={lang} onDone={() => setEditing((cur) => (cur === it.id ? null : cur))} />
+              ) : (
+                <div key={it.id} className={`sl-item${it.checked ? " done" : ""}${drag?.id === it.id ? " lifted" : ""}`} data-drag-id={it.id}>
+                  <button type="button" className="sl-check" role="checkbox" aria-checked={it.checked} aria-label={shopLabel(it, lang)} onClick={() => toggleShopItem(it.id)}>
+                    <span className="box">
+                      <Check />
+                    </span>
+                  </button>
+                  {/* flushSync : le clavier de l'iPhone ne s'ouvre que si le champ reçoit le curseur pendant le toucher */}
+                  <button type="button" className="nm" onClick={() => flushSync(() => setEditing(it.id))}>
+                    {shopLabel(it, lang)}
+                    {it.from && <span className="tag">{it.from}</span>}
+                  </button>
+                </div>
+              ),
+            )}
             {g.items.length === 0 && <div className="sl-none">—</div>}
           </div>
         </div>
       ))}
+
+      {drag && dragged && createPortal(
+        <div className="sl-ghost" aria-hidden="true" style={{ left: drag.x, top: drag.y }}>
+          {shopLabel(dragged, lang)}
+        </div>,
+        document.body,
+      )}
     </div>
   );
 }

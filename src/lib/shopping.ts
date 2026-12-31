@@ -183,6 +183,23 @@ export async function toggleShopItem(id: string) {
   await sbc().from("shopping_items").update({ is_checked: !cur.checked }).eq("id", id);
 }
 
+/** Corrige un article à la main (nom, quantité) ou le change de rayon. Seuls les champs donnés sont écrits. */
+export async function updateShopItem(id: string, patch: Partial<Pick<ShopItem, "name" | "qty" | "aisle">>) {
+  const cur = state.items.find((i) => i.id === id);
+  if (!cur) return;
+  const next = { ...cur, ...patch };
+  if (next.name === cur.name && next.qty === cur.qty && next.aisle === cur.aisle) return;
+  const items = state.items.map((i) => (i.id === id ? next : i));
+  set({ items });
+  if (!state.userId) return writeLocal(items);
+  const row: { name?: string; quantity?: string; unit?: string; category?: Aisle } = {};
+  if (patch.name !== undefined) row.name = next.name;
+  if (patch.qty !== undefined) Object.assign(row, { quantity: next.qty, unit: "" });
+  if (patch.aisle !== undefined) row.category = next.aisle;
+  const r = await sbc().from("shopping_items").update(row).eq("id", id);
+  if (r.error) reloadSoon(); // pas enregistré : on réaffiche ce qu'il y a vraiment dans la base
+}
+
 export async function clearChecked() {
   const gone = state.items.filter((i) => i.checked).map((i) => i.id);
   const items = state.items.filter((i) => !i.checked);
